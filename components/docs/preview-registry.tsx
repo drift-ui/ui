@@ -34,6 +34,7 @@ import { DialogPreview } from "@/components/preview/dialog-preview"
 import { DiffViewerPreview } from "@/components/preview/diff-viewer-preview"
 import { DurationInputPreview } from "@/components/preview/duration-input-preview"
 import { EmojiPickerPreview } from "@/components/preview/emoji-picker-preview"
+import { EventCalendarPreview } from "@/components/preview/event-calendar-preview"
 import { FileDropzonePreview } from "@/components/preview/file-dropzone-preview"
 import { FilterBuilderPreview } from "@/components/preview/filter-builder-preview"
 import { HistogramRangePreview } from "@/components/preview/histogram-range-preview"
@@ -106,6 +107,7 @@ export const PREVIEWS: Record<string, ComponentType> = {
   "diff-viewer": DiffViewerPreview,
   "duration-input": DurationInputPreview,
   "emoji-picker": EmojiPickerPreview,
+  "event-calendar": EventCalendarPreview,
   "file-dropzone": FileDropzonePreview,
   "filter-builder": FilterBuilderPreview,
   "histogram-range": HistogramRangePreview,
