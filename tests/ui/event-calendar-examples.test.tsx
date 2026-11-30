@@ -29,7 +29,7 @@ describe("EventCalendar previews", () => {
 
     await user.click(screen.getByRole("button", { name: /Customer triage/ }))
     expect(screen.getByText("Selected:").closest("p")).toHaveTextContent(
-      "Selected: Customer triage"
+      /^Selected: Customer triage$/
     )
   })
 
@@ -44,7 +44,7 @@ describe("EventCalendar previews", () => {
     )
     await user.click(screen.getByRole("button", { name: /Launch readiness/ }))
     expect(screen.getByText("Opened event:").closest("p")).toHaveTextContent(
-      "Opened event: Launch readiness"
+      /^Opened event: Launch readiness$/
     )
   })
 })

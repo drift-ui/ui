@@ -75,6 +75,43 @@ function getEventColorClass(color?: EventCalendarColor): string {
   return EVENT_COLOR_CLASSES.primary
 }
 
+function subscribeToMidnight(callback: () => void) {
+  let timerId: ReturnType<typeof setTimeout> | undefined
+  function scheduleMidnightUpdate() {
+    const now = new Date()
+    const nextMidnight = new Date(
+      now.getFullYear(),
+      now.getMonth(),
+      now.getDate() + 1,
+      0,
+      0,
+      0,
+      50
+    )
+    const msUntilMidnight = Math.max(
+      1000,
+      nextMidnight.getTime() - now.getTime()
+    )
+    timerId = setTimeout(() => {
+      callback()
+      scheduleMidnightUpdate()
+    }, msUntilMidnight)
+  }
+  scheduleMidnightUpdate()
+  return () => {
+    if (timerId) clearTimeout(timerId)
+  }
+}
+
+function getTodaySnapshot(): string {
+  const now = new Date()
+  return `${now.getFullYear()}-${now.getMonth() + 1}-${now.getDate()}`
+}
+
+function getServerTodaySnapshot(): string {
+  return ""
+}
+
 export interface EventCalendarProps extends Omit<
   React.ComponentProps<"div">,
   "children"
@@ -86,6 +123,7 @@ export interface EventCalendarProps extends Omit<
   date?: Date
   defaultDate?: Date
   onDateChange?: (date: Date) => void
+  today?: Date
   weekStartsOn?: 0 | 1 | 2 | 3 | 4 | 5 | 6
   timeZone?: string
   locale?: string
@@ -104,6 +142,7 @@ function EventCalendar({
   date: controlledDate,
   defaultDate,
   onDateChange,
+  today,
   weekStartsOn = 0,
   timeZone,
   locale = "en-US",
@@ -115,7 +154,17 @@ function EventCalendar({
   className,
   ...props
 }: EventCalendarProps) {
-  const [fallbackToday] = React.useState(() => new Date())
+  const midnightKey = React.useSyncExternalStore(
+    subscribeToMidnight,
+    getTodaySnapshot,
+    getServerTodaySnapshot
+  )
+
+  const activeToday = React.useMemo(() => {
+    if (today) return today
+    if (midnightKey) return new Date()
+    return defaultDate ?? new Date()
+  }, [today, midnightKey, defaultDate])
   const normalizedWeekStart = normalizeWeekStartsOn(weekStartsOn)
   const normalizedMaxEvents = normalizeMaxEventsPerDay(maxEventsPerDay)
 
@@ -129,7 +178,7 @@ function EventCalendar({
   const { value: anchorDate, setValue: setAnchorDate } =
     useControllableState<Date>({
       value: controlledDate,
-      defaultValue: defaultDate ?? fallbackToday,
+      defaultValue: defaultDate ?? activeToday,
       onChange: onDateChange,
     })
 
@@ -158,9 +207,9 @@ function EventCalendar({
         new Date(anchorTime),
         normalizedWeekStart,
         timeZone,
-        fallbackToday
+        activeToday
       ),
-    [anchorTime, normalizedWeekStart, timeZone, fallbackToday]
+    [anchorTime, normalizedWeekStart, timeZone, activeToday]
   )
 
   const monthLayouts = React.useMemo(
@@ -178,9 +227,9 @@ function EventCalendar({
         events,
         normalizedWeekStart,
         timeZone,
-        fallbackToday
+        activeToday
       ),
-    [anchorTime, events, normalizedWeekStart, timeZone, fallbackToday]
+    [anchorTime, events, normalizedWeekStart, timeZone, activeToday]
   )
 
   const weekdayHeaders = React.useMemo(
@@ -266,7 +315,7 @@ function EventCalendar({
 
   function jumpToToday() {
     setOpenMoreKey(null)
-    const now = new Date()
+    const now = today ?? new Date()
     setAnchorDate(now)
     setFocusedDayKey(toCalendarDayParts(now, timeZone).key)
   }
@@ -605,7 +654,6 @@ function EventCalendar({
                           data-day-key={day.key}
                           tabIndex={isFocused ? 0 : -1}
                           aria-current={day.isToday ? "date" : undefined}
-                          aria-selected={isFocused}
                           aria-label={formatDayAccessibleLabel(
                             day,
                             dayEvents.length,
@@ -879,7 +927,6 @@ function EventCalendar({
                             role="gridcell"
                             data-week-slot={`${day.key}-${hour}`}
                             tabIndex={isFocused ? 0 : -1}
-                            aria-selected={isFocused}
                             aria-label={formatSlotAccessibleLabel(
                               day,
                               hour,

@@ -1138,6 +1138,12 @@ export const COMPONENT_API: Record<string, ApiPart[]> = {
             "Called when navigating to another month, week, or today.",
         },
         {
+          name: "today",
+          type: "Date",
+          description:
+            "Reference date for today's date highlighting and Today navigation.",
+        },
+        {
           name: "weekStartsOn",
           type: "0 | 1 | 2 | 3 | 4 | 5 | 6",
           default: "0",

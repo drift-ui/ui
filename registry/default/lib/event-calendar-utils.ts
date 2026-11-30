@@ -88,7 +88,6 @@ export interface WeekLayout {
 }
 
 const MINUTES_PER_DAY = 24 * 60
-const MIN_COLLISION_MINUTES = 15
 const MIN_VISUAL_MINUTES = 24
 
 // 2026-11-01 is a Sunday; adding 0..6 days yields Sun..Sat safely in UTC.
@@ -110,6 +109,10 @@ export function formatDayKey(year: number, month: number, day: number): string {
   return `${String(year).padStart(4, "0")}-${String(month + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`
 }
 
+export function getDaysInMonth(year: number, month: number): number {
+  return new Date(Date.UTC(year, month + 1, 0)).getUTCDate()
+}
+
 export function parseDayKey(
   key: string
 ): { year: number; month: number; day: number } | null {
@@ -119,6 +122,7 @@ export function parseDayKey(
   const month = Number(match[2]) - 1
   const day = Number(match[3])
   if (month < 0 || month > 11 || day < 1 || day > 31) return null
+  if (day > getDaysInMonth(year, month)) return null
   return { year, month, day }
 }
 
@@ -172,9 +176,7 @@ export function addMonthsInZone(
   const targetFirst = new Date(Date.UTC(parts.year, parts.month + delta, 1))
   const targetYear = targetFirst.getUTCFullYear()
   const targetMonth = targetFirst.getUTCMonth()
-  const daysInTargetMonth = new Date(
-    Date.UTC(targetYear, targetMonth + 1, 0)
-  ).getUTCDate()
+  const daysInTargetMonth = getDaysInMonth(targetYear, targetMonth)
   const clampedDay = Math.min(parts.day, daysInTargetMonth)
   return makeZonedDate(targetYear, targetMonth, clampedDay, 0, 0, 0, timeZone)
 }
@@ -462,10 +464,10 @@ export function layoutOverlappingEvents(
         startMinute,
         Math.min(MINUTES_PER_DAY, Math.round(seg.endMinute))
       )
-      const collisionEnd =
-        rawEnd > startMinute
-          ? rawEnd
-          : Math.min(MINUTES_PER_DAY, startMinute + MIN_COLLISION_MINUTES)
+      const collisionEnd = Math.min(
+        MINUTES_PER_DAY,
+        Math.max(rawEnd, startMinute + MIN_VISUAL_MINUTES)
+      )
       return {
         event: seg.event,
         startMinute,

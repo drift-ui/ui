@@ -136,8 +136,15 @@ describe("EventCalendar", () => {
     await user.click(screen.getByRole("button", { name: "Previous month" }))
     expect(screen.getByText("November 2026")).toBeInTheDocument()
 
+    const expectedCurrentMonth = new Intl.DateTimeFormat("en-US", {
+      month: "long",
+      year: "numeric",
+      timeZone: "UTC",
+    }).format(new Date())
+
     await user.click(screen.getByRole("button", { name: "Today" }))
     expect(onDateChange).toHaveBeenCalledTimes(3)
+    expect(screen.getByText(expectedCurrentMonth)).toBeInTheDocument()
 
     await user.click(screen.getByRole("button", { name: "Week" }))
     expect(onViewChange).toHaveBeenCalledWith("week")
@@ -302,6 +309,12 @@ describe("EventCalendar", () => {
       document.querySelector('[data-week-slot="2026-11-15-8"]')
     ).toHaveFocus()
 
+    // Move focus off Sunday first to ensure {Home} actually navigates
+    await user.keyboard("{ArrowRight}")
+    expect(
+      document.querySelector('[data-week-slot="2026-11-16-8"]')
+    ).toHaveFocus()
+
     await user.keyboard("{Home}")
     expect(
       document.querySelector('[data-week-slot="2026-11-15-8"]')
@@ -397,5 +410,91 @@ describe("EventCalendar", () => {
       rules: { region: { enabled: false } },
     })
     expect(weekResults.violations).toEqual([])
+  })
+
+  it("respects explicit today prop for highlighting and Today navigation without aria-selected", async () => {
+    const user = userEvent.setup()
+    const onDateChange = vi.fn()
+    const customToday = new Date("2027-04-14T12:00:00Z")
+
+    render(
+      <EventCalendar
+        defaultDate={new Date("2026-11-12T12:00:00Z")}
+        today={customToday}
+        timeZone="UTC"
+        onDateChange={onDateChange}
+      />
+    )
+
+    const cell = document.querySelector('[data-day-key="2026-11-12"]')
+    expect(cell).not.toHaveAttribute("aria-selected")
+
+    await user.click(screen.getByRole("button", { name: "Today" }))
+    expect(screen.getByText("April 2027")).toBeInTheDocument()
+    expect(
+      document.querySelector('[data-day-key="2027-04-14"]')
+    ).toHaveAttribute("aria-current", "date")
+    expect(
+      document.querySelector('[data-day-key="2027-04-14"]')
+    ).not.toHaveAttribute("aria-selected")
+  })
+
+  it("handles month view event bar clicks and slot selections", async () => {
+    const user = userEvent.setup()
+    const onEventClick = vi.fn()
+    const onSlotSelect = vi.fn()
+
+    render(
+      <EventCalendar
+        events={EVENTS}
+        defaultDate={ANCHOR_DATE}
+        timeZone="UTC"
+        onEventClick={onEventClick}
+        onSlotSelect={onSlotSelect}
+      />
+    )
+
+    await user.click(screen.getByRole("button", { name: /Sprint launch/ }))
+    expect(onEventClick).toHaveBeenCalledWith(
+      expect.objectContaining({ id: "sprint" })
+    )
+
+    const emptyCell = document.querySelector<HTMLElement>(
+      '[data-day-key="2026-11-20"]'
+    )!
+    await user.click(emptyCell)
+    expect(onSlotSelect).toHaveBeenCalledWith(
+      expect.objectContaining({ allDay: true })
+    )
+  })
+
+  it("handles month view overflow popover interactions", async () => {
+    const user = userEvent.setup()
+    const onEventClick = vi.fn()
+
+    render(
+      <EventCalendar
+        events={EVENTS}
+        defaultDate={ANCHOR_DATE}
+        timeZone="UTC"
+        maxEventsPerDay={2}
+        onEventClick={onEventClick}
+      />
+    )
+
+    const moreBtn = screen.getByRole("button", {
+      name: /Show \d+ more events? for 2026-11-12/,
+    })
+    await user.click(moreBtn)
+
+    const dialog = screen.getByRole("dialog")
+    expect(dialog).toBeInTheDocument()
+
+    const item = within(dialog).getByRole("button", { name: /Standup/i })
+    await user.click(item)
+    expect(onEventClick).toHaveBeenCalledWith(
+      expect.objectContaining({ id: "standup" })
+    )
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument()
   })
 })

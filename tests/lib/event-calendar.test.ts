@@ -46,7 +46,17 @@ describe("event-calendar-utils date and normalization helpers", () => {
     })
     expect(parseDayKey("bad")).toBeNull()
     expect(parseDayKey("2026-13-01")).toBeNull()
+    expect(parseDayKey("2026-00-10")).toBeNull()
+    expect(parseDayKey("2026-01-00")).toBeNull()
     expect(parseDayKey("2026-01-32")).toBeNull()
+    expect(parseDayKey("2026-02-31")).toBeNull()
+    expect(parseDayKey("2026-04-31")).toBeNull()
+    expect(parseDayKey("2026-02-29")).toBeNull()
+    expect(parseDayKey("2024-02-29")).toEqual({
+      year: 2024,
+      month: 1,
+      day: 29,
+    })
   })
 
   it("computes calendar parts across time zones and falls back on invalid zones", () => {
@@ -105,7 +115,7 @@ describe("month grid and multi-day spanning layout", () => {
     expect(febWeeks[1][2].isToday).toBe(true)
     expect(febWeeks[1][1].isToday).toBe(false)
 
-    // Nov 2026 starts Sunday Nov 1 and ends Monday Nov 30 -> 5 weeks
+    // Nov 2026 starts Sunday Nov 1 and ends Monday Nov 30; with Monday start the grid begins Oct 26 -> 6 weeks
     const novWeeks = buildMonthGrid(new Date("2026-11-12T12:00:00Z"), 1, "UTC")
     expect(novWeeks).toHaveLength(6)
     expect(novWeeks[0][0].inCurrentMonth).toBe(false)
@@ -215,6 +225,20 @@ describe("week overlapping event column layout", () => {
       leftPercent: 0,
       widthPercent: 100,
     })
+  })
+
+  it("separates adjacent short events whose visual rendered heights overlap", () => {
+    // Event A is 5 mins (600 to 605), event B starts at 610 (610 to 625).
+    // Raw durations do not overlap, but both render at least 24 mins tall.
+    const positioned = layoutOverlappingEvents([
+      { event: mkEvent("short-a"), startMinute: 600, endMinute: 605 },
+      { event: mkEvent("short-b"), startMinute: 610, endMinute: 625 },
+    ])
+    expect(positioned).toHaveLength(2)
+    expect(positioned[0].column).toBe(0)
+    expect(positioned[1].column).toBe(1)
+    expect(positioned[0].columns).toBe(2)
+    expect(positioned[1].columns).toBe(2)
   })
 
   it("places overlapping clusters side by side and expands into free columns", () => {
