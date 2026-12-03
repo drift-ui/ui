@@ -122,8 +122,16 @@ describe("VersionHistory", () => {
     expect(options[1]).toHaveAttribute("aria-selected", "true")
 
     // Space toggles a second version into comparison
-    await user.keyboard("{ArrowDown}")
+    await user.click(screen.getByRole("button", { name: "Compare" }))
+    options[2].focus()
+    await user.keyboard(" ")
+    expect(options[1]).toHaveAttribute("aria-selected", "true")
+    expect(options[2]).toHaveAttribute("aria-selected", "true")
+
+    // Shift+ArrowDown extends comparison selection
     await user.keyboard("{ArrowUp}")
+    expect(options[1]).toHaveAttribute("aria-selected", "true")
+    expect(options[2]).toHaveAttribute("aria-selected", "false")
     await user.keyboard("{Shift>}{ArrowDown}{/Shift}")
     expect(options[1]).toHaveAttribute("aria-selected", "true")
     expect(options[2]).toHaveAttribute("aria-selected", "true")
@@ -161,9 +169,11 @@ describe("VersionHistory", () => {
     await user.click(screen.getByRole("button", { name: "Retry" }))
 
     await waitFor(() => {
-      expect(
-        screen.getByRole("table", { name: "Version comparison diff" })
-      ).toBeInTheDocument()
+      const table = screen.getByRole("table", {
+        name: "Version comparison diff",
+      })
+      expect(table).toHaveTextContent("body:v2")
+      expect(table).toHaveTextContent("body:v3")
     })
   })
 
@@ -182,7 +192,9 @@ describe("VersionHistory", () => {
     // Cancel first
     await user.click(screen.getByRole("button", { name: "Restore" }))
     const dialog = screen.getByRole("dialog")
-    expect(within(dialog).getByText("Restore this version?")).toBeInTheDocument()
+    expect(
+      within(dialog).getByText("Restore this version?")
+    ).toBeInTheDocument()
     await user.click(within(dialog).getByRole("button", { name: "Cancel" }))
     expect(onRestore).not.toHaveBeenCalled()
 
@@ -218,15 +230,64 @@ describe("VersionHistory", () => {
 
   it("passes axe accessibility checks", async () => {
     const { container } = render(
-      <VersionHistory
-        versions={VERSIONS}
-        timeZone="UTC"
-        onRestore={() => {}}
-      />
+      <VersionHistory versions={VERSIONS} timeZone="UTC" onRestore={() => {}} />
     )
     const results = await axe.run(container, {
       rules: { region: { enabled: false } },
     })
     expect(results.violations).toEqual([])
+  })
+
+  it("surfaces rejected onRestore errors in the dialog and allows retrying", async () => {
+    const user = userEvent.setup()
+    let fail = true
+    const onRestore = vi.fn(async () => {
+      if (fail) {
+        throw new Error("Restore permission denied")
+      }
+    })
+
+    render(
+      <VersionHistory
+        versions={VERSIONS}
+        timeZone="UTC"
+        onRestore={onRestore}
+      />
+    )
+
+    await user.click(screen.getByRole("button", { name: "Restore" }))
+    const dialog = screen.getByRole("dialog")
+    await user.click(
+      within(dialog).getByRole("button", { name: "Restore version" })
+    )
+
+    await waitFor(() => {
+      expect(within(dialog).getByRole("alert")).toHaveTextContent(
+        "Restore permission denied"
+      )
+    })
+    expect(screen.getByRole("dialog")).toBeInTheDocument()
+
+    fail = false
+    await user.click(
+      within(dialog).getByRole("button", { name: "Restore version" })
+    )
+
+    await waitFor(() => {
+      expect(screen.queryByRole("dialog")).not.toBeInTheDocument()
+    })
+    expect(onRestore).toHaveBeenCalledTimes(2)
+  })
+
+  it("reconciles uncontrolled selection when versions load after empty state", () => {
+    const { rerender } = render(<VersionHistory versions={[]} timeZone="UTC" />)
+    expect(screen.getByText("No version history")).toBeInTheDocument()
+
+    rerender(<VersionHistory versions={VERSIONS} timeZone="UTC" />)
+    const options = screen.getAllByRole("option")
+    expect(options[1]).toHaveAttribute("aria-selected", "true")
+    expect(
+      screen.getByRole("table", { name: "Version comparison diff" })
+    ).toBeInTheDocument()
   })
 })

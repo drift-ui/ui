@@ -28,7 +28,7 @@ describe("VersionHistory previews", () => {
     await waitFor(() => {
       expect(
         screen.getByRole("table", { name: "Version comparison diff" })
-      ).toBeInTheDocument()
+      ).toHaveTextContent("Keep summary under 25 words.")
     })
   })
 })

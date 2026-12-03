@@ -34,7 +34,7 @@ export function toVersionDate(timestamp: Date | string | number): Date | null {
 
 function timestampMs(version: VersionEntry): number {
   const date = toVersionDate(version.timestamp)
-  return date ? date.getTime() : 0
+  return date ? date.getTime() : Number.MIN_SAFE_INTEGER
 }
 
 export function sortVersionsNewestFirst(

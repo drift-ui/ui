@@ -159,6 +159,7 @@ function VersionHistory({
   const [retryToken, setRetryToken] = React.useState(0)
   const [confirmOpen, setConfirmOpen] = React.useState(false)
   const [isRestoring, setIsRestoring] = React.useState(false)
+  const [restoreError, setRestoreError] = React.useState<string | null>(null)
 
   if (cachedGetter !== getContent) {
     setCachedGetter(getContent)
@@ -168,16 +169,26 @@ function VersionHistory({
 
   const listboxRef = React.useRef<HTMLOListElement>(null)
 
+  const effectiveSelectedIds = React.useMemo(() => {
+    if (controlledSelectedIds !== undefined) return rawSelectedIds
+    const validIds = new Set(sortedVersions.map((version) => version.id))
+    const preserved = rawSelectedIds.filter((id) => validIds.has(id))
+    if (preserved.length > 0) return preserved
+    return initialSelectedIds
+  }, [
+    controlledSelectedIds,
+    rawSelectedIds,
+    sortedVersions,
+    initialSelectedIds,
+  ])
+
   const comparison = React.useMemo(
-    () => resolveComparisonPair(sortedVersions, rawSelectedIds),
-    [sortedVersions, rawSelectedIds]
+    () => resolveComparisonPair(sortedVersions, effectiveSelectedIds),
+    [sortedVersions, effectiveSelectedIds]
   )
 
   const resolvedActiveId = React.useMemo(() => {
-    if (
-      activeId &&
-      sortedVersions.some((version) => version.id === activeId)
-    ) {
+    if (activeId && sortedVersions.some((version) => version.id === activeId)) {
       return activeId
     }
     return comparison.selectedIds[0] ?? sortedVersions[0]?.id ?? null
@@ -285,7 +296,9 @@ function VersionHistory({
 
   function handleSelectVersion(id: string, multiSelect: boolean) {
     setActiveId(id)
-    setSelectedIds(toggleVersionSelection(comparison.selectedIds, id, multiSelect))
+    setSelectedIds(
+      toggleVersionSelection(comparison.selectedIds, id, multiSelect)
+    )
   }
 
   function handleOptionKeyDown(
@@ -328,9 +341,14 @@ function VersionHistory({
   async function handleConfirmRestore() {
     if (!onRestore || !restoreTarget) return
     setIsRestoring(true)
+    setRestoreError(null)
     try {
       await onRestore(restoreTarget)
       setConfirmOpen(false)
+    } catch (error: unknown) {
+      setRestoreError(
+        error instanceof Error ? error.message : "Failed to restore version."
+      )
     } finally {
       setIsRestoring(false)
     }
@@ -346,10 +364,7 @@ function VersionHistory({
         )}
         {...props}
       >
-        <HistoryIcon
-          aria-hidden
-          className="size-6 text-muted-foreground"
-        />
+        <HistoryIcon aria-hidden className="size-6 text-muted-foreground" />
         <p className="text-sm font-medium text-foreground">{emptyTitle}</p>
         <p className="text-xs text-muted-foreground">{emptyDescription}</p>
       </div>
@@ -462,10 +477,7 @@ function VersionHistory({
                     <div className="flex min-w-0 items-center gap-2">
                       <Avatar className="size-5 shrink-0">
                         {version.author.avatarUrl && (
-                          <AvatarImage
-                            src={version.author.avatarUrl}
-                            alt=""
-                          />
+                          <AvatarImage src={version.author.avatarUrl} alt="" />
                         )}
                         <AvatarFallback className="text-[10px] font-medium">
                           {initialsOf(version.author.name)}
@@ -475,12 +487,18 @@ function VersionHistory({
                         {version.name ?? version.author.name}
                       </TimelineTitle>
                       {isCurrent && (
-                        <Badge variant="default" className="h-4 px-1.5 text-[10px]">
+                        <Badge
+                          variant="default"
+                          className="h-4 px-1.5 text-[10px]"
+                        >
                           Current
                         </Badge>
                       )}
                       {isBase && (
-                        <Badge variant="outline" className="h-4 px-1.5 text-[10px]">
+                        <Badge
+                          variant="outline"
+                          className="h-4 px-1.5 text-[10px]"
+                        >
                           From
                         </Badge>
                       )}
@@ -494,7 +512,9 @@ function VersionHistory({
                       )}
                     </div>
                     <TimelineTime
-                      dateTime={parsedDate ? parsedDate.toISOString() : undefined}
+                      dateTime={
+                        parsedDate ? parsedDate.toISOString() : undefined
+                      }
                       className="text-[11px]"
                     >
                       {formattedTime}
@@ -517,10 +537,7 @@ function VersionHistory({
         </Timeline>
       </div>
 
-      <div
-        data-slot="version-history-diff"
-        className="flex min-w-0 flex-col"
-      >
+      <div data-slot="version-history-diff" className="flex min-w-0 flex-col">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b bg-muted/20 px-3.5 py-2.5">
           <div className="flex min-w-0 flex-wrap items-center gap-2 text-xs">
             {isComparingSelf ? (
@@ -540,9 +557,7 @@ function VersionHistory({
             {diffSummary && (
               <span className="inline-flex items-center gap-1.5 font-mono text-[11px] tabular-nums">
                 <span className="text-chart-2">+{diffSummary.added}</span>
-                <span className="text-destructive">
-                  -{diffSummary.removed}
-                </span>
+                <span className="text-destructive">-{diffSummary.removed}</span>
               </span>
             )}
           </div>
@@ -628,7 +643,13 @@ function VersionHistory({
         </div>
       </div>
 
-      <Dialog open={confirmOpen} onOpenChange={setConfirmOpen}>
+      <Dialog
+        open={confirmOpen}
+        onOpenChange={(open) => {
+          setConfirmOpen(open)
+          if (!open) setRestoreError(null)
+        }}
+      >
         <DialogContent>
           <DialogHeader>
             <DialogTitle>Restore this version?</DialogTitle>
@@ -642,6 +663,11 @@ function VersionHistory({
                 : "This will replace the current version."}
             </DialogDescription>
           </DialogHeader>
+          {restoreError && (
+            <p role="alert" className="text-xs text-destructive">
+              {restoreError}
+            </p>
+          )}
           <DialogFooter>
             <Button
               type="button"

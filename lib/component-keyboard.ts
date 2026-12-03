@@ -243,6 +243,10 @@ export const COMPONENT_KEYBOARD: Record<string, KeyBinding[]> = {
   ],
   "version-history": [
     { keys: UP_DOWN, action: "Move selection and update diff" },
+    {
+      keys: ["Shift+ArrowUp", "Shift+ArrowDown"],
+      action: "Extend comparison selection",
+    },
     { keys: HOME_END, action: "First or last version" },
     { keys: ["Space"], action: "Toggle second version to compare" },
     { keys: ["Enter"], action: "Select version" },

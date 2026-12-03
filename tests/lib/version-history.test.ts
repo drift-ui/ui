@@ -60,10 +60,12 @@ describe("version-history-utils", () => {
         current: true,
       },
       { id: "c", timestamp: "invalid", author: { name: "C" } },
+      { id: "d", timestamp: "1969-12-31T23:59:59Z", author: { name: "D" } },
     ]
     expect(sortVersionsNewestFirst(tied).map((v) => v.id)).toEqual([
       "b",
       "a",
+      "d",
       "c",
     ])
   })

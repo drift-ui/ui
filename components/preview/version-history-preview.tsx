@@ -101,7 +101,8 @@ export function VersionHistoryPreview() {
       />
       {restoredLabel && (
         <p className="text-xs text-muted-foreground">
-          Restored: <span className="font-medium text-foreground">{restoredLabel}</span>
+          Restored:{" "}
+          <span className="font-medium text-foreground">{restoredLabel}</span>
         </p>
       )}
     </div>

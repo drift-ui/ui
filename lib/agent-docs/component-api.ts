@@ -4947,13 +4947,25 @@ export const COMPONENT_API: Record<string, ApiPart[]> = {
           type: "string",
           description: "IANA time zone identifier for timestamp formatting.",
         },
+        {
+          name: "emptyTitle",
+          type: "string",
+          default: '"No version history"',
+          description: "Heading shown when the versions array is empty.",
+        },
+        {
+          name: "emptyDescription",
+          type: "string",
+          default: '"Revisions will appear here once changes are saved."',
+          description: "Helper text shown when the versions array is empty.",
+        },
       ],
       rest: "<div>",
     },
     {
       name: "version-history-utils",
       signature:
-        "sortVersionsNewestFirst(versions): VersionEntry[]; resolveCurrentVersion(versions): VersionEntry | null; resolveComparisonPair(versions, selectedIds): VersionSelection; toggleVersionSelection(currentIds, clickedId, multiSelect): string[]; summarizeVersionDiff(oldText, newText): VersionDiffSummary",
+        "toVersionDate(timestamp: Date | string | number): Date | null; sortVersionsNewestFirst(versions: readonly VersionEntry[]): VersionEntry[]; resolveCurrentVersion(versions: readonly VersionEntry[]): VersionEntry | null; getDefaultSelectedIds(versions: readonly VersionEntry[]): string[]; toggleVersionSelection(currentIds: readonly string[], clickedId: string, multiSelect: boolean): string[]; resolveComparisonPair(versions: readonly VersionEntry[], selectedIds: readonly string[]): VersionSelection; initialsOf(name: string): string; formatVersionTimestamp(timestamp: Date | string | number, locale?: string, timeZone?: string): string; summarizeVersionDiff(oldText: string, newText: string): VersionDiffSummary",
       description:
         "Pure revision sorting, comparison pairing, selection toggling, and diff summary helpers. Import from @/lib/version-history-utils.",
     },
