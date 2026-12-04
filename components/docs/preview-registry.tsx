@@ -85,6 +85,7 @@ import { TreeViewPreview } from "@/components/preview/tree-view-preview"
 import { UnitInputPreview } from "@/components/preview/unit-input-preview"
 import { UptimeBarPreview } from "@/components/preview/uptime-bar-preview"
 import { UsageMeterPreview } from "@/components/preview/usage-meter-preview"
+import { VersionHistoryPreview } from "@/components/preview/version-history-preview"
 import { VirtualListPreview } from "@/components/preview/virtual-list-preview"
 import { WeeklyHoursPreview } from "@/components/preview/weekly-hours-preview"
 
@@ -158,6 +159,7 @@ export const PREVIEWS: Record<string, ComponentType> = {
   "unit-input": UnitInputPreview,
   "uptime-bar": UptimeBarPreview,
   "usage-meter": UsageMeterPreview,
+  "version-history": VersionHistoryPreview,
   "virtual-list": VirtualListPreview,
   "weekly-hours": WeeklyHoursPreview,
 }
