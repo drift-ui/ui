@@ -10,5 +10,5 @@
 
 - [ ] `bun run typecheck`, `bun run lint` and `bun run test` pass
 - [ ] Tests cover the change, including keyboard interaction for UI components
-- [ ] New components are added to `registry.json`, `lib/catalog.ts`, `components/docs/preview-registry.tsx` and `lib/agent-docs/component-usage.ts`, each at its alphabetical position
+- [ ] New components are added to `registry.json`, `lib/catalog.ts` and `lib/agent-docs/component-usage.ts`, each at its alphabetical position
 - [ ] Checked in light and dark mode

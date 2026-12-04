@@ -5,6 +5,7 @@ import { ApiReference } from "@/components/docs/api-reference"
 import { CodeFrame } from "@/components/docs/code-frame"
 import { ComponentExamples } from "@/components/docs/component-examples"
 import { ComponentHeader } from "@/components/docs/component-header"
+import { Demo } from "@/components/docs/demo"
 import { DocSection } from "@/components/docs/doc-section"
 import { InstallPanel } from "@/components/docs/install-panel"
 import { KeyboardStrip } from "@/components/docs/keyboard-strip"
@@ -33,6 +34,7 @@ import {
   listInstallPaths,
   loadExamples,
   loadUsageSnippet,
+  previewDemo,
   resolveBuildsOn,
 } from "@/lib/component-docs"
 import { createPageMetadata } from "@/lib/page-metadata"
@@ -130,6 +132,7 @@ export default async function ComponentPage({ params }: ComponentPageProps) {
   const usageExample =
     (library === "base" && usageEntry?.baseExample) || usageEntry?.example
   const codeSrc = `${componentPath(entry.slug, library)}/code.json`
+  const preview = previewDemo(entry.slug, library)
   const [snippet, examples] = await Promise.all([
     usageExample && loadUsageSnippet(entry, usageExample),
     loadExamples(entry.slug, library),
@@ -161,7 +164,13 @@ export default async function ComponentPage({ params }: ComponentPageProps) {
         <ComponentHeader entry={entry} library={library} />
         <div className="-mt-4">
           <PreviewTabs
-            preview={<PreviewStage entry={entry} library={library} />}
+            preview={
+              preview && (
+                <PreviewStage entry={entry}>
+                  <Demo demo={preview} />
+                </PreviewStage>
+              )
+            }
             code={{ src: codeSrc, title: demoTitle(entry.slug) }}
           />
           {keyboard && <KeyboardStrip bindings={keyboard} />}

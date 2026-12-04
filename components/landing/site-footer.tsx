@@ -1,7 +1,6 @@
-import Link from "next/link"
-
 import { LogoMark } from "@/components/landing/logo-mark"
 import { siteConfig } from "@/lib/site-config"
+import { IntentLink } from "@/components/intent-link"
 
 const COLUMNS = [
   {
@@ -42,14 +41,13 @@ export function SiteFooter() {
     <footer className="overflow-hidden">
       <div className="mx-auto grid max-w-7xl gap-12 px-4 py-14 md:grid-cols-[minmax(0,1fr)_auto] md:px-10">
         <div className="flex flex-col gap-3">
-          <Link
+          <IntentLink
             href="/"
-            prefetch={false}
             className="flex w-fit items-center gap-2.5 font-display text-lg font-semibold tracking-tight"
           >
             <LogoMark />
             drift-ui
-          </Link>
+          </IntentLink>
           <p className="max-w-[36ch] text-sm text-muted-foreground">
             The components shadcn left out, built on Radix or Base UI, Tailwind
             v4 and React 19.
@@ -62,13 +60,12 @@ export function SiteFooter() {
               <ul className="flex flex-col gap-2">
                 {column.links.map((link) => (
                   <li key={link.href}>
-                    <Link
+                    <IntentLink
                       href={link.href}
-                      prefetch={false}
                       className="text-sm text-muted-foreground transition-colors hover:text-foreground"
                     >
                       {link.label}
-                    </Link>
+                    </IntentLink>
                   </li>
                 ))}
               </ul>

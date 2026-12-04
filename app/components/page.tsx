@@ -4,6 +4,8 @@ import { ArrowRightIcon } from "lucide-react"
 
 import type { CatalogCard } from "@/components/docs/component-card"
 import { ComponentsBrowser } from "@/components/docs/components-browser"
+import { Demo } from "@/components/docs/demo"
+import { LazyMount } from "@/components/docs/lazy-mount"
 import { PreviewStage } from "@/components/docs/preview-stage"
 import { CATALOG, CATEGORIES } from "@/lib/catalog"
 import { createPageMetadata } from "@/lib/page-metadata"
@@ -15,12 +17,26 @@ export const metadata: Metadata = createPageMetadata({
   path: "/components",
 })
 
+const EAGER_CARD_COUNT = 6
+
+const EAGER_SLUGS = new Set(
+  CATALOG.filter((entry) => entry.category === CATEGORIES[0]?.id)
+    .slice(0, EAGER_CARD_COUNT)
+    .map((entry) => entry.slug)
+)
+
 const CARDS: CatalogCard[] = CATALOG.map((entry) => ({
   slug: entry.slug,
   name: entry.name,
   description: entry.description,
   category: entry.category,
-  thumbnail: <PreviewStage entry={entry} />,
+  thumbnail: (
+    <LazyMount eager={EAGER_SLUGS.has(entry.slug)} className="w-full">
+      <PreviewStage entry={entry}>
+        <Demo demo={{ slug: entry.slug, library: "radix" }} />
+      </PreviewStage>
+    </LazyMount>
+  ),
 }))
 
 export default function ComponentsPage() {

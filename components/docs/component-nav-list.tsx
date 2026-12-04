@@ -1,4 +1,3 @@
-import Link from "next/link"
 import { useParams } from "next/navigation"
 
 import { cn } from "@/registry/default/lib/utils"
@@ -8,6 +7,7 @@ import {
   isPrimitiveLibrary,
   type PrimitiveLibrary,
 } from "@/lib/primitive-library"
+import { IntentLink } from "@/components/intent-link"
 
 export type NavGroup = {
   id: string
@@ -38,9 +38,8 @@ function NavLink({
   children: React.ReactNode
 }) {
   return (
-    <Link
+    <IntentLink
       href={href}
-      prefetch={false}
       onClick={onNavigate}
       aria-current={isActive ? "page" : undefined}
       className={cn(
@@ -50,7 +49,7 @@ function NavLink({
     >
       {isActive && <ActivePill layoutId={pillId} className="bg-brand/10" />}
       {children}
-    </Link>
+    </IntentLink>
   )
 }
 

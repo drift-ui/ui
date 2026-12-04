@@ -4,6 +4,7 @@ import userEvent from "@testing-library/user-event"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
 import { ToastPreview as BaseUiToastPreview } from "@/components/preview/base/toast-preview"
+import { loadDemo } from "@/components/docs/demo-loader"
 import { examples } from "@/components/preview/examples/toast"
 import { ToastPreview } from "@/components/preview/toast-preview"
 import {
@@ -20,9 +21,19 @@ type Library = {
   example: (id: string) => ComponentType
 }
 
-function findExample(id: string) {
-  return examples.find((example) => example.id === id)!
+async function loadExamples(library: "radix" | "base") {
+  const loaded = await Promise.all(
+    examples.map(
+      async ({ id }) =>
+        [id, await loadDemo({ slug: "toast", example: id, library })] as const
+    )
+  )
+
+  return new Map(loaded)
 }
+
+const RADIX_EXAMPLES = await loadExamples("radix")
+const BASE_EXAMPLES = await loadExamples("base")
 
 const LIBRARIES: Library[] = [
   {
@@ -30,14 +41,14 @@ const LIBRARIES: Library[] = [
     Toaster,
     Main: ToastPreview,
     closeAll: () => toast.dismiss(),
-    example: (id) => findExample(id).Preview,
+    example: (id) => RADIX_EXAMPLES.get(id)!,
   },
   {
     name: "Base UI",
     Toaster: BaseUiToaster,
     Main: BaseUiToastPreview,
     closeAll: () => baseUiToast.close(),
-    example: (id) => findExample(id).BasePreview!,
+    example: (id) => BASE_EXAMPLES.get(id)!,
   },
 ]
 

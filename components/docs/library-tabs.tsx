@@ -1,6 +1,5 @@
 "use client"
 
-import Link from "next/link"
 import { siBaseui, siRadixui } from "simple-icons"
 
 import { cn } from "@/registry/default/lib/utils"
@@ -10,6 +9,7 @@ import {
   PRIMITIVE_LIBRARY_COOKIE,
   type PrimitiveLibrary,
 } from "@/lib/primitive-library"
+import { IntentLink } from "@/components/intent-link"
 
 const LIBRARY_ICONS: Record<PrimitiveLibrary, { path: string }> = {
   base: siBaseui,
@@ -35,10 +35,9 @@ export function LibraryTabs({
         const isActive = item.value === library
 
         return (
-          <Link
+          <IntentLink
             key={item.value}
             href={componentPath(slug, item.value)}
-            prefetch={false}
             scroll={false}
             aria-current={isActive ? "page" : undefined}
             onClick={() => rememberLibrary(item.value)}
@@ -56,7 +55,7 @@ export function LibraryTabs({
               <path d={LIBRARY_ICONS[item.value].path} />
             </svg>
             {item.label}
-          </Link>
+          </IntentLink>
         )
       })}
     </nav>

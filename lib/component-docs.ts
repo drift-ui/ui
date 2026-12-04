@@ -1,7 +1,6 @@
 import { existsSync } from "node:fs"
 import { readFile } from "node:fs/promises"
 import path from "node:path"
-import type { ComponentType } from "react"
 
 import {
   findEntry,
@@ -10,6 +9,7 @@ import {
   type RegistryFile,
 } from "@/lib/catalog"
 import { toBaseUiItem } from "@/lib/base-ui-registry"
+import { demoFilePath, type DemoRef } from "@/lib/demo-ref"
 import { highlightFile, type HighlightedFile } from "@/lib/highlight"
 import { componentPath, type PrimitiveLibrary } from "@/lib/primitive-library"
 
@@ -21,14 +21,12 @@ export type ComponentExample = {
   id: string
   title: string
   description: string
-  Preview: ComponentType
-  BasePreview?: ComponentType
 }
 
-export type LoadedExample = Pick<
-  ComponentExample,
-  "id" | "title" | "description" | "Preview"
-> & { code: string }
+export type LoadedExample = ComponentExample & {
+  code: string
+  demo: DemoRef
+}
 
 export type CodeBundle = Record<string, HighlightedFile>
 
@@ -82,10 +80,21 @@ function installPath(file: RegistryFile) {
   }
 }
 
-function previewPath(slug: string, library: PrimitiveLibrary) {
-  const basePreviewPath = `components/preview/base/${slug}-preview.tsx`
-  if (library === "base" && existsSync(basePreviewPath)) return basePreviewPath
-  return `components/preview/${slug}-preview.tsx`
+function resolveDemo(
+  slug: string,
+  library: PrimitiveLibrary,
+  example?: string
+): DemoRef {
+  const base: DemoRef = { slug, example, library: "base" }
+  if (library === "base" && existsSync(demoFilePath(base))) return base
+
+  return { slug, example, library: "radix" }
+}
+
+export function previewDemo(slug: string, library: PrimitiveLibrary) {
+  const demo = resolveDemo(slug, library)
+
+  return existsSync(demoFilePath(demo)) ? demo : undefined
 }
 
 async function readDemo(filePath: string) {
@@ -100,12 +109,6 @@ export function demoTitle(slug: string) {
 
 function exampleTitle(slug: string, id: string) {
   return `${slug}-${id}.tsx`
-}
-
-function examplePath(slug: string, id: string, library: PrimitiveLibrary) {
-  const basePath = `components/preview/base/examples/${slug}/${id}.tsx`
-  if (library === "base" && existsSync(basePath)) return basePath
-  return `components/preview/examples/${slug}/${id}.tsx`
 }
 
 async function importExamples(slug: string): Promise<ComponentExample[]> {
@@ -123,12 +126,12 @@ export async function loadExamples(
 ): Promise<LoadedExample[]> {
   const examples = await importExamples(slug)
 
-  return examples.map(({ id, title, description, Preview, BasePreview }) => ({
+  return examples.map(({ id, title, description }) => ({
     id: `${slug}-${id}`,
     title,
     description,
-    Preview: (library === "base" && BasePreview) || Preview,
     code: exampleTitle(slug, id),
+    demo: resolveDemo(slug, library, id),
   }))
 }
 
@@ -141,11 +144,11 @@ export async function loadCode(
   const files = [
     {
       title: demoTitle(entry.slug),
-      code: readDemo(previewPath(entry.slug, library)),
+      code: readDemo(demoFilePath(resolveDemo(entry.slug, library))),
     },
     ...examples.map(({ id }) => ({
       title: exampleTitle(entry.slug, id),
-      code: readDemo(examplePath(entry.slug, id, library)),
+      code: readDemo(demoFilePath(resolveDemo(entry.slug, library, id))),
     })),
     ...source.files.map((file) => ({
       title: installPath(file),
