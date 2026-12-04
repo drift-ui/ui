@@ -40,6 +40,7 @@ function NavLink({
   return (
     <Link
       href={href}
+      prefetch={false}
       onClick={onNavigate}
       aria-current={isActive ? "page" : undefined}
       className={cn(

@@ -31,6 +31,7 @@ export function ComponentCard({
           <h3 className="font-medium">
             <Link
               href={`/components/${card.slug}`}
+              prefetch={false}
               className="outline-none after:absolute after:inset-0 after:rounded-[1.75rem] focus-visible:after:ring-[3px] focus-visible:after:ring-ring/50"
             >
               {card.name}

@@ -38,6 +38,7 @@ export function LibraryTabs({
           <Link
             key={item.value}
             href={componentPath(slug, item.value)}
+            prefetch={false}
             scroll={false}
             aria-current={isActive ? "page" : undefined}
             onClick={() => rememberLibrary(item.value)}
