@@ -83,6 +83,7 @@ import { TraceWaterfallPreview } from "@/components/preview/trace-waterfall-prev
 import { TransferListPreview } from "@/components/preview/transfer-list-preview"
 import { TreeViewPreview } from "@/components/preview/tree-view-preview"
 import { UnitInputPreview } from "@/components/preview/unit-input-preview"
+import { UnsavedChangesBarPreview } from "@/components/preview/unsaved-changes-bar-preview"
 import { UptimeBarPreview } from "@/components/preview/uptime-bar-preview"
 import { UsageMeterPreview } from "@/components/preview/usage-meter-preview"
 import { VirtualListPreview } from "@/components/preview/virtual-list-preview"
@@ -156,6 +157,7 @@ export const PREVIEWS: Record<string, ComponentType> = {
   "transfer-list": TransferListPreview,
   "tree-view": TreeViewPreview,
   "unit-input": UnitInputPreview,
+  "unsaved-changes-bar": UnsavedChangesBarPreview,
   "uptime-bar": UptimeBarPreview,
   "usage-meter": UsageMeterPreview,
   "virtual-list": VirtualListPreview,
