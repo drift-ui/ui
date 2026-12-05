@@ -31,7 +31,16 @@ export function UnsavedChangesBarNextjsPreview() {
     event: React.MouseEvent<HTMLAnchorElement>,
     href: string
   ) {
-    if (!dirty) return
+    if (
+      !dirty ||
+      event.metaKey ||
+      event.ctrlKey ||
+      event.shiftKey ||
+      event.altKey ||
+      event.button !== 0
+    ) {
+      return
+    }
     event.preventDefault()
     setBlockedHref(href)
   }

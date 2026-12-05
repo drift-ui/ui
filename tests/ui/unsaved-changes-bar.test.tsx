@@ -127,6 +127,17 @@ describe("UnsavedChangesBar", () => {
     expect(metaEvent.defaultPrevented).toBe(true)
     expect(onSave).toHaveBeenCalledTimes(2)
 
+    fireEvent.keyDown(window, { key: "s", ctrlKey: true, shiftKey: true })
+    fireEvent.keyDown(window, { key: "s", ctrlKey: true, altKey: true })
+    const prePreventedEvent = new KeyboardEvent("keydown", {
+      key: "s",
+      ctrlKey: true,
+      cancelable: true,
+    })
+    prePreventedEvent.preventDefault()
+    window.dispatchEvent(prePreventedEvent)
+    expect(onSave).toHaveBeenCalledTimes(2)
+
     rerender(
       <UnsavedChangesBar
         placement="container"
@@ -137,7 +148,13 @@ describe("UnsavedChangesBar", () => {
       />
     )
 
-    fireEvent.keyDown(window, { key: "s", ctrlKey: true })
+    const savingEvent = new KeyboardEvent("keydown", {
+      key: "s",
+      ctrlKey: true,
+      cancelable: true,
+    })
+    window.dispatchEvent(savingEvent)
+    expect(savingEvent.defaultPrevented).toBe(true)
     expect(onSave).toHaveBeenCalledTimes(2)
   })
 

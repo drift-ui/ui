@@ -80,7 +80,7 @@ function UnsavedChangesBar({
   }, [dirty, warnOnUnload])
 
   React.useEffect(() => {
-    if (!dirty || saving) return
+    if (!dirty) return
 
     function handleKeyDown(event: KeyboardEvent) {
       if (event.defaultPrevented) return
@@ -91,7 +91,9 @@ function UnsavedChangesBar({
         event.key.toLowerCase() === "s"
       ) {
         event.preventDefault()
-        onSave()
+        if (!saving) {
+          onSave()
+        }
       }
     }
 
