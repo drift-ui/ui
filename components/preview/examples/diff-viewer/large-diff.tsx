@@ -1,3 +1,5 @@
+"use client"
+
 import { DiffViewer } from "@/registry/default/ui/diff-viewer"
 
 const BEFORE = Array.from(

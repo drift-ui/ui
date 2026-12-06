@@ -7,12 +7,14 @@ import {
   CardHeader,
   CardTitle,
 } from "@/registry/default/ui/card"
+import { Demo } from "@/components/docs/demo"
+import { LazyMount } from "@/components/docs/lazy-mount"
 import { PreviewStage } from "@/components/docs/preview-stage"
 import type { CatalogEntry } from "@/lib/catalog"
 
 export function PreviewCard({ entry }: { entry: CatalogEntry }) {
   return (
-    <Card>
+    <Card className="h-full">
       <CardHeader>
         <CardTitle>
           <Link href={`/components/${entry.slug}`} className="hover:underline">
@@ -22,7 +24,11 @@ export function PreviewCard({ entry }: { entry: CatalogEntry }) {
         <CardDescription>{entry.description}</CardDescription>
       </CardHeader>
       <CardContent>
-        <PreviewStage entry={entry} />
+        <LazyMount className="min-h-36">
+          <PreviewStage entry={entry}>
+            <Demo demo={{ slug: entry.slug, library: "radix" }} />
+          </PreviewStage>
+        </LazyMount>
       </CardContent>
     </Card>
   )

@@ -2,15 +2,21 @@ import { render, screen } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { describe, expect, it } from "vitest"
 
-import { examples } from "@/components/preview/examples/template-input"
+import { loadDemo } from "@/components/docs/demo-loader"
 
 function previews(id: string) {
-  const example = examples.find((item) => item.id === id)!
-  return [example.Preview, example.BasePreview!]
+  return Promise.all(
+    (["radix", "base"] as const).map((library) =>
+      loadDemo({ slug: "template-input", example: id, library })
+    )
+  )
 }
 
+const controlledPreviews = await previews("controlled")
+const unknownVariablesPreviews = await previews("unknown-variables")
+
 describe("TemplateInput examples", () => {
-  it.each(previews("controlled"))(
+  it.each(controlledPreviews)(
     "keeps unknown and inherited names in the controlled preview",
     async (Preview) => {
       const user = userEvent.setup()
@@ -24,7 +30,7 @@ describe("TemplateInput examples", () => {
     }
   )
 
-  it.each(previews("unknown-variables"))(
+  it.each(unknownVariablesPreviews)(
     "clears the warning once every variable is known",
     async (Preview) => {
       const user = userEvent.setup()

@@ -35,13 +35,9 @@ export function CardGroup({
         </div>
         <p className="text-sm text-muted-foreground">{description}</p>
       </div>
-      <ul className="gap-x-5 md:columns-2 xl:columns-3">
+      <ul className="grid gap-x-5 gap-y-8 md:grid-cols-2 xl:grid-cols-3">
         {cards.map((card) => (
-          <li
-            key={card.slug}
-            hidden={!visibleSlugs.has(card.slug)}
-            className="mb-8 break-inside-avoid"
-          >
+          <li key={card.slug} hidden={!visibleSlugs.has(card.slug)}>
             <ComponentCard card={card} />
           </li>
         ))}

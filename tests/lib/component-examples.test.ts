@@ -1,9 +1,11 @@
-import { readdirSync } from "node:fs"
+import { existsSync, readdirSync } from "node:fs"
 import { describe, expect, it } from "vitest"
 
 import { COMPONENT_USAGE } from "@/lib/agent-docs/component-usage"
 import { CATALOG, findEntry } from "@/lib/catalog"
-import { loadCode, loadExamples } from "@/lib/component-docs"
+import { loadDemo } from "@/components/docs/demo-loader"
+import { loadCode, loadExamples, previewDemo } from "@/lib/component-docs"
+import { demoFilePath } from "@/lib/demo-ref"
 
 const FOLDERS = readdirSync("components/preview/examples")
 const BASE_UI_COMPONENTS = readdirSync("components/preview/base")
@@ -50,12 +52,28 @@ describe("component examples", () => {
   it.each(BASE_UI_COMPONENTS)(
     "%s gives every example a Base UI version",
     async (slug) => {
-      const { examples } = await import(
-        `@/components/preview/examples/${slug}/index`
-      )
+      const examples = await loadExamples(slug, "base")
 
-      for (const example of examples) {
-        expect(example.BasePreview, example.id).toBeDefined()
+      for (const { demo } of examples) {
+        expect(demo.library, demo.example).toBe("base")
+        expect(existsSync(demoFilePath(demo)), demo.example).toBe(true)
+      }
+    }
+  )
+
+  it.each(FOLDERS)("%s loads every example by its file name", async (slug) => {
+    for (const { demo } of await loadExamples(slug, "radix")) {
+      await expect(loadDemo(demo)).resolves.toBeTypeOf("function")
+    }
+  })
+
+  it.each(CATALOG.map((entry) => entry.slug))(
+    "%s loads its preview by its file name",
+    async (slug) => {
+      for (const library of ["radix", "base"] as const) {
+        const demo = previewDemo(slug, library)
+        expect(demo).toBeDefined()
+        await expect(loadDemo(demo!)).resolves.toBeTypeOf("function")
       }
     }
   )

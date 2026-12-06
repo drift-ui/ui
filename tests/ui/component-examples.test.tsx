@@ -1,18 +1,30 @@
-import { readdirSync } from "node:fs"
+import { existsSync, readdirSync } from "node:fs"
 import { render } from "@testing-library/react"
 import axe from "axe-core"
 import { describe, expect, it } from "vitest"
 
-import { BASE_UI_PREVIEWS, PREVIEWS } from "@/components/docs/preview-registry"
+import { loadDemo } from "@/components/docs/demo-loader"
 import { AccountSecurityCard } from "@/components/showcase/cards/account-security-card"
 import { CATALOG } from "@/lib/catalog"
 import type { ComponentExample } from "@/lib/component-docs"
+import { demoFilePath, type DemoRef } from "@/lib/demo-ref"
 
 const FOLDERS = readdirSync("components/preview/examples")
-const LIBRARY_PREVIEWS =
-  process.env.UI_PRIMITIVES === "base"
-    ? { ...PREVIEWS, ...BASE_UI_PREVIEWS }
-    : PREVIEWS
+
+function libraryDemo(slug: string, example?: string): DemoRef {
+  const base: DemoRef = { slug, example, library: "base" }
+  if (process.env.UI_PRIMITIVES === "base" && existsSync(demoFilePath(base))) {
+    return base
+  }
+
+  return { slug, example, library: "radix" }
+}
+
+const LIBRARY_PREVIEWS = await Promise.all(
+  CATALOG.map(
+    async ({ slug }) => [slug, await loadDemo(libraryDemo(slug))] as const
+  )
+)
 
 const EXAMPLES = (
   await Promise.all(
@@ -21,10 +33,12 @@ const EXAMPLES = (
         `@/components/preview/examples/${slug}/index.ts`
       )
 
-      return examples.map((example): [string, ComponentExample] => [
-        `${slug}/${example.id}`,
-        example,
-      ])
+      return Promise.all(
+        examples.map(
+          async ({ id }) =>
+            [`${slug}/${id}`, await loadDemo(libraryDemo(slug, id))] as const
+        )
+      )
     })
   )
 ).flat()
@@ -44,7 +58,7 @@ describe("component examples", () => {
     )
   })
 
-  it.each(Object.entries(LIBRARY_PREVIEWS))(
+  it.each(LIBRARY_PREVIEWS)(
     "%s preview gives browsers no password to save",
     (_, Preview) => {
       expectNoPrefilledPasswords(render(<Preview />).container)
@@ -55,9 +69,7 @@ describe("component examples", () => {
     expectNoPrefilledPasswords(render(<AccountSecurityCard />).container)
   })
 
-  it.each(EXAMPLES)("%s renders", async (_, { Preview, BasePreview }) => {
-    const Example =
-      (process.env.UI_PRIMITIVES === "base" && BasePreview) || Preview
+  it.each(EXAMPLES)("%s renders", async (_, Example) => {
     const { container } = render(<Example />)
 
     expect(container).not.toBeEmptyDOMElement()

@@ -2,14 +2,19 @@ import { render, screen } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { describe, expect, it } from "vitest"
 
+import { loadDemo } from "@/components/docs/demo-loader"
 import { QueryInputPreview as BaseUiQueryInputPreview } from "@/components/preview/base/query-input-preview"
-import { examples } from "@/components/preview/examples/query-input"
 import { QueryInputPreview } from "@/components/preview/query-input-preview"
 
 function previews(id: string) {
-  const example = examples.find((item) => item.id === id)!
-  return [example.Preview, example.BasePreview!]
+  return Promise.all(
+    (["radix", "base"] as const).map((library) =>
+      loadDemo({ slug: "query-input", example: id, library })
+    )
+  )
 }
+
+const withFilterBuilderPreviews = await previews("with-filter-builder")
 
 describe("QueryInput examples", () => {
   it.each([QueryInputPreview, BaseUiQueryInputPreview])(
@@ -36,7 +41,7 @@ describe("QueryInput examples", () => {
     }
   )
 
-  it.each(previews("with-filter-builder"))(
+  it.each(withFilterBuilderPreviews)(
     "rewrites the query when a chip is removed",
     async (Preview) => {
       const user = userEvent.setup()

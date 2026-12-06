@@ -6,7 +6,7 @@ import { RecurrenceEditor } from "@/registry/default/ui/recurrence-editor"
 
 const START = new Date(2026, 10, 3, 10, 0)
 
-export function RecurrenceEditorAwkwardPreview() {
+export function RecurrenceEditorAwkwardRecurrencesPreview() {
   const [rule, setRule] = React.useState("FREQ=MONTHLY;BYDAY=5TU")
 
   return (

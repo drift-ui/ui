@@ -30,7 +30,7 @@ bun run format
 | `registry.json`                         | Registry manifest read by `shadcn build`                |
 | `components/preview/<name>-preview.tsx` | Live demo and usage example on the docs page            |
 | `components/preview/examples/<name>/`   | Examples, one file each plus `index.ts`                 |
-| `components/docs/preview-registry.tsx`  | Maps slugs to previews                                  |
+| `components/docs/demo.tsx`              | Loads a preview or example by file name in the browser  |
 | `lib/catalog.ts`                        | Categories, alphabetical within each                    |
 | `lib/agent-docs/component-usage.ts`     | Usage notes served at `/llms.txt` and `/llms-full.txt`  |
 | `tests/ui`, `tests/lib`                 | Vitest suites                                           |
@@ -75,7 +75,7 @@ For a new component, follow every step of [Adding a component](CONTRIBUTING.md#a
 
 1. `registry/default/ui/<name>.tsx`, with pure logic in `registry/default/lib/<name>-utils.ts`
 2. Entry in `registry.json` with `dependencies` and `registryDependencies` (shadcn built-ins by bare name, like `button`; `@drift-ui/` prefix only for drift-only items)
-3. `components/preview/<name>-preview.tsx`, registered in `components/docs/preview-registry.tsx`
+3. `components/preview/<name>-preview.tsx` exporting `<Name>Preview`. It is found by file name, so there is no registry to edit
 4. Category in `lib/catalog.ts`
 5. Usage notes and snippet in `lib/agent-docs/component-usage.ts`, prop reference in `lib/agent-docs/component-api.ts`, and at least one example in `components/preview/examples/<name>/`
 6. Tests in `tests/ui/<name>.test.tsx`, plus `tests/lib/<name>.test.ts` for lib code, covering keyboard interaction

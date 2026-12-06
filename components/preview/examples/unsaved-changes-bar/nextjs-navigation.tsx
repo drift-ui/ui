@@ -9,7 +9,7 @@ import { Input } from "@/registry/default/ui/input"
 import { Label } from "@/registry/default/ui/label"
 import { UnsavedChangesBar } from "@/registry/default/ui/unsaved-changes-bar"
 
-export function UnsavedChangesBarNextjsPreview() {
+export function UnsavedChangesBarNextjsNavigationPreview() {
   const router = useRouter()
   const [savedTitle, setSavedTitle] = React.useState("Q4 Release Notes")
   const [title, setTitle] = React.useState(savedTitle)

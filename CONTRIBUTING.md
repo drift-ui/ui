@@ -39,16 +39,16 @@ The site runs at <http://localhost:3000>, and each component has a page at `/com
 
 Examples are the live demos below the main preview on a component's page.
 
-| Step | Do this                                                                                                                            |
-| ---- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| 1    | Add `components/preview/examples/<name>/<example>.tsx`. Copy the shape of a file next to it, and keep the demo short and realistic |
-| 2    | List it in that folder's `index.ts` with an `id`, a `title` and a one-sentence `description`                                       |
-| 3    | Open `/components/<name>` and check it in light and dark mode                                                                      |
+| Step | Do this                                                                                                                                                                                                                                |
+| ---- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1    | Add `components/preview/examples/<name>/<example>.tsx` exporting `<Name><Example>Preview`, such as `TagsInputValidatePreview` in `tags-input/validate.tsx`. Copy the shape of a file next to it, and keep the demo short and realistic |
+| 2    | List it in that folder's `index.ts` with an `id` matching the file name, a `title` and a one-sentence `description`. Don't import the component there                                                                                  |
+| 3    | Open `/components/<name>` and check it in light and dark mode                                                                                                                                                                          |
 
-The page finds the folder by name, so no other file changes.
+The page finds the folder and each example file by name, so no other file changes. `index.ts` holds only text: the docs page loads each example's code in the browser on its own, so one component's page never ships every other component's demos.
 
 > [!NOTE]
-> If the component has a folder in `components/preview/base/examples/`, add the same example there and set `BasePreview` on its entry. Avoid `asChild` on shared primitives in other examples, since Base UI uses `render`.
+> If the component has a folder in `components/preview/base/examples/`, add the same example there with the same file name and export. The Base UI page picks it up by name. Avoid `asChild` on shared primitives in other examples, since Base UI uses `render`.
 
 ## Opening a pull request
 
@@ -79,16 +79,15 @@ test(time-field): cover segment editing
 | 1    | `registry/default/ui/<name>.tsx`        | The component source                                                |
 | 2    | `registry/default/lib/<name>-utils.ts`  | Pure logic such as parsing, math or state machines, if there is any |
 | 3    | `registry.json`                         | An item with its `dependencies` and `registryDependencies`          |
-| 4    | `components/preview/<name>-preview.tsx` | A short, realistic live demo                                        |
-| 5    | `components/docs/preview-registry.tsx`  | Register the preview                                                |
-| 6    | `lib/catalog.ts`                        | A category for the component                                        |
-| 7    | `components/preview/examples/<name>/`   | [At least one example](#adding-an-example)                          |
-| 8    | `lib/agent-docs/component-usage.ts`     | Usage notes and a usage snippet                                     |
-| 9    | `lib/agent-docs/component-api.ts`       | The prop reference                                                  |
-| 10   | `tests/ui/<name>.test.tsx`              | Tests, including keyboard interaction                               |
-| 11   | `tests/lib/<name>.test.ts`              | Tests for the lib file, if you added one                            |
-| 12   | `registry/base/ui/<name>.tsx`           | A [Base UI version](#base-ui-versions), if it needs one             |
-| 13   | `README.md`                             | A link in the component table, under its category                   |
+| 4    | `components/preview/<name>-preview.tsx` | A short, realistic live demo exporting `<Name>Preview`              |
+| 5    | `lib/catalog.ts`                        | A category for the component                                        |
+| 6    | `components/preview/examples/<name>/`   | [At least one example](#adding-an-example)                          |
+| 7    | `lib/agent-docs/component-usage.ts`     | Usage notes and a usage snippet                                     |
+| 8    | `lib/agent-docs/component-api.ts`       | The prop reference                                                  |
+| 9    | `tests/ui/<name>.test.tsx`              | Tests, including keyboard interaction                               |
+| 10   | `tests/lib/<name>.test.ts`              | Tests for the lib file, if you added one                            |
+| 11   | `registry/base/ui/<name>.tsx`           | A [Base UI version](#base-ui-versions), if it needs one             |
+| 12   | `README.md`                             | A link in the component table, under its category                   |
 
 > [!WARNING]
 > `public/r` is generated by `bun run registry:build` and gitignored, so it never goes in a pull request.
@@ -101,7 +100,7 @@ test(time-field): cover segment editing
 - Use the `@drift-ui/` prefix only for items that exist nowhere else, such as `@drift-ui/use-controllable-state`.
 - Pure logic lives in `registry/default/lib` so it can be tested without rendering.
 - The preview is the live demo and the usage example on the docs page.
-- The `/components/<name>` page is generated from `preview-registry.tsx` and `catalog.ts`.
+- The `/components/<name>` page is generated from `catalog.ts`. It finds the preview at `components/preview/<name>-preview.tsx`, or `components/preview/base/<name>-preview.tsx` on Base UI pages, by file name, and loads it in the browser.
 - `component-usage.ts` and `component-api.ts` feed the docs page, `/llms.txt` and `/llms-full.txt`.
 - `bun run test` runs `tests/ui` once against Radix and once against Base UI.
 
