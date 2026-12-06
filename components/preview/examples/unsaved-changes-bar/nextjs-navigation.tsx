@@ -2,7 +2,6 @@
 
 import * as React from "react"
 import Link from "next/link"
-import { useRouter } from "next/navigation"
 
 import { Button } from "@/registry/default/ui/button"
 import { Input } from "@/registry/default/ui/input"
@@ -10,21 +9,23 @@ import { Label } from "@/registry/default/ui/label"
 import { UnsavedChangesBar } from "@/registry/default/ui/unsaved-changes-bar"
 
 export function UnsavedChangesBarNextjsNavigationPreview() {
-  const router = useRouter()
   const [savedTitle, setSavedTitle] = React.useState("Q4 Release Notes")
   const [title, setTitle] = React.useState(savedTitle)
   const [blockedHref, setBlockedHref] = React.useState<string | null>(null)
+  const [navigatedHref, setNavigatedHref] = React.useState<string | null>(null)
 
   const dirty = title !== savedTitle
 
   function handleSave() {
     setSavedTitle(title)
     setBlockedHref(null)
+    setNavigatedHref(null)
   }
 
   function handleDiscard() {
     setTitle(savedTitle)
     setBlockedHref(null)
+    setNavigatedHref(null)
   }
 
   function handleLinkClick(
@@ -89,13 +90,21 @@ export function UnsavedChangesBarNextjsNavigationPreview() {
               onClick={() => {
                 const target = blockedHref
                 setBlockedHref(null)
-                router.push(target)
+                setTitle(savedTitle)
+                setNavigatedHref(target)
               }}
             >
               Leave
             </Button>
           </div>
         </div>
+      )}
+
+      {navigatedHref && (
+        <p className="text-xs text-muted-foreground">
+          Navigated to{" "}
+          <span className="font-mono text-foreground">{navigatedHref}</span>
+        </p>
       )}
 
       <UnsavedChangesBar
