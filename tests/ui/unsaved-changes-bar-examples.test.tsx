@@ -29,6 +29,9 @@ describe("UnsavedChangesBar previews", () => {
 
     await user.clear(nameInput)
     await user.type(nameInput, "Noor H.")
+    const emailInput = screen.getByLabelText("Email")
+    await user.clear(emailInput)
+    await user.type(emailInput, "noor.h@acme.dev")
     await user.click(screen.getByRole("button", { name: "Save" }))
     await waitFor(() =>
       expect(
@@ -36,20 +39,51 @@ describe("UnsavedChangesBar previews", () => {
       ).toBeNull()
     )
     expect(nameInput).toHaveValue("Noor H.")
+    expect(emailInput).toHaveValue("noor.h@acme.dev")
   })
 
   it("guards Next.js Link navigation while dirty in UnsavedChangesBarNextjsNavigationPreview", async () => {
     const user = userEvent.setup()
     render(<UnsavedChangesBarNextjsNavigationPreview />)
 
+    const link = screen.getByRole("link", { name: "Back to components" })
+    await user.click(link)
+    expect(screen.queryByRole("alert")).toBeNull()
+
     const titleInput = screen.getByLabelText("Title")
     await user.type(titleInput, " (Draft)")
 
-    await user.click(screen.getByRole("link", { name: "Back to components" }))
+    // Modified click (Ctrl+click) should not be blocked
+    await user.keyboard("{Control>}")
+    await user.click(link)
+    await user.keyboard("{/Control}")
+    expect(screen.queryByRole("alert")).toBeNull()
+
+    await user.click(link)
     expect(screen.getByRole("alert")).toHaveTextContent(
       "Leave without saving changes?"
     )
 
+    // Stay dismisses prompt without leaving
+    await user.click(screen.getByRole("button", { name: "Stay" }))
+    expect(screen.queryByRole("alert")).toBeNull()
+
+    // Discard resets title
+    await user.click(screen.getByRole("button", { name: "Discard" }))
+    expect(titleInput).toHaveValue("Q4 Release Notes")
+
+    // Edit and Save clears dirty state
+    await user.type(titleInput, " v2")
+    await user.click(screen.getByRole("button", { name: "Save" }))
+    await waitFor(() =>
+      expect(
+        screen.queryByRole("region", { name: "Unsaved changes" })
+      ).toBeNull()
+    )
+
+    // Edit again, trigger prompt, and Leave
+    await user.type(titleInput, " (Temp)")
+    await user.click(link)
     await user.click(screen.getByRole("button", { name: "Leave" }))
     expect(screen.getByText(/Navigated to/)).toHaveTextContent(
       "Navigated to /components"
