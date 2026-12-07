@@ -627,6 +627,94 @@ export const COMPONENT_API: Record<string, ApiPart[]> = {
       ],
     },
   ],
+  "confirm-destructive": [
+    {
+      name: "ConfirmDestructive",
+      description:
+        "Alert dialog requiring exact typed resource-name confirmation before running a destructive or async action.",
+      props: [
+        {
+          name: "title",
+          type: "string",
+          required: true,
+          description: "Heading shown at the top of the alert dialog.",
+        },
+        {
+          name: "resourceName",
+          type: "string",
+          required: true,
+          description:
+            "Exact case-sensitive text the user must enter to enable confirmation.",
+        },
+        {
+          name: "onConfirm",
+          type: "() => void | Promise<void>",
+          required: true,
+          description:
+            "Called when submitted with a matching name. Promises show a pending state and keep the dialog open on error.",
+        },
+        {
+          name: "description",
+          type: "ReactNode",
+          description: "Optional warning description below the title.",
+        },
+        {
+          name: "open",
+          type: "boolean",
+          description: "Controlled open state.",
+        },
+        {
+          name: "defaultOpen",
+          type: "boolean",
+          default: "false",
+          description: "Initial open state when uncontrolled.",
+        },
+        {
+          name: "onOpenChange",
+          type: "(open: boolean) => void",
+          description: "Called when the dialog opens or closes.",
+        },
+        {
+          name: "confirmLabel",
+          type: "string",
+          default: '"Delete"',
+          description: "Label for the destructive confirm button.",
+        },
+        {
+          name: "pendingLabel",
+          type: "string",
+          default: '"Deleting..."',
+          description: "Label shown while an async onConfirm is pending.",
+        },
+        {
+          name: "cancelLabel",
+          type: "string",
+          default: '"Cancel"',
+          description: "Label for the cancel button.",
+        },
+        {
+          name: "inputLabel",
+          type: "string",
+          description: "Custom label above the confirmation text field.",
+        },
+        {
+          name: "placeholder",
+          type: "string",
+          description: "Custom placeholder for the confirmation text field.",
+        },
+        {
+          name: "className",
+          type: "string",
+          description: "Additional classes for the dialog content.",
+        },
+        {
+          name: "children",
+          type: "ReactNode",
+          description: "Trigger element that opens the dialog on click.",
+        },
+      ],
+    },
+  ],
   "cron-input": [
     {
       name: "CronInput",
