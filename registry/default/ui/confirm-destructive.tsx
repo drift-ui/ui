@@ -59,26 +59,52 @@ function ConfirmDestructive({
   const [confirmationText, setConfirmationText] = React.useState("")
   const [isPending, setIsPending] = React.useState(false)
   const [errorMessage, setErrorMessage] = React.useState<string | null>(null)
+  const [wasOpen, setWasOpen] = React.useState(isOpen)
   const inputRef = React.useRef<HTMLInputElement>(null)
+  const openerRef = React.useRef<HTMLElement | null>(null)
+  const wasOpenEffectRef = React.useRef(isOpen)
   const inputId = React.useId()
 
-  const isMatch = confirmationText === resourceName
+  if (wasOpen !== isOpen) {
+    setWasOpen(isOpen)
+    if (!isOpen) {
+      setConfirmationText("")
+      setErrorMessage(null)
+    }
+  }
+
+  const isMatch = resourceName.length > 0 && confirmationText === resourceName
 
   React.useEffect(() => {
-    if (!isOpen) return
-    const frame = requestAnimationFrame(() => {
-      inputRef.current?.focus()
-    })
-    return () => cancelAnimationFrame(frame)
+    const previouslyOpen = wasOpenEffectRef.current
+    wasOpenEffectRef.current = isOpen
+
+    if (isOpen) {
+      if (!previouslyOpen && !openerRef.current) {
+        openerRef.current =
+          document.activeElement instanceof HTMLElement
+            ? document.activeElement
+            : null
+      }
+      const frame = requestAnimationFrame(() => {
+        inputRef.current?.focus()
+      })
+      return () => cancelAnimationFrame(frame)
+    }
+
+    if (previouslyOpen && openerRef.current) {
+      const opener = openerRef.current
+      openerRef.current = null
+      const frame = requestAnimationFrame(() => {
+        opener.focus()
+      })
+      return () => cancelAnimationFrame(frame)
+    }
   }, [isOpen])
 
   function handleOpenChange(nextOpen: boolean) {
     if (isPending && !nextOpen) return
     setIsOpen(nextOpen)
-    if (!nextOpen) {
-      setConfirmationText("")
-      setErrorMessage(null)
-    }
   }
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
@@ -102,16 +128,19 @@ function ConfirmDestructive({
   }
 
   const trigger = React.isValidElement<{
+    type?: React.ButtonHTMLAttributes<HTMLButtonElement>["type"]
     onClick?: React.MouseEventHandler<HTMLElement>
     "aria-haspopup"?: React.AriaAttributes["aria-haspopup"]
     "aria-expanded"?: React.AriaAttributes["aria-expanded"]
   }>(children)
     ? React.cloneElement(children, {
+        type: "button",
         "aria-haspopup": "dialog",
         "aria-expanded": isOpen,
         onClick: (event: React.MouseEvent<HTMLElement>) => {
           children.props.onClick?.(event)
           if (!event.defaultPrevented) {
+            openerRef.current = event.currentTarget
             handleOpenChange(true)
           }
         },

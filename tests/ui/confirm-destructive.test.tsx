@@ -133,15 +133,33 @@ describe("ConfirmDestructive", () => {
     await waitFor(() => expect(screen.queryByRole("alertdialog")).toBeNull())
   })
 
-  it("resets confirmation input on cancel and supports controlled open state", async () => {
+  it("resets confirmation input on cancel, restores focus to trigger, and supports controlled open state", async () => {
     const user = userEvent.setup()
     const onOpenChange = vi.fn()
 
-    render(
+    const { rerender } = render(
       <ConfirmDestructive
         title="Delete key"
         resourceName="key_123"
-        defaultOpen
+        open={false}
+        onOpenChange={onOpenChange}
+        onConfirm={() => {}}
+      >
+        <Button variant="destructive">Delete key</Button>
+      </ConfirmDestructive>
+    )
+
+    expect(screen.queryByRole("alertdialog")).toBeNull()
+    const triggerBtn = screen.getByRole("button", { name: "Delete key" })
+    await user.click(triggerBtn)
+    expect(onOpenChange).toHaveBeenCalledWith(true)
+    expect(screen.queryByRole("alertdialog")).toBeNull()
+
+    rerender(
+      <ConfirmDestructive
+        title="Delete key"
+        resourceName="key_123"
+        open
         onOpenChange={onOpenChange}
         onConfirm={() => {}}
       >
@@ -151,15 +169,65 @@ describe("ConfirmDestructive", () => {
 
     const dialog = screen.getByRole("alertdialog")
     await user.type(within(dialog).getByRole("textbox"), "key_")
-    await user.click(within(dialog).getByRole("button", { name: "Cancel" }))
 
-    expect(onOpenChange).toHaveBeenCalledWith(false)
+    // Controlled close without calling handleOpenChange must still reset text & restore focus
+    rerender(
+      <ConfirmDestructive
+        title="Delete key"
+        resourceName="key_123"
+        open={false}
+        onOpenChange={onOpenChange}
+        onConfirm={() => {}}
+      >
+        <Button variant="destructive">Delete key</Button>
+      </ConfirmDestructive>
+    )
+
     await waitFor(() => expect(screen.queryByRole("alertdialog")).toBeNull())
+    await waitFor(() => expect(triggerBtn).toHaveFocus())
 
-    await user.click(screen.getByRole("button", { name: "Delete key" }))
+    rerender(
+      <ConfirmDestructive
+        title="Delete key"
+        resourceName="key_123"
+        open
+        onOpenChange={onOpenChange}
+        onConfirm={() => {}}
+      >
+        <Button variant="destructive">Delete key</Button>
+      </ConfirmDestructive>
+    )
+
     expect(
       within(screen.getByRole("alertdialog")).getByRole("textbox")
     ).toHaveValue("")
+  })
+
+  it("rejects empty resourceName and prevents outer form submission from trigger", async () => {
+    const user = userEvent.setup()
+    const onOuterSubmit = vi.fn((event: React.FormEvent) =>
+      event.preventDefault()
+    )
+
+    render(
+      <form onSubmit={onOuterSubmit}>
+        <ConfirmDestructive
+          title="Delete empty"
+          resourceName=""
+          onConfirm={() => {}}
+        >
+          <Button variant="destructive">Delete empty</Button>
+        </ConfirmDestructive>
+      </form>
+    )
+
+    await user.click(screen.getByRole("button", { name: "Delete empty" }))
+    expect(onOuterSubmit).not.toHaveBeenCalled()
+
+    const dialog = screen.getByRole("alertdialog")
+    expect(
+      within(dialog).getByRole("button", { name: "Delete" })
+    ).toBeDisabled()
   })
 
   it("passes axe accessibility checks when open", async () => {

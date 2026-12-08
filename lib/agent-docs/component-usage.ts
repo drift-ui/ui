@@ -172,7 +172,9 @@ export function ReviewThread() {
   "confirm-destructive": {
     notes:
       "Alert dialog (role='alertdialog') that requires typing resourceName exactly (case-sensitive; pasting allowed) before enabling the destructive action button. Focus starts in the confirmation input, Enter submits only when matched, and async onConfirm promises show a pending spinner while keeping the dialog open and displaying an inline error alert on rejection.",
-    example: `import { Button } from "@/components/ui/button"
+    example: `"use client"
+
+import { Button } from "@/components/ui/button"
 import { ConfirmDestructive } from "@/components/ui/confirm-destructive"
 
 export function DeleteProjectButton({ onDelete }: { onDelete: () => Promise<void> }) {
