@@ -142,6 +142,7 @@ const ENTRY_LAYOUT: {
     stageClassName: "flex-col flex-nowrap items-stretch",
   },
   { slug: "saved-views", category: "workflow", isFlagship: true },
+  { slug: "share-dialog", category: "workflow" },
   { slug: "shortcut-cheatsheet", category: "workflow" },
   {
     slug: "toast",

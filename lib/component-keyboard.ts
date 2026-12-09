@@ -148,6 +148,10 @@ export const COMPONENT_KEYBOARD: Record<string, KeyBinding[]> = {
     { keys: ["F2"], action: "Rename the focused view" },
     { keys: ["Escape"], action: "Cancel a rename" },
   ],
+  "share-dialog": [
+    { keys: ["Enter", ","], action: "Add typed email as an invite chip" },
+    { keys: ["Escape"], action: "Close the share dialog" },
+  ],
   "shortcut-cheatsheet": [
     { keys: ["?"], action: "Open the cheatsheet" },
     { keys: ["Escape"], action: "Close it" },
