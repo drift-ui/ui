@@ -4735,6 +4735,81 @@ export const COMPONENT_API: Record<string, ApiPart[]> = {
       rest: "<input>",
     },
   ],
+  "unsaved-changes-bar": [
+    {
+      name: "UnsavedChangesBar",
+      description:
+        "Floating contextual save bar that appears when a form is dirty, announces via a polite live region, warns on beforeunload, and saves on Cmd/Ctrl+S.",
+      props: [
+        {
+          name: "dirty",
+          type: "boolean",
+          required: true,
+          description:
+            "Whether there are unsaved changes; controls visibility.",
+        },
+        {
+          name: "onSave",
+          type: "() => void",
+          required: true,
+          description: "Called when clicking Save or pressing Cmd/Ctrl+S.",
+        },
+        {
+          name: "onDiscard",
+          type: "() => void",
+          required: true,
+          description: "Called when clicking Discard.",
+        },
+        {
+          name: "saving",
+          type: "boolean",
+          default: "false",
+          description:
+            "Disables actions and displays a loading spinner while saving.",
+        },
+        {
+          name: "placement",
+          type: '"viewport" | "container"',
+          default: '"viewport"',
+          description:
+            "Fixed to the viewport via a portal or positioned inside a relative parent container.",
+        },
+        {
+          name: "message",
+          type: "string",
+          default: '"You have unsaved changes"',
+          description:
+            "Status text shown in the bar and announced by the polite live region.",
+        },
+        {
+          name: "saveLabel",
+          type: "string",
+          default: '"Save"',
+          description: "Label for the save button.",
+        },
+        {
+          name: "savingLabel",
+          type: "string",
+          default: '"Saving..."',
+          description: "Label shown on the save button while saving is true.",
+        },
+        {
+          name: "discardLabel",
+          type: "string",
+          default: '"Discard"',
+          description: "Label for the discard button.",
+        },
+        {
+          name: "warnOnUnload",
+          type: "boolean",
+          default: "true",
+          description:
+            "Attaches a window beforeunload listener while dirty is true.",
+        },
+      ],
+      rest: "<div>",
+    },
+  ],
   "uptime-bar": [
     {
       name: "UptimeBar",

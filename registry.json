@@ -1547,6 +1547,25 @@
       ]
     },
     {
+      "name": "unsaved-changes-bar",
+      "type": "registry:ui",
+      "title": "Unsaved Changes Bar",
+      "description": "Floating contextual save bar with Cmd/Ctrl+S shortcut, beforeunload warning, and polite live-region announcement.",
+      "dependencies": ["lucide-react", "motion", "class-variance-authority"],
+      "registryDependencies": [
+        "utils",
+        "button",
+        "@drift-ui/shape",
+        "@drift-ui/warning-color"
+      ],
+      "files": [
+        {
+          "path": "registry/default/ui/unsaved-changes-bar.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "uptime-bar",
       "type": "registry:ui",
       "title": "Uptime Bar",
