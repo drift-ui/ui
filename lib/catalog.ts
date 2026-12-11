@@ -115,6 +115,12 @@ const ENTRY_LAYOUT: {
   { slug: "avatar-group", category: "structure", added: "2026-10-30" },
   { slug: "description-list", category: "structure", added: "2026-10-30" },
   { slug: "diff-viewer", category: "structure", added: "2026-10-30" },
+  {
+    slug: "event-calendar",
+    category: "structure",
+    added: "2026-12-12",
+    stageClassName: "flex-col flex-nowrap items-stretch",
+  },
   { slug: "json-viewer", category: "structure", added: "2026-10-30" },
   { slug: "kanban-board", category: "structure", added: "2026-11-21" },
   { slug: "log-viewer", category: "structure", added: "2026-11-07" },
