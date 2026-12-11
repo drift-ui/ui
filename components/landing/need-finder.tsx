@@ -10,6 +10,7 @@ import { componentRequestUrl } from "@/components/docs/request-component"
 import { CopyCommand } from "@/components/landing/copy-command"
 import { useSlashFocus } from "@/hooks/use-slash-focus"
 import { matchScore, searchWords } from "@/lib/component-search"
+import { IntentLink } from "@/components/intent-link"
 
 export type FinderEntry = {
   slug: string
@@ -227,20 +228,19 @@ export function NeedFinder({ entries }: { entries: FinderEntry[] }) {
             ? `${matches.length} of ${entries.length} components match`
             : `${rows.length} of ${entries.length} components shown. Search for the rest.`}
         </span>
-        <Link
+        <IntentLink
           href={
             hasMoreMatches
               ? `/components?q=${encodeURIComponent(query.trim())}`
               : "/components"
           }
-          prefetch={false}
           className="group flex items-center gap-1.5 font-medium text-brand"
         >
           {hasMoreMatches
             ? `See all ${matches?.length} matches`
             : "Browse every component"}
           <ArrowRightIcon className="size-3.5 transition-transform group-hover:translate-x-0.5" />
-        </Link>
+        </IntentLink>
       </div>
     </div>
   )

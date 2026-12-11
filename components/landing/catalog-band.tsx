@@ -1,8 +1,8 @@
-import Link from "next/link"
 import { ArrowRightIcon } from "lucide-react"
 
 import { CATALOG, CATEGORIES } from "@/lib/catalog"
 import { SectionHeading } from "@/components/landing/section-heading"
+import { IntentLink } from "@/components/intent-link"
 
 const NAMES_PER_CATEGORY = 5
 
@@ -33,9 +33,8 @@ export function CatalogBand() {
       <ul className="mt-14 border-t md:mt-20">
         {ROWS.map((row) => (
           <li key={row.id} className="reveal border-b">
-            <Link
+            <IntentLink
               href={`/components?category=${row.id}`}
-              prefetch={false}
               className="group grid gap-x-8 gap-y-2 py-6 outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 md:grid-cols-[4rem_minmax(0,16rem)_minmax(0,1fr)_auto] md:items-baseline"
             >
               <span className="font-mono text-sm text-muted-foreground tabular-nums">
@@ -58,7 +57,7 @@ export function CatalogBand() {
                 aria-hidden
                 className="hidden size-4 text-muted-foreground transition-[color,translate] group-hover:translate-x-0.5 group-hover:text-brand md:block"
               />
-            </Link>
+            </IntentLink>
           </li>
         ))}
       </ul>

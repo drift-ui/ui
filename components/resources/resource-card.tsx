@@ -1,5 +1,4 @@
 import Image from "next/image"
-import Link from "next/link"
 import { ArrowRightIcon } from "lucide-react"
 
 import { cn } from "@/registry/default/lib/utils"
@@ -10,6 +9,7 @@ import {
   resourceTagPath,
   type Resource,
 } from "@/lib/resources"
+import { IntentLink } from "@/components/intent-link"
 
 export function ResourceMeta({
   resource,
@@ -58,9 +58,7 @@ export function ResourceTagLinks({
     <div className={cn("flex flex-wrap gap-1.5", className)}>
       {tags.map((tag) => (
         <Badge key={tag} asChild variant="outline" className="h-7 px-2.5">
-          <Link href={resourceTagPath(tag)} prefetch={false}>
-            {tag}
-          </Link>
+          <IntentLink href={resourceTagPath(tag)}>{tag}</IntentLink>
         </Badge>
       ))}
     </div>
@@ -69,9 +67,8 @@ export function ResourceTagLinks({
 
 export function ResourceFeature({ resource }: { resource: Resource }) {
   return (
-    <Link
+    <IntentLink
       href={resourcePath(resource.slug)}
-      prefetch={false}
       className="group grid items-center gap-6 rounded-2xl outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 lg:grid-cols-12 lg:gap-10"
     >
       {resource.image && (
@@ -102,15 +99,14 @@ export function ResourceFeature({ resource }: { resource: Resource }) {
           <ArrowRightIcon className="size-3.5 transition-transform group-hover:translate-x-0.5" />
         </span>
       </span>
-    </Link>
+    </IntentLink>
   )
 }
 
 export function ResourceRow({ resource }: { resource: Resource }) {
   return (
-    <Link
+    <IntentLink
       href={resourcePath(resource.slug)}
-      prefetch={false}
       className="group grid grid-cols-[minmax(0,1fr)_6.5rem] items-start gap-x-4 gap-y-3 py-6 outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:ring-inset sm:grid-cols-[minmax(0,1fr)_11rem] sm:gap-x-6 lg:grid-cols-12 lg:items-center lg:gap-8 lg:py-8"
     >
       {resource.image && (
@@ -135,6 +131,6 @@ export function ResourceRow({ resource }: { resource: Resource }) {
       <span className="col-span-2 leading-relaxed text-muted-foreground lg:col-span-4 lg:col-start-9">
         {resource.description}
       </span>
-    </Link>
+    </IntentLink>
   )
 }

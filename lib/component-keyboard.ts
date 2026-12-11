@@ -247,6 +247,16 @@ export const COMPONENT_KEYBOARD: Record<string, KeyBinding[]> = {
   "usage-meter": [
     { keys: ["Tab"], action: "Focus the meter to read its value and status" },
   ],
+  "version-history": [
+    { keys: UP_DOWN, action: "Move selection and update diff" },
+    {
+      keys: ["Shift+ArrowUp", "Shift+ArrowDown"],
+      action: "Extend comparison selection",
+    },
+    { keys: HOME_END, action: "First or last version" },
+    { keys: ["Space"], action: "Toggle second version to compare" },
+    { keys: ["Enter"], action: "Select version" },
+  ],
   "virtual-list": [
     { keys: UP_DOWN, action: "Move between rows" },
     { keys: PAGE, action: "Move a page at a time" },

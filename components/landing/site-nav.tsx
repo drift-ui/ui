@@ -1,4 +1,3 @@
-import Link from "next/link"
 import { DownloadIcon, StarIcon, UsersIcon } from "lucide-react"
 import { siDiscord, siGithub } from "simple-icons"
 
@@ -9,6 +8,7 @@ import { ThemeScopeBadge } from "@/components/landing/theme-scope-badge"
 import { ThemeToggle } from "@/components/landing/theme-toggle"
 import { siteConfig } from "@/lib/site-config"
 import { Button } from "@/registry/default/ui/button"
+import { IntentLink } from "@/components/intent-link"
 
 const DESKTOP_LINKS = [
   { href: "/components", label: "Components" },
@@ -27,25 +27,23 @@ export function SiteNav({ search }: { search?: React.ReactNode }) {
   return (
     <header className="sticky top-0 z-40 border-b border-border/60 bg-background/80 backdrop-blur-md">
       <nav className="relative mx-auto flex h-16 max-w-7xl items-center justify-between px-4 md:px-10">
-        <Link
+        <IntentLink
           href="/"
-          prefetch={false}
           className="flex shrink-0 items-center gap-2.5 font-display text-lg font-semibold tracking-tight"
         >
           <LogoMark />
           drift-ui
-        </Link>
+        </IntentLink>
         <div className="flex items-center gap-1 md:gap-6">
           <ul className="hidden items-center gap-6 text-sm text-muted-foreground lg:flex">
             {DESKTOP_LINKS.map((link) => (
               <li key={link.href}>
-                <Link
+                <IntentLink
                   href={link.href}
-                  prefetch={false}
                   className="transition-colors hover:text-foreground"
                 >
                   {link.label}
-                </Link>
+                </IntentLink>
               </li>
             ))}
           </ul>
@@ -70,10 +68,10 @@ export function SiteNav({ search }: { search?: React.ReactNode }) {
             </NavIconLink>
             <ThemeToggle />
             <Button asChild className="ml-2 hidden sm:inline-flex">
-              <Link href="/#install" prefetch={false}>
+              <IntentLink href="/#install">
                 <DownloadIcon />
                 Install
-              </Link>
+              </IntentLink>
             </Button>
           </div>
           <MobileNav links={MOBILE_LINKS} className="lg:hidden" />

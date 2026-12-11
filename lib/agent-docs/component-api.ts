@@ -4985,6 +4985,96 @@ export const COMPONENT_API: Record<string, ApiPart[]> = {
         "Pure utility functions for status determination, segment calculation, and Intl formatting. Import from @/lib/usage-meter-utils.",
     },
   ],
+  "version-history": [
+    {
+      name: "VersionHistory",
+      description:
+        "Revision timeline with author avatars, single- or two-version diff comparison, async content loading, keyboard listbox navigation, and restore confirmation.",
+      props: [
+        {
+          name: "versions",
+          type: "VersionEntry[]",
+          required: true,
+          description:
+            "Array of revision entries with id, timestamp, author, and optional name, content, description, or current flag.",
+        },
+        {
+          name: "getContent",
+          type: "(version: VersionEntry) => string | Promise<string>",
+          description:
+            "Optional sync or async loader returning the text body for a version.",
+        },
+        {
+          name: "onRestore",
+          type: "(version: VersionEntry) => void | Promise<void>",
+          description:
+            "Called after the user confirms restoring the selected version in the confirmation dialog.",
+        },
+        {
+          name: "selectedIds",
+          type: "string[]",
+          description: "Controlled array of 1 or 2 selected version IDs.",
+        },
+        {
+          name: "defaultSelectedIds",
+          type: "string[]",
+          description: "Initial selected version IDs when uncontrolled.",
+        },
+        {
+          name: "onSelectedIdsChange",
+          type: "(selectedIds: string[]) => void",
+          description: "Called when the selected version IDs change.",
+        },
+        {
+          name: "diffMode",
+          type: '"unified" | "split"',
+          description: "Controlled diff layout mode.",
+        },
+        {
+          name: "defaultDiffMode",
+          type: '"unified" | "split"',
+          default: '"unified"',
+          description: "Initial diff layout mode when uncontrolled.",
+        },
+        {
+          name: "onDiffModeChange",
+          type: '(mode: "unified" | "split") => void',
+          description: "Called when switching between unified and split diff.",
+        },
+        {
+          name: "locale",
+          type: "string",
+          default: '"en-US"',
+          description: "BCP 47 locale tag for timestamp formatting.",
+        },
+        {
+          name: "timeZone",
+          type: "string",
+          description: "IANA time zone identifier for timestamp formatting.",
+        },
+        {
+          name: "emptyTitle",
+          type: "string",
+          default: '"No version history"',
+          description: "Heading shown when the versions array is empty.",
+        },
+        {
+          name: "emptyDescription",
+          type: "string",
+          default: '"Revisions will appear here once changes are saved."',
+          description: "Helper text shown when the versions array is empty.",
+        },
+      ],
+      rest: "<div>",
+    },
+    {
+      name: "version-history-utils",
+      signature:
+        "toVersionDate(timestamp: Date | string | number): Date | null; sortVersionsNewestFirst(versions: readonly VersionEntry[]): VersionEntry[]; resolveCurrentVersion(versions: readonly VersionEntry[]): VersionEntry | null; getDefaultSelectedIds(versions: readonly VersionEntry[]): string[]; toggleVersionSelection(currentIds: readonly string[], clickedId: string, multiSelect: boolean): string[]; resolveComparisonPair(versions: readonly VersionEntry[], selectedIds: readonly string[]): VersionSelection; initialsOf(name: string): string; formatVersionTimestamp(timestamp: Date | string | number, locale?: string, timeZone?: string): string; summarizeVersionDiff(oldText: string, newText: string): VersionDiffSummary",
+      description:
+        "Pure revision sorting, comparison pairing, selection toggling, and diff summary helpers. Import from @/lib/version-history-utils.",
+    },
+  ],
   "virtual-list": [
     {
       name: "VirtualList",

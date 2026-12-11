@@ -110,6 +110,7 @@ const ENTRY_LAYOUT: {
   { slug: "tree-view", category: "structure", isFlagship: true },
   { slug: "uptime-bar", category: "structure" },
   { slug: "usage-meter", category: "structure" },
+  { slug: "version-history", category: "structure" },
   { slug: "virtual-list", category: "structure" },
   {
     slug: "bulk-action-bar",

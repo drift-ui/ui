@@ -1,3 +1,4 @@
+import { Demo } from "@/components/docs/demo"
 import { PreviewTabs } from "@/components/docs/preview-tabs"
 import type { LoadedExample } from "@/lib/component-docs"
 
@@ -10,7 +11,7 @@ export function ComponentExamples({
 }) {
   return (
     <div className="flex flex-col gap-14">
-      {examples.map(({ id, title, description, Preview, code }) => (
+      {examples.map(({ id, title, description, code, demo }) => (
         <div key={id} id={id} className="flex scroll-mt-32 flex-col gap-3">
           <h3 className="text-lg font-medium tracking-tight">
             <a
@@ -25,7 +26,7 @@ export function ComponentExamples({
           </p>
           <PreviewTabs
             compact
-            preview={<Preview />}
+            preview={<Demo demo={demo} />}
             code={{ src, title: code }}
           />
         </div>

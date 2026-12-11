@@ -1,3 +1,5 @@
+"use client"
+
 import { JsonViewer } from "@/registry/default/ui/json-viewer"
 
 const LARGE_DATASET = Array.from({ length: 1_000 }, (_, index) => ({

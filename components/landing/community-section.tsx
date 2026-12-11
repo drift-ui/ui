@@ -13,6 +13,7 @@ import {
   type FirstIssue,
 } from "@/lib/contributors"
 import { siteConfig } from "@/lib/site-config"
+import { IntentLink } from "@/components/intent-link"
 
 function FirstIssues({ issues }: { issues: FirstIssue[] }) {
   if (issues.length === 0) {
@@ -53,14 +54,13 @@ function FirstIssues({ issues }: { issues: FirstIssue[] }) {
 
 function ContributorCount({ total }: { total: number }) {
   return (
-    <Link
+    <IntentLink
       href="/contributors"
-      prefetch={false}
       className="group flex w-fit items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-brand"
     >
       {total} people have shipped code to drift-ui
       <ArrowRightIcon className="size-3.5 transition-transform group-hover:translate-x-0.5" />
-    </Link>
+    </IntentLink>
   )
 }
 
