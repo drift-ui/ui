@@ -2,6 +2,7 @@ import Link from "next/link"
 import { ArrowUpRightIcon, ChevronRightIcon } from "lucide-react"
 
 import { LibraryTabs } from "@/components/docs/library-tabs"
+import { NewBadge } from "@/components/docs/new-badge"
 import { findCategory, type CatalogEntry } from "@/lib/catalog"
 import {
   registryItemPath,
@@ -35,9 +36,12 @@ export function ComponentHeader({
         <ChevronRightIcon className="size-3 opacity-60" />
         <span>{category?.label}</span>
       </nav>
-      <h1 className="font-display text-4xl leading-[1.05] font-semibold tracking-[-0.04em] md:text-5xl">
-        {entry.name}
-      </h1>
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+        <h1 className="font-display text-4xl leading-[1.05] font-semibold tracking-[-0.04em] md:text-5xl">
+          {entry.name}
+        </h1>
+        {entry.isNew && <NewBadge />}
+      </div>
       <p className="max-w-[58ch] text-lg leading-relaxed text-muted-foreground">
         {entry.description}
       </p>

@@ -145,6 +145,28 @@ describe("ComponentHeader", () => {
       new RegExp(`${registry.getAttribute("href")}$`)
     )
   })
+
+  it("shows the new badge", () => {
+    render(
+      <ComponentHeader
+        entry={{ ...findEntry("tree-view")!, isNew: true }}
+        library="radix"
+      />
+    )
+
+    expect(screen.getByText("New")).toBeInTheDocument()
+  })
+
+  it("hides the new badge on an older component", () => {
+    render(
+      <ComponentHeader
+        entry={{ ...findEntry("tags-input")!, isNew: false }}
+        library="radix"
+      />
+    )
+
+    expect(screen.queryByText("New")).not.toBeInTheDocument()
+  })
 })
 
 describe("PreviewTabs", () => {

@@ -80,7 +80,7 @@ test(time-field): cover segment editing
 | 2    | `registry/default/lib/<name>-utils.ts`  | Pure logic such as parsing, math or state machines, if there is any |
 | 3    | `registry.json`                         | An item with its `dependencies` and `registryDependencies`          |
 | 4    | `components/preview/<name>-preview.tsx` | A short, realistic live demo exporting `<Name>Preview`              |
-| 5    | `lib/catalog.ts`                        | A category for the component                                        |
+| 5    | `lib/catalog.ts`                        | A category and the `added` date (shows New for 14 days)             |
 | 6    | `components/preview/examples/<name>/`   | [At least one example](#adding-an-example)                          |
 | 7    | `lib/agent-docs/component-usage.ts`     | Usage notes and a usage snippet                                     |
 | 8    | `lib/agent-docs/component-api.ts`       | The prop reference                                                  |

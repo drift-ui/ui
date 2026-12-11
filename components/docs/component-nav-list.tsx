@@ -2,6 +2,7 @@ import { useParams } from "next/navigation"
 
 import { cn } from "@/registry/default/lib/utils"
 import { ActivePill } from "@/components/docs/active-pill"
+import { NewBadge } from "@/components/docs/new-badge"
 import {
   componentPath,
   isPrimitiveLibrary,
@@ -12,7 +13,7 @@ import { IntentLink } from "@/components/intent-link"
 export type NavGroup = {
   id: string
   label: string
-  entries: { slug: string; name: string }[]
+  entries: { slug: string; name: string; isNew?: boolean }[]
 }
 
 export function useActiveComponent() {
@@ -105,6 +106,7 @@ export function ComponentNavList({
                     onNavigate={onNavigate}
                   >
                     {entry.name}
+                    {entry.isNew && <NewBadge className="ml-auto" />}
                   </NavLink>
                 </li>
               ))}
