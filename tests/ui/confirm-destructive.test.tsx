@@ -169,6 +169,8 @@ describe("ConfirmDestructive", () => {
 
     const dialog = screen.getByRole("alertdialog")
     await user.type(within(dialog).getByRole("textbox"), "key_")
+    await user.click(within(dialog).getByRole("button", { name: "Cancel" }))
+    expect(onOpenChange).toHaveBeenCalledWith(false)
 
     // Controlled close without calling handleOpenChange must still reset text & restore focus
     rerender(
