@@ -48,6 +48,12 @@ export const COMPONENT_KEYBOARD: Record<string, KeyBinding[]> = {
     { keys: PAGE, action: "Previous or next category" },
     { keys: ["Enter", "Space"], action: "Pick the focused emoji" },
   ],
+  "event-calendar": [
+    { keys: ARROWS, action: "Move between days (and hours in week view)" },
+    { keys: HOME_END, action: "First or last day of the week" },
+    { keys: PAGE, action: "Previous or next month or week" },
+    { keys: ["Enter", "Space"], action: "Select the focused day or time slot" },
+  ],
   "histogram-range": [
     { keys: LEFT_RIGHT, action: "Adjust the focused thumb by step" },
     { keys: UP_DOWN, action: "Adjust the focused thumb by step" },

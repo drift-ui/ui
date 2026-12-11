@@ -381,6 +381,35 @@ export function ReactionButton({ onReact }: { onReact: (emoji: string) => void }
   )
 }`,
   },
+  "event-calendar": {
+    notes:
+      "Month and week event calendar implementing the WAI-ARIA grid pattern with no external date library. events: CalendarEvent[] ({ id, title, start, end, allDay?, color?, description? }), where color picks a theme token ('default' | 'primary' | 'chart-1'..'chart-5' | 'destructive' | 'warning'). view ('month' | 'week') / defaultView / onViewChange and date / defaultDate / onDateChange support controlled and uncontrolled state via useControllableState. In month view, multi-day events span horizontally across week rows and excess events collapse behind a +{count} more Popover; in week view, overlapping timed events sit side by side in columns laid out by layoutOverlappingEvents in @/lib/event-calendar-utils. Arrow keys move between days (and hours in week view), Home/End jump to week boundaries, PageUp/PageDown switch months or weeks, and Enter or Space selects a slot.",
+    example: `"use client"
+
+import { useState } from "react"
+import { EventCalendar, type CalendarEvent, type EventCalendarView } from "@/components/ui/event-calendar"
+
+export function TeamSchedule({ initialEvents }: { initialEvents: CalendarEvent[] }) {
+  const [events, setEvents] = useState(initialEvents)
+  const [view, setView] = useState<EventCalendarView>("week")
+
+  return (
+    <EventCalendar
+      events={events}
+      view={view}
+      onViewChange={setView}
+      weekStartsOn={1}
+      onEventClick={(event) => console.log(event.id)}
+      onSlotSelect={({ start, end, allDay }) =>
+        setEvents((current) => [
+          ...current,
+          { id: String(current.length + 1), title: "New booking", start, end, allDay },
+        ])
+      }
+    />
+  )
+}`,
+  },
   "file-dropzone": {
     notes:
       "FileDropzone validates accept (extensions, MIME types, image/*), maxSize in bytes and maxFiles, then calls onFilesAccepted(files) and onFilesRejected(rejections) where each rejection has { file, reason: 'type' | 'size' | 'count' }. It does not upload or store files: keep the list in your own state and render FileDropzoneList > FileDropzoneItem(name, size, progress?, error?, onRemove?). formatBytes is exported.",
