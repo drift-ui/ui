@@ -57,15 +57,19 @@ export function ShareDialogPreview() {
   }
 
   function handleInvite(emails: string[], role: string) {
-    setMembers((prev) => [
-      ...prev,
-      ...emails.map((email) => ({
-        id: email,
-        name: email.split("@")[0],
-        email,
-        role,
-      })),
-    ])
+    setMembers((prev) => {
+      const existing = new Set(prev.map((member) => member.email.toLowerCase()))
+      const fresh = emails.filter((email) => !existing.has(email.toLowerCase()))
+      return [
+        ...prev,
+        ...fresh.map((email) => ({
+          id: email,
+          name: email.split("@")[0],
+          email,
+          role,
+        })),
+      ]
+    })
   }
 
   function handleRoleChange(memberId: string, role: string) {

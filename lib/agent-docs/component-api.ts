@@ -3622,7 +3622,14 @@ export const COMPONENT_API: Record<string, ApiPart[]> = {
           type: "string[]",
           required: true,
           description:
-            "Available role options for invites, members, and link access.",
+            "Role options for invites and members, and for link access unless linkRoles is set.",
+        },
+        {
+          name: "linkRoles",
+          type: "string[]",
+          default: "roles",
+          description:
+            'Role options for "Anyone with the link". Leave out owner-level roles so a public link never grants ownership.',
         },
         {
           name: "title",
@@ -3693,6 +3700,12 @@ export const COMPONENT_API: Record<string, ApiPart[]> = {
           name: "linkUrl",
           type: "string",
           description: "Fallback URL copied when linkAccess.url is omitted.",
+        },
+        {
+          name: "children",
+          type: "React.ReactElement",
+          description:
+            "Trigger element. Clicking it opens the dialog, and focus returns to it on close.",
         },
       ],
     },

@@ -1,7 +1,7 @@
 import { render, screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import axe from "axe-core"
-import { describe, expect, it, vi } from "vitest"
+import { afterEach, describe, expect, it, vi } from "vitest"
 
 import { Button } from "@/registry/default/ui/button"
 import {
@@ -30,6 +30,19 @@ const PEOPLE: SharePerson[] = [
   { id: "p1", name: "Elena Rostova", email: "elena@acme.dev" },
   { id: "p2", name: "Marcus Chen", email: "marcus@acme.dev" },
 ]
+
+const originalClipboard = Object.getOwnPropertyDescriptor(
+  navigator,
+  "clipboard"
+)
+
+afterEach(() => {
+  if (originalClipboard) {
+    Object.defineProperty(navigator, "clipboard", originalClipboard)
+  } else {
+    Reflect.deleteProperty(navigator, "clipboard")
+  }
+})
 
 describe("ShareDialog", () => {
   it("renders members with avatars, respects per-member disabled, and handles role change and remove", async () => {
@@ -174,14 +187,104 @@ describe("ShareDialog", () => {
     )
   })
 
-  it("passes axe accessibility checks when open", async () => {
+  it("navigates suggestions with arrow keys and picks the active one with Enter", async () => {
+    const user = userEvent.setup()
+    const onInvite = vi.fn()
+
+    render(
+      <ShareDialog
+        members={MEMBERS}
+        roles={["viewer", "editor"]}
+        searchPeople={() => PEOPLE}
+        onInvite={onInvite}
+        defaultOpen
+      />
+    )
+
+    const dialog = screen.getByRole("dialog")
+    const input = within(dialog).getByPlaceholderText("Add emails...")
+    expect(input).toHaveRole("combobox")
+    await user.type(input, "a")
+    await within(dialog).findByRole("option", { name: /Marcus Chen/ })
+    expect(input).toHaveAttribute("aria-expanded", "true")
+
+    await user.keyboard("{ArrowUp}")
+    const marcus = within(dialog).getByRole("option", { name: /Marcus Chen/ })
+    expect(marcus).toHaveAttribute("aria-selected", "true")
+    expect(input).toHaveAttribute("aria-activedescendant", marcus.id)
+
+    await user.keyboard("{ArrowDown}{Enter}")
+    expect(within(dialog).getByText("elena@acme.dev")).toBeInTheDocument()
+
+    await user.type(
+      within(dialog).getByPlaceholderText("Add emails..."),
+      "ELENA@acme.dev{Enter}"
+    )
+    expect(
+      within(dialog).getAllByRole("button", {
+        name: /^Remove elena@acme\.dev$/i,
+      })
+    ).toHaveLength(1)
+
+    await user.click(within(dialog).getByRole("button", { name: "Invite" }))
+    expect(onInvite).toHaveBeenCalledWith(["elena@acme.dev"], "viewer")
+  })
+
+  it("disables actions without handlers and reports failed member actions", async () => {
+    const user = userEvent.setup()
+    const onRemove = vi.fn(async () => {
+      throw new Error("Could not remove Tomasz.")
+    })
+
+    render(
+      <ShareDialog
+        members={MEMBERS}
+        roles={["viewer", "editor", "owner"]}
+        linkRoles={["viewer"]}
+        defaultLinkAccess={{ visibility: "anyone", role: "owner" }}
+        onRemove={onRemove}
+        defaultOpen
+      />
+    )
+
+    const dialog = screen.getByRole("dialog")
+    expect(
+      within(dialog).getByLabelText("Role for Tomasz Wierzba")
+    ).toBeDisabled()
+
+    const linkRole = within(dialog).getByLabelText("Link role")
+    expect(linkRole).toHaveValue("viewer")
+    expect(within(linkRole).queryByRole("option", { name: "Owner" })).toBeNull()
+
+    await user.type(
+      within(dialog).getByPlaceholderText("Add emails..."),
+      "sam@acme.dev{Enter}"
+    )
+    expect(
+      within(dialog).getByRole("button", { name: "Invite" })
+    ).toBeDisabled()
+
+    await user.click(
+      within(dialog).getByRole("button", { name: "Remove Tomasz Wierzba" })
+    )
+    expect(await within(dialog).findByRole("alert")).toHaveTextContent(
+      "Could not remove Tomasz."
+    )
+  })
+
+  it("passes axe accessibility checks with suggestions open", async () => {
+    const user = userEvent.setup()
     const { baseElement } = render(
       <ShareDialog
         members={MEMBERS}
         roles={["viewer", "editor", "owner"]}
+        searchPeople={() => PEOPLE}
         defaultOpen
       />
     )
+
+    await user.type(screen.getByPlaceholderText("Add emails..."), "a")
+    await screen.findByRole("option", { name: /Elena Rostova/ })
 
     const results = await axe.run(baseElement, {
       rules: { region: { enabled: false } },

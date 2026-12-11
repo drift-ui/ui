@@ -33,6 +33,7 @@ export function ShareDialogLinkAccessPreview() {
       description="Anyone with the link can access this board."
       members={MEMBERS}
       roles={["viewer", "editor", "owner"]}
+      linkRoles={["viewer", "editor"]}
       linkAccess={linkAccess}
       onLinkAccessChange={setLinkAccess}
     >

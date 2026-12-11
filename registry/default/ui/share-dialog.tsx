@@ -18,6 +18,7 @@ import {
   formatRoleLabel,
   initialsOf,
   isValidEmail,
+  normalizeEmailList,
   type ShareLinkAccess,
   type ShareLinkVisibility,
   type ShareMember,
@@ -48,6 +49,7 @@ export interface ShareDialogProps {
   description?: string
   members: ShareMember[]
   roles: string[]
+  linkRoles?: string[]
   linkAccess?: ShareLinkAccess
   defaultLinkAccess?: ShareLinkAccess
   onLinkAccessChange?: (linkAccess: ShareLinkAccess) => void
@@ -71,6 +73,7 @@ function ShareDialog({
   description = "Invite people by email or manage link access.",
   members,
   roles,
+  linkRoles = roles,
   linkAccess: controlledLinkAccess,
   defaultLinkAccess,
   onLinkAccessChange,
@@ -92,14 +95,14 @@ function ShareDialog({
   })
 
   const defaultRole = roles[0] ?? "viewer"
+  const defaultLinkRole = linkRoles[0] ?? defaultRole
 
   const { value: currentLinkAccess, setValue: setLinkAccess } =
     useControllableState<ShareLinkAccess>({
       value: controlledLinkAccess,
       defaultValue: defaultLinkAccess ?? {
         visibility: "restricted",
-        role: defaultRole,
-        url: linkUrl,
+        role: defaultLinkRole,
       },
       onChange: onLinkAccessChange,
     })
@@ -111,6 +114,7 @@ function ShareDialog({
   const [searchQuery, setSearchQuery] = React.useState("")
   const [suggestions, setSuggestions] = React.useState<SharePerson[]>([])
   const [isSearching, setIsSearching] = React.useState(false)
+  const [activeSuggestion, setActiveSuggestion] = React.useState(-1)
   const [isInviting, setIsInviting] = React.useState(false)
   const [emailError, setEmailError] = React.useState<string | null>(null)
   const [actionError, setActionError] = React.useState<string | null>(null)
@@ -120,6 +124,7 @@ function ShareDialog({
   const wasOpenEffectRef = React.useRef(isOpen)
   const inviteContainerRef = React.useRef<HTMLDivElement>(null)
   const inviteId = React.useId()
+  const listboxId = React.useId()
 
   if (wasOpen !== isOpen) {
     setWasOpen(isOpen)
@@ -127,6 +132,8 @@ function ShareDialog({
       setInviteEmails([])
       setSearchQuery("")
       setSuggestions([])
+      setIsSearching(false)
+      setActiveSuggestion(-1)
       setEmailError(null)
       setActionError(null)
     }
@@ -182,16 +189,28 @@ function ShareDialog({
     const nextValue = event.currentTarget.value
     setSearchQuery(nextValue)
     setEmailError(null)
-    if (searchPeople && nextValue.trim()) {
-      setIsSearching(true)
-    } else {
-      setIsSearching(false)
-      setSuggestions([])
-    }
+    setSuggestions([])
+    setActiveSuggestion(-1)
+    setIsSearching(Boolean(searchPeople && nextValue.trim()))
   }
 
   function handleInviteKeyDown(event: React.KeyboardEvent<HTMLInputElement>) {
+    const count = visibleSuggestions.length
+    if (count > 0 && (event.key === "ArrowDown" || event.key === "ArrowUp")) {
+      event.preventDefault()
+      const step = event.key === "ArrowDown" ? 1 : -1
+      setActiveSuggestion((index) =>
+        index < 0 && step < 0 ? count - 1 : (index + step + count) % count
+      )
+      return
+    }
     if (event.key !== "Enter" && event.key !== ",") return
+    const active = visibleSuggestions[activeSuggestion]
+    if (event.key === "Enter" && active) {
+      event.preventDefault()
+      pickSuggestion(active)
+      return
+    }
     const draft = event.currentTarget.value.trim()
     if (draft && !isValidEmail(draft)) {
       setEmailError(`"${draft}" is not a valid email address.`)
@@ -199,16 +218,17 @@ function ShareDialog({
       setEmailError(null)
       setSearchQuery("")
       setSuggestions([])
+      setIsSearching(false)
+      setActiveSuggestion(-1)
     }
   }
 
   function pickSuggestion(person: SharePerson) {
-    if (!inviteEmails.includes(person.email)) {
-      setInviteEmails((prev) => [...prev, person.email])
-    }
+    setInviteEmails((prev) => normalizeEmailList([...prev, person.email]))
     setSearchQuery("")
     setSuggestions([])
     setIsSearching(false)
+    setActiveSuggestion(-1)
     setEmailError(null)
     setInviteInputKey((key) => key + 1)
     requestAnimationFrame(() => {
@@ -220,15 +240,16 @@ function ShareDialog({
 
   async function handleInviteSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    if (inviteEmails.length === 0 || isInviting) return
+    if (!onInvite || inviteEmails.length === 0 || isInviting) return
 
     setIsInviting(true)
     setActionError(null)
     try {
-      await onInvite?.(inviteEmails, inviteRole)
+      await onInvite(inviteEmails, resolvedRole)
       setInviteEmails([])
       setSearchQuery("")
       setSuggestions([])
+      setIsSearching(false)
       setInviteInputKey((key) => key + 1)
     } catch (error: unknown) {
       setActionError(
@@ -236,6 +257,17 @@ function ShareDialog({
       )
     } finally {
       setIsInviting(false)
+    }
+  }
+
+  async function runMemberAction(action: () => void | Promise<void>) {
+    setActionError(null)
+    try {
+      await action()
+    } catch (error: unknown) {
+      setActionError(
+        error instanceof Error ? error.message : "Failed to update access."
+      )
     }
   }
 
@@ -253,9 +285,14 @@ function ShareDialog({
   }
 
   const resolvedRole = roles.includes(inviteRole) ? inviteRole : defaultRole
-  const resolvedLinkRole = roles.includes(currentLinkAccess.role)
+  const resolvedLinkRole = linkRoles.includes(currentLinkAccess.role)
     ? currentLinkAccess.role
-    : defaultRole
+    : defaultLinkRole
+  const isListboxOpen = isSearching || visibleSuggestions.length > 0
+  const activeOptionId =
+    activeSuggestion >= 0 && visibleSuggestions[activeSuggestion]
+      ? `${listboxId}-${activeSuggestion}`
+      : undefined
   const isCopied = copied === "share-link"
 
   const trigger = React.isValidElement<{
@@ -302,7 +339,7 @@ function ShareDialog({
                 id={inviteId}
                 value={inviteEmails}
                 onValueChange={(next) => {
-                  setInviteEmails(next)
+                  setInviteEmails(normalizeEmailList(next))
                   setEmailError(null)
                 }}
                 validate={isValidEmail}
@@ -310,10 +347,16 @@ function ShareDialog({
                 aria-invalid={emailError ? true : undefined}
                 onInput={handleSearchInput}
                 onKeyDown={handleInviteKeyDown}
+                role="combobox"
+                aria-autocomplete="list"
+                aria-expanded={isListboxOpen}
+                aria-controls={isListboxOpen ? listboxId : undefined}
+                aria-activedescendant={activeOptionId}
               />
 
-              {(isSearching || visibleSuggestions.length > 0) && (
+              {isListboxOpen && (
                 <div
+                  id={listboxId}
                   role="listbox"
                   aria-label="Suggested people"
                   className="absolute right-0 left-0 z-20 mt-1 max-h-48 overflow-y-auto rounded-control border bg-popover p-1 text-popover-foreground shadow-md"
@@ -327,14 +370,17 @@ function ShareDialog({
                       <span>Searching...</span>
                     </div>
                   ) : (
-                    visibleSuggestions.map((person) => (
+                    visibleSuggestions.map((person, index) => (
                       <button
                         key={person.id}
+                        id={`${listboxId}-${index}`}
                         type="button"
                         role="option"
-                        aria-selected={false}
+                        tabIndex={-1}
+                        aria-selected={index === activeSuggestion}
+                        onMouseDown={(event) => event.preventDefault()}
                         onClick={() => pickSuggestion(person)}
-                        className="flex w-full items-center gap-2 rounded-sm px-2 py-1.5 text-left text-xs transition-colors outline-none hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent focus-visible:text-accent-foreground"
+                        className="flex w-full items-center gap-2 rounded-sm px-2 py-1.5 text-left text-xs transition-colors outline-none hover:bg-accent hover:text-accent-foreground aria-selected:bg-accent aria-selected:text-accent-foreground"
                       >
                         <Avatar className="size-6 shrink-0">
                           {person.avatarUrl && (
@@ -375,7 +421,7 @@ function ShareDialog({
               <Button
                 type="submit"
                 size="sm"
-                disabled={inviteEmails.length === 0 || isInviting}
+                disabled={!onInvite || inviteEmails.length === 0 || isInviting}
               >
                 {isInviting ? (
                   <Loader2Icon aria-hidden className="animate-spin" />
@@ -431,11 +477,14 @@ function ShareDialog({
                 <div className="flex shrink-0 items-center gap-1">
                   <select
                     aria-label={`Role for ${member.name}`}
-                    disabled={member.disabled}
+                    disabled={member.disabled || !onRoleChange}
                     value={member.role}
-                    onChange={(event) =>
-                      onRoleChange?.(member.id, event.target.value)
-                    }
+                    onChange={(event) => {
+                      const role = event.target.value
+                      void runMemberAction(() =>
+                        onRoleChange?.(member.id, role)
+                      )
+                    }}
                     className={SELECT_CLASS}
                   >
                     {roles.map((role) => (
@@ -451,7 +500,9 @@ function ShareDialog({
                       size="icon"
                       aria-label={`Remove ${member.name}`}
                       disabled={member.disabled}
-                      onClick={() => onRemove(member.id)}
+                      onClick={() =>
+                        void runMemberAction(() => onRemove(member.id))
+                      }
                       className="size-control-sm text-muted-foreground hover:text-destructive"
                     >
                       <Trash2Icon className="size-3.5" />
@@ -506,7 +557,7 @@ function ShareDialog({
                   }
                   className={SELECT_CLASS}
                 >
-                  {roles.map((role) => (
+                  {linkRoles.map((role) => (
                     <option key={role} value={role}>
                       {formatRoleLabel(role)}
                     </option>
