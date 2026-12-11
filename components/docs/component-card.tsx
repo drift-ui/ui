@@ -2,6 +2,7 @@ import { ArrowUpRightIcon } from "lucide-react"
 
 import { cn } from "@/registry/default/lib/utils"
 import { IntentLink } from "@/components/intent-link"
+import { FlagshipSticker } from "@/components/docs/flagship-sticker"
 import { NewBadge } from "@/components/docs/new-badge"
 
 export type CatalogCard = {
@@ -10,6 +11,7 @@ export type CatalogCard = {
   description: string
   category: string
   isNew?: boolean
+  isFlagship?: boolean
   thumbnail: React.ReactNode
 }
 
@@ -39,6 +41,7 @@ export function ComponentCard({
             >
               {card.name}
             </IntentLink>
+            {card.isFlagship && <FlagshipSticker className="text-[10px]" />}
             {card.isNew && <NewBadge />}
           </h3>
           <ArrowUpRightIcon className="size-4 -translate-x-1 translate-y-1 text-muted-foreground opacity-0 transition-[opacity,translate] duration-300 group-hover:translate-0 group-hover:opacity-100" />

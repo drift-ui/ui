@@ -31,6 +31,7 @@ const CARDS: CatalogCard[] = CATALOG.map((entry) => ({
   description: entry.description,
   category: entry.category,
   isNew: entry.isNew,
+  isFlagship: entry.isFlagship,
   thumbnail: (
     <LazyMount eager={EAGER_SLUGS.has(entry.slug)} className="w-full">
       <PreviewStage entry={entry}>

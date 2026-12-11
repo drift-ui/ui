@@ -146,7 +146,7 @@ describe("ComponentHeader", () => {
     )
   })
 
-  it("shows the new badge", () => {
+  it("shows the flagship and new badges", () => {
     render(
       <ComponentHeader
         entry={{ ...findEntry("tree-view")!, isNew: true }}
@@ -154,10 +154,11 @@ describe("ComponentHeader", () => {
       />
     )
 
+    expect(screen.getByText("Flagship")).toBeInTheDocument()
     expect(screen.getByText("New")).toBeInTheDocument()
   })
 
-  it("hides the new badge on an older component", () => {
+  it("shows neither badge on a regular older component", () => {
     render(
       <ComponentHeader
         entry={{ ...findEntry("tags-input")!, isNew: false }}
@@ -165,6 +166,7 @@ describe("ComponentHeader", () => {
       />
     )
 
+    expect(screen.queryByText("Flagship")).not.toBeInTheDocument()
     expect(screen.queryByText("New")).not.toBeInTheDocument()
   })
 })
