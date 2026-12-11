@@ -188,6 +188,27 @@
       ]
     },
     {
+      "name": "confirm-destructive",
+      "type": "registry:ui",
+      "title": "Confirm Destructive",
+      "description": "Typed-name confirmation alert dialog for destructive actions with async pending and error states.",
+      "dependencies": ["lucide-react"],
+      "registryDependencies": [
+        "button",
+        "dialog",
+        "input",
+        "label",
+        "utils",
+        "@drift-ui/use-controllable-state"
+      ],
+      "files": [
+        {
+          "path": "registry/default/ui/confirm-destructive.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "cron-input",
       "type": "registry:ui",
       "title": "Cron Input",

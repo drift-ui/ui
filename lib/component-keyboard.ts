@@ -26,6 +26,10 @@ export const COMPONENT_KEYBOARD: Record<string, KeyBinding[]> = {
     { keys: ["Mod+Enter"], action: "Post, or save an edit" },
     { keys: ["Escape"], action: "Cancel a reply, edit or delete" },
   ],
+  "confirm-destructive": [
+    { keys: ["Enter"], action: "Submit when the resource name matches" },
+    { keys: ["Escape"], action: "Close the dialog (when not pending)" },
+  ],
   "csv-importer": [
     { keys: ["Enter", "Space"], action: "Upload file or advance step" },
     { keys: ["Tab"], action: "Move between mapping selectors and table cells" },
