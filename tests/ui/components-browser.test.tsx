@@ -21,6 +21,7 @@ const CARDS: CatalogCard[] = [
     name: "Rating",
     description: "Stars",
     category: "inputs",
+    isFlagship: true,
     thumbnail: <Thumbnail />,
   },
   {
@@ -28,6 +29,7 @@ const CARDS: CatalogCard[] = [
     name: "Stepper",
     description: "Steps",
     category: "structure",
+    isNew: true,
     thumbnail: <Thumbnail />,
   },
 ]
@@ -46,6 +48,17 @@ afterEach(() => {
 })
 
 describe("ComponentsBrowser", () => {
+  it("shows the flagship and new badges on their cards", () => {
+    renderBrowser()
+
+    expect(rating()!.closest("article")!.querySelector("h3")).toHaveTextContent(
+      "Flagship"
+    )
+    expect(
+      stepper()!.closest("article")!.querySelector("h3")
+    ).toHaveTextContent("New")
+  })
+
   it("hides filtered cards without remounting their previews", async () => {
     const user = userEvent.setup()
     renderBrowser()

@@ -76,7 +76,7 @@ For a new component, follow every step of [Adding a component](CONTRIBUTING.md#a
 1. `registry/default/ui/<name>.tsx`, with pure logic in `registry/default/lib/<name>-utils.ts`
 2. Entry in `registry.json` with `dependencies` and `registryDependencies` (shadcn built-ins by bare name, like `button`; `@drift-ui/` prefix only for drift-only items)
 3. `components/preview/<name>-preview.tsx` exporting `<Name>Preview`. It is found by file name, so there is no registry to edit
-4. Category in `lib/catalog.ts`
+4. Category and `added` date (today, `YYYY-MM-DD`) in `lib/catalog.ts`
 5. Usage notes and snippet in `lib/agent-docs/component-usage.ts`, prop reference in `lib/agent-docs/component-api.ts`, and at least one example in `components/preview/examples/<name>/`
 6. Tests in `tests/ui/<name>.test.tsx`, plus `tests/lib/<name>.test.ts` for lib code, covering keyboard interaction
 
@@ -138,3 +138,11 @@ This version has breaking changes — APIs, conventions, and file structure may 
 This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
 
 <!-- END:nextjs-agent-rules -->
+
+<!-- BEGIN:nextjs-agent-upgrade -->
+
+## Next.js upgrade reminders
+
+Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
+
+<!-- END:nextjs-agent-upgrade -->

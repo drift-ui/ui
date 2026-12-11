@@ -65,6 +65,23 @@ describe("DocsSidebar", () => {
     )
   })
 
+  it("badges new components", () => {
+    render(
+      <DocsSidebar
+        groups={[
+          {
+            ...GROUPS[0]!,
+            entries: [{ slug: "rating", name: "Rating", isNew: true }],
+          },
+        ]}
+      />
+    )
+
+    expect(screen.getByRole("link", { name: /^Rating/ })).toHaveTextContent(
+      "New"
+    )
+  })
+
   it("marks All components on the index", () => {
     params.mockReturnValue({})
     render(<DocsSidebar groups={GROUPS} />)
@@ -144,6 +161,30 @@ describe("ComponentHeader", () => {
     expect(v0.searchParams.get("url")).toMatch(
       new RegExp(`${registry.getAttribute("href")}$`)
     )
+  })
+
+  it("shows the flagship and new badges", () => {
+    render(
+      <ComponentHeader
+        entry={{ ...findEntry("tree-view")!, isNew: true }}
+        library="radix"
+      />
+    )
+
+    expect(screen.getByText("Flagship")).toBeInTheDocument()
+    expect(screen.getByText("New")).toBeInTheDocument()
+  })
+
+  it("shows neither badge on a regular older component", () => {
+    render(
+      <ComponentHeader
+        entry={{ ...findEntry("tags-input")!, isNew: false }}
+        library="radix"
+      />
+    )
+
+    expect(screen.queryByText("Flagship")).not.toBeInTheDocument()
+    expect(screen.queryByText("New")).not.toBeInTheDocument()
   })
 })
 
