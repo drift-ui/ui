@@ -213,6 +213,12 @@ describe("ShareDialog", () => {
     expect(marcus).toHaveAttribute("aria-selected", "true")
     expect(input).toHaveAttribute("aria-activedescendant", marcus.id)
 
+    await user.keyboard("{Escape}")
+    expect(within(dialog).queryByRole("listbox")).toBeNull()
+    expect(screen.getByRole("dialog")).toBeInTheDocument()
+
+    await user.type(input, "a")
+    await within(dialog).findByRole("option", { name: /Marcus Chen/ })
     await user.keyboard("{ArrowDown}{Enter}")
     expect(within(dialog).getByText("elena@acme.dev")).toBeInTheDocument()
 
@@ -235,6 +241,7 @@ describe("ShareDialog", () => {
     const onRemove = vi.fn(async () => {
       throw new Error("Could not remove Tomasz.")
     })
+    const onLinkAccessChange = vi.fn()
 
     render(
       <ShareDialog
@@ -242,6 +249,7 @@ describe("ShareDialog", () => {
         roles={["viewer", "editor", "owner"]}
         linkRoles={["viewer"]}
         defaultLinkAccess={{ visibility: "anyone", role: "owner" }}
+        onLinkAccessChange={onLinkAccessChange}
         onRemove={onRemove}
         defaultOpen
       />
@@ -254,6 +262,19 @@ describe("ShareDialog", () => {
 
     const linkRole = within(dialog).getByLabelText("Link role")
     expect(linkRole).toHaveValue("viewer")
+
+    await user.selectOptions(
+      within(dialog).getByLabelText("Link access"),
+      "restricted"
+    )
+    expect(onLinkAccessChange).toHaveBeenCalledWith({
+      visibility: "restricted",
+      role: "viewer",
+    })
+    await user.selectOptions(
+      within(dialog).getByLabelText("Link access"),
+      "anyone"
+    )
     expect(within(linkRole).queryByRole("option", { name: "Owner" })).toBeNull()
 
     await user.type(

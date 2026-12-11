@@ -184,6 +184,22 @@ function ShareDialog({
         : [],
     [searchQuery, suggestions, inviteEmails]
   )
+  const isListboxOpen = isSearching || visibleSuggestions.length > 0
+
+  React.useEffect(() => {
+    if (!isListboxOpen) return
+    function handleEscape(event: KeyboardEvent) {
+      if (event.key !== "Escape") return
+      event.preventDefault()
+      event.stopPropagation()
+      setSearchQuery("")
+      setSuggestions([])
+      setIsSearching(false)
+      setActiveSuggestion(-1)
+    }
+    window.addEventListener("keydown", handleEscape, true)
+    return () => window.removeEventListener("keydown", handleEscape, true)
+  }, [isListboxOpen])
 
   function handleSearchInput(event: React.FormEvent<HTMLInputElement>) {
     const nextValue = event.currentTarget.value
@@ -288,7 +304,6 @@ function ShareDialog({
   const resolvedLinkRole = linkRoles.includes(currentLinkAccess.role)
     ? currentLinkAccess.role
     : defaultLinkRole
-  const isListboxOpen = isSearching || visibleSuggestions.length > 0
   const activeOptionId =
     activeSuggestion >= 0 && visibleSuggestions[activeSuggestion]
       ? `${listboxId}-${activeSuggestion}`
@@ -537,6 +552,7 @@ function ShareDialog({
                 onChange={(event) =>
                   setLinkAccess({
                     ...currentLinkAccess,
+                    role: resolvedLinkRole,
                     visibility: event.target.value as ShareLinkVisibility,
                   })
                 }
