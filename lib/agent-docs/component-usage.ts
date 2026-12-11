@@ -1518,6 +1518,25 @@ export function MemoryLimitField({
   )
 }`,
   },
+  "unsaved-changes-bar": {
+    notes:
+      "Floating contextual save bar matching BulkActionBar positioning and motion. Appears when dirty is true without stealing focus, announces itself via a polite live region, warns before tab close with beforeunload (disable via warnOnUnload={false}), and saves on Cmd/Ctrl+S while visible and not saving. Use placement='container' inside a relative container or the default placement='viewport' to portal into document.body.",
+    example: `import { UnsavedChangesBar } from "@/components/ui/unsaved-changes-bar"
+
+export function SettingsForm({ dirty, saving, onSave, onDiscard }: Props) {
+  return (
+    <>
+      {/* form fields */}
+      <UnsavedChangesBar
+        dirty={dirty}
+        saving={saving}
+        onSave={onSave}
+        onDiscard={onDiscard}
+      />
+    </>
+  )
+}`,
+  },
   "uptime-bar": {
     notes:
       "Renders daily service health segments with overall uptime percentage, single tab stop roving keyboard navigation, and popover day details. Days with no data do not count against uptime. Degraded days count as partial uptime via degradedWeight (default 0.5). Arrow keys (ArrowLeft, ArrowRight, Home, End) move focus between segments, and Enter or Space opens the Popover. Theme tokens bg-chart-2 (operational), bg-warning (degraded), bg-destructive (down), and bg-muted (no-data) provide color coding.",

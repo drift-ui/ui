@@ -163,6 +163,12 @@ const ENTRY_LAYOUT: {
     category: "workflow",
     stageClassName: "flex-col flex-nowrap items-stretch",
   },
+  {
+    slug: "unsaved-changes-bar",
+    category: "workflow",
+    stageClassName:
+      "relative min-h-72 flex-col flex-nowrap items-stretch justify-start pb-20",
+  },
   { slug: "avatar", category: "primitives" },
   { slug: "badge", category: "primitives" },
   { slug: "button", category: "primitives" },
