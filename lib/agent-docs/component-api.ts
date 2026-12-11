@@ -627,6 +627,94 @@ export const COMPONENT_API: Record<string, ApiPart[]> = {
       ],
     },
   ],
+  "confirm-destructive": [
+    {
+      name: "ConfirmDestructive",
+      description:
+        "Alert dialog requiring exact typed resource-name confirmation before running a destructive or async action.",
+      props: [
+        {
+          name: "title",
+          type: "string",
+          required: true,
+          description: "Heading shown at the top of the alert dialog.",
+        },
+        {
+          name: "resourceName",
+          type: "string",
+          required: true,
+          description:
+            "Exact case-sensitive text the user must enter to enable confirmation.",
+        },
+        {
+          name: "onConfirm",
+          type: "() => void | Promise<void>",
+          required: true,
+          description:
+            "Called when submitted with a matching name. Promises show a pending state and keep the dialog open on error.",
+        },
+        {
+          name: "description",
+          type: "ReactNode",
+          description: "Optional warning description below the title.",
+        },
+        {
+          name: "open",
+          type: "boolean",
+          description: "Controlled open state.",
+        },
+        {
+          name: "defaultOpen",
+          type: "boolean",
+          default: "false",
+          description: "Initial open state when uncontrolled.",
+        },
+        {
+          name: "onOpenChange",
+          type: "(open: boolean) => void",
+          description: "Called when the dialog opens or closes.",
+        },
+        {
+          name: "confirmLabel",
+          type: "string",
+          default: '"Delete"',
+          description: "Label for the destructive confirm button.",
+        },
+        {
+          name: "pendingLabel",
+          type: "string",
+          default: '"Deleting..."',
+          description: "Label shown while an async onConfirm is pending.",
+        },
+        {
+          name: "cancelLabel",
+          type: "string",
+          default: '"Cancel"',
+          description: "Label for the cancel button.",
+        },
+        {
+          name: "inputLabel",
+          type: "string",
+          description: "Custom label above the confirmation text field.",
+        },
+        {
+          name: "placeholder",
+          type: "string",
+          description: "Custom placeholder for the confirmation text field.",
+        },
+        {
+          name: "className",
+          type: "string",
+          description: "Additional classes for the dialog content.",
+        },
+        {
+          name: "children",
+          type: "ReactNode",
+          description: "Trigger element that opens the dialog on click.",
+        },
+      ],
+    },
+  ],
   "cron-input": [
     {
       name: "CronInput",
@@ -3707,6 +3795,119 @@ export const COMPONENT_API: Record<string, ApiPart[]> = {
         },
       ],
       rest: "<div>",
+    },
+  ],
+  "share-dialog": [
+    {
+      name: "ShareDialog",
+      description:
+        "Share dialog with email-chip invites, async people suggestions, member role management, and link access controls.",
+      props: [
+        {
+          name: "members",
+          type: "ShareMember[]",
+          required: true,
+          description:
+            "Current members with id, name, email, role, optional avatarUrl, and disabled flag.",
+        },
+        {
+          name: "roles",
+          type: "string[]",
+          required: true,
+          description:
+            "Role options for invites and members, and for link access unless linkRoles is set.",
+        },
+        {
+          name: "linkRoles",
+          type: "string[]",
+          default: "roles",
+          description:
+            'Role options for "Anyone with the link". Leave out owner-level roles so a public link never grants ownership.',
+        },
+        {
+          name: "title",
+          type: "string",
+          default: '"Share"',
+          description: "Dialog heading.",
+        },
+        {
+          name: "description",
+          type: "string",
+          default: '"Invite people by email or manage link access."',
+          description: "Dialog subtitle.",
+        },
+        {
+          name: "linkAccess",
+          type: "ShareLinkAccess",
+          description: "Controlled link visibility, role, and optional URL.",
+        },
+        {
+          name: "defaultLinkAccess",
+          type: "ShareLinkAccess",
+          description: "Initial link access when uncontrolled.",
+        },
+        {
+          name: "onLinkAccessChange",
+          type: "(linkAccess: ShareLinkAccess) => void",
+          description: "Called when link visibility or role changes.",
+        },
+        {
+          name: "searchPeople",
+          type: "(query: string) => SharePerson[] | Promise<SharePerson[]>",
+          description:
+            "Optional sync or async directory search returning people suggestions with avatars.",
+        },
+        {
+          name: "onInvite",
+          type: "(emails: string[], role: string) => void | Promise<void>",
+          description:
+            "Called when submitting valid email chips with the chosen role.",
+        },
+        {
+          name: "onRoleChange",
+          type: "(memberId: string, role: string) => void | Promise<void>",
+          description: "Called when changing an enabled member's role.",
+        },
+        {
+          name: "onRemove",
+          type: "(memberId: string) => void | Promise<void>",
+          description: "Called when clicking Remove on an enabled member.",
+        },
+        {
+          name: "open",
+          type: "boolean",
+          description: "Controlled open state.",
+        },
+        {
+          name: "defaultOpen",
+          type: "boolean",
+          default: "false",
+          description: "Initial open state when uncontrolled.",
+        },
+        {
+          name: "onOpenChange",
+          type: "(open: boolean) => void",
+          description: "Called when the dialog opens or closes.",
+        },
+        {
+          name: "linkUrl",
+          type: "string",
+          description: "Fallback URL copied when linkAccess.url is omitted.",
+        },
+        {
+          name: "children",
+          type: "React.ReactElement",
+          description:
+            "Trigger element. Clicking it opens the dialog, and focus returns to it on close.",
+        },
+      ],
+    },
+    {
+      name: "share-dialog-utils",
+      signature:
+        "isValidEmail(value: string): boolean; normalizeEmailList(emails: readonly string[]): string[]; initialsOf(name: string): string; formatRoleLabel(role: string): string; filterShareSuggestions(people: readonly SharePerson[], selectedEmails: readonly string[]): SharePerson[]",
+      description:
+        "Pure email validation, suggestion filtering, and avatar initials helpers. Import from @/lib/share-dialog-utils.",
     },
   ],
   "shortcut-cheatsheet": [

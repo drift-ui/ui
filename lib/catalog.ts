@@ -148,6 +148,7 @@ const ENTRY_LAYOUT: {
       "relative min-h-72 flex-col flex-nowrap items-stretch justify-start pb-20",
   },
   { slug: "comment-thread", category: "workflow", added: "2026-11-04" },
+  { slug: "confirm-destructive", category: "workflow", added: "2026-12-12" },
   {
     slug: "csv-importer",
     category: "workflow",
@@ -186,6 +187,7 @@ const ENTRY_LAYOUT: {
     added: "2026-11-02",
     isFlagship: true,
   },
+  { slug: "share-dialog", category: "workflow", added: "2026-12-12" },
   { slug: "shortcut-cheatsheet", category: "workflow", added: "2026-11-01" },
   {
     slug: "toast",

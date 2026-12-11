@@ -26,6 +26,10 @@ export const COMPONENT_KEYBOARD: Record<string, KeyBinding[]> = {
     { keys: ["Mod+Enter"], action: "Post, or save an edit" },
     { keys: ["Escape"], action: "Cancel a reply, edit or delete" },
   ],
+  "confirm-destructive": [
+    { keys: ["Enter"], action: "Submit when the resource name matches" },
+    { keys: ["Escape"], action: "Close the dialog (when not pending)" },
+  ],
   "csv-importer": [
     { keys: ["Enter", "Space"], action: "Upload file or advance step" },
     { keys: ["Tab"], action: "Move between mapping selectors and table cells" },
@@ -153,6 +157,10 @@ export const COMPONENT_KEYBOARD: Record<string, KeyBinding[]> = {
     { keys: HOME_END, action: "First or last view" },
     { keys: ["F2"], action: "Rename the focused view" },
     { keys: ["Escape"], action: "Cancel a rename" },
+  ],
+  "share-dialog": [
+    { keys: ["Enter", ","], action: "Add typed email as an invite chip" },
+    { keys: ["Escape"], action: "Close the share dialog" },
   ],
   "shortcut-cheatsheet": [
     { keys: ["?"], action: "Open the cheatsheet" },
