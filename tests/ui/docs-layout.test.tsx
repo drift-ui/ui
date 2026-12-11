@@ -65,6 +65,23 @@ describe("DocsSidebar", () => {
     )
   })
 
+  it("badges new components", () => {
+    render(
+      <DocsSidebar
+        groups={[
+          {
+            ...GROUPS[0]!,
+            entries: [{ slug: "rating", name: "Rating", isNew: true }],
+          },
+        ]}
+      />
+    )
+
+    expect(screen.getByRole("link", { name: /^Rating/ })).toHaveTextContent(
+      "New"
+    )
+  })
+
   it("marks All components on the index", () => {
     params.mockReturnValue({})
     render(<DocsSidebar groups={GROUPS} />)
