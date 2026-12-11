@@ -237,6 +237,9 @@ export const COMPONENT_KEYBOARD: Record<string, KeyBinding[]> = {
     { keys: HOME_END, action: "Jump to min or max" },
     { keys: ["Enter"], action: "Apply typed text such as 2gb" },
   ],
+  "unsaved-changes-bar": [
+    { keys: ["Mod+S"], action: "Save changes while the bar is visible" },
+  ],
   "uptime-bar": [
     { keys: LEFT_RIGHT, action: "Move between segments" },
     { keys: HOME_END, action: "First or last segment" },
