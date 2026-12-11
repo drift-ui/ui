@@ -169,6 +169,26 @@ export function ReviewThread() {
   )
 }`,
   },
+  "confirm-destructive": {
+    notes:
+      "Alert dialog (role='alertdialog') that requires typing resourceName exactly (case-sensitive; pasting allowed) before enabling the destructive action button. Focus starts in the confirmation input, Enter submits only when matched, and async onConfirm promises show a pending spinner while keeping the dialog open and displaying an inline error alert on rejection.",
+    example: `"use client"
+
+import { Button } from "@/components/ui/button"
+import { ConfirmDestructive } from "@/components/ui/confirm-destructive"
+
+export function DeleteProjectButton({ onDelete }: { onDelete: () => Promise<void> }) {
+  return (
+    <ConfirmDestructive
+      title="Delete project"
+      resourceName="acme-prod"
+      onConfirm={onDelete}
+    >
+      <Button variant="destructive">Delete project</Button>
+    </ConfirmDestructive>
+  )
+}`,
+  },
   "cron-input": {
     notes:
       "A standard five-field cron expression input (minute, hour, day-of-month, month, day-of-week) for scheduling jobs. Validates standard cron grammar with wildcards (*), comma lists, ranges (-), and steps (/), plus the @yearly, @annually, @monthly, @weekly, @daily, @midnight and @hourly shortcuts. @reboot and other non-standard extensions are rejected with an explanation. When both day-of-month and day-of-week are set, cron matches either one (POSIX standard). Displays a plain-English schedule readout (e.g., 'At 09:00, Monday through Friday') and lists the next 5 upcoming run times. Upcoming runs are computed only in the browser, because their wall-clock times depend on the time zone, so server and client markup always match. When the run list is shown, a valid schedule that can never run (such as 0 0 30 2 *) gets a warning instead of an empty list. Invalid input sets aria-invalid and shows the error in a polite live region, so screen readers are not interrupted on every keystroke; field-specific validation errors also name the offending field. Pure logic helpers are exported from @/lib/cron-input-utils.",
@@ -358,6 +378,35 @@ export function ReactionButton({ onReact }: { onReact: (emoji: string) => void }
         <EmojiPicker aria-label="Add a reaction" onSelect={onReact} className="border-0" />
       </PopoverContent>
     </Popover>
+  )
+}`,
+  },
+  "event-calendar": {
+    notes:
+      "Month and week event calendar implementing the WAI-ARIA grid pattern with no external date library. events: CalendarEvent[] ({ id, title, start, end, allDay?, color?, description? }), where color picks a theme token ('default' | 'primary' | 'chart-1'..'chart-5' | 'destructive' | 'warning'). view ('month' | 'week') / defaultView / onViewChange and date / defaultDate / onDateChange support controlled and uncontrolled state via useControllableState. In month view, multi-day events span horizontally across week rows and excess events collapse behind a +{count} more Popover; in week view, overlapping timed events sit side by side in columns laid out by layoutOverlappingEvents in @/lib/event-calendar-utils. Arrow keys move between days (and hours in week view), Home/End jump to week boundaries, PageUp/PageDown switch months or weeks, and Enter or Space selects a slot.",
+    example: `"use client"
+
+import { useState } from "react"
+import { EventCalendar, type CalendarEvent, type EventCalendarView } from "@/components/ui/event-calendar"
+
+export function TeamSchedule({ initialEvents }: { initialEvents: CalendarEvent[] }) {
+  const [events, setEvents] = useState(initialEvents)
+  const [view, setView] = useState<EventCalendarView>("week")
+
+  return (
+    <EventCalendar
+      events={events}
+      view={view}
+      onViewChange={setView}
+      weekStartsOn={1}
+      onEventClick={(event) => console.log(event.id)}
+      onSlotSelect={({ start, end, allDay }) =>
+        setEvents((current) => [
+          ...current,
+          { id: String(current.length + 1), title: "New booking", start, end, allDay },
+        ])
+      }
+    />
   )
 }`,
   },

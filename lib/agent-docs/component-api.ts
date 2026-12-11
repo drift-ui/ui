@@ -627,6 +627,94 @@ export const COMPONENT_API: Record<string, ApiPart[]> = {
       ],
     },
   ],
+  "confirm-destructive": [
+    {
+      name: "ConfirmDestructive",
+      description:
+        "Alert dialog requiring exact typed resource-name confirmation before running a destructive or async action.",
+      props: [
+        {
+          name: "title",
+          type: "string",
+          required: true,
+          description: "Heading shown at the top of the alert dialog.",
+        },
+        {
+          name: "resourceName",
+          type: "string",
+          required: true,
+          description:
+            "Exact case-sensitive text the user must enter to enable confirmation.",
+        },
+        {
+          name: "onConfirm",
+          type: "() => void | Promise<void>",
+          required: true,
+          description:
+            "Called when submitted with a matching name. Promises show a pending state and keep the dialog open on error.",
+        },
+        {
+          name: "description",
+          type: "ReactNode",
+          description: "Optional warning description below the title.",
+        },
+        {
+          name: "open",
+          type: "boolean",
+          description: "Controlled open state.",
+        },
+        {
+          name: "defaultOpen",
+          type: "boolean",
+          default: "false",
+          description: "Initial open state when uncontrolled.",
+        },
+        {
+          name: "onOpenChange",
+          type: "(open: boolean) => void",
+          description: "Called when the dialog opens or closes.",
+        },
+        {
+          name: "confirmLabel",
+          type: "string",
+          default: '"Delete"',
+          description: "Label for the destructive confirm button.",
+        },
+        {
+          name: "pendingLabel",
+          type: "string",
+          default: '"Deleting..."',
+          description: "Label shown while an async onConfirm is pending.",
+        },
+        {
+          name: "cancelLabel",
+          type: "string",
+          default: '"Cancel"',
+          description: "Label for the cancel button.",
+        },
+        {
+          name: "inputLabel",
+          type: "string",
+          description: "Custom label above the confirmation text field.",
+        },
+        {
+          name: "placeholder",
+          type: "string",
+          description: "Custom placeholder for the confirmation text field.",
+        },
+        {
+          name: "className",
+          type: "string",
+          description: "Additional classes for the dialog content.",
+        },
+        {
+          name: "children",
+          type: "ReactNode",
+          description: "Trigger element that opens the dialog on click.",
+        },
+      ],
+    },
+  ],
   "cron-input": [
     {
       name: "CronInput",
@@ -1090,6 +1178,111 @@ export const COMPONENT_API: Record<string, ApiPart[]> = {
         },
       ],
       rest: "<div>",
+    },
+  ],
+  "event-calendar": [
+    {
+      name: "EventCalendar",
+      description:
+        "Month and week event calendar with multi-day spans, overflow popovers, side-by-side week columns, time zones, and WAI-ARIA grid keyboard navigation.",
+      props: [
+        {
+          name: "events",
+          type: "CalendarEvent[]",
+          default: "[]",
+          description: "Events displayed across month and week grids.",
+        },
+        {
+          name: "view",
+          type: '"month" | "week"',
+          description: "Controlled active calendar view.",
+        },
+        {
+          name: "defaultView",
+          type: '"month" | "week"',
+          default: '"month"',
+          description: "Initial calendar view when uncontrolled.",
+        },
+        {
+          name: "onViewChange",
+          type: '(view: "month" | "week") => void',
+          description: "Called when switching between month and week views.",
+        },
+        {
+          name: "date",
+          type: "Date",
+          description:
+            "Controlled anchor date determining the visible month or week.",
+        },
+        {
+          name: "defaultDate",
+          type: "Date",
+          description: "Initial anchor date when uncontrolled.",
+        },
+        {
+          name: "onDateChange",
+          type: "(date: Date) => void",
+          description:
+            "Called when navigating to another month, week, or today.",
+        },
+        {
+          name: "today",
+          type: "Date",
+          description:
+            "Reference date for today's date highlighting and Today navigation.",
+        },
+        {
+          name: "weekStartsOn",
+          type: "0 | 1 | 2 | 3 | 4 | 5 | 6",
+          default: "0",
+          description:
+            "First day of the week (0 = Sunday through 6 = Saturday).",
+        },
+        {
+          name: "timeZone",
+          type: "string",
+          description:
+            "IANA time zone identifier used for day boundaries and labels.",
+        },
+        {
+          name: "locale",
+          type: "string",
+          default: '"en-US"',
+          description: "BCP 47 locale tag passed to Intl.DateTimeFormat.",
+        },
+        {
+          name: "hourCycle",
+          type: "12 | 24",
+          description: "Overrides 12-hour or 24-hour clock formatting.",
+        },
+        {
+          name: "maxEventsPerDay",
+          type: "number",
+          default: "3",
+          description:
+            "Maximum spanning event lanes shown per week row in month view before collapsing into +N more.",
+        },
+        {
+          name: "onEventClick",
+          type: "(event: CalendarEvent) => void",
+          description:
+            "Called when an event bar, timed block, or overflow item is clicked.",
+        },
+        {
+          name: "onSlotSelect",
+          type: "(slot: EventCalendarSlot) => void",
+          description:
+            "Called with { start, end, allDay? } when selecting a day cell or time slot.",
+        },
+      ],
+      rest: "<div>",
+    },
+    {
+      name: "layoutOverlappingEvents, layoutWeekEvents, layoutWeekSpanEvents, buildMonthGrid, buildWeekDays",
+      signature:
+        "layoutOverlappingEvents(segments: TimedEventSegmentInput[]): PositionedTimedEvent[]; layoutWeekEvents(anchorDate: Date, events: CalendarEvent[], weekStartsOn?: 0 | 1 | 2 | 3 | 4 | 5 | 6, timeZone?: string, today?: Date): WeekLayout; layoutWeekSpanEvents(weekDays: CalendarGridDay[], events: CalendarEvent[], maxVisibleRows?: number, timeZone?: string): MonthWeekLayout; buildMonthGrid(anchorDate: Date, weekStartsOn?: 0 | 1 | 2 | 3 | 4 | 5 | 6, timeZone?: string, today?: Date): CalendarGridDay[][]; buildWeekDays(anchorDate: Date, weekStartsOn?: 0 | 1 | 2 | 3 | 4 | 5 | 6, timeZone?: string, today?: Date): CalendarGridDay[]",
+      description:
+        "Pure layout and calendar grid helpers for overlapping week columns and multi-day spans. Import from @/lib/event-calendar-utils.",
     },
   ],
   "file-dropzone": [

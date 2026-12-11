@@ -93,6 +93,11 @@ const ENTRY_LAYOUT: {
   { slug: "avatar-group", category: "structure" },
   { slug: "description-list", category: "structure" },
   { slug: "diff-viewer", category: "structure" },
+  {
+    slug: "event-calendar",
+    category: "structure",
+    stageClassName: "flex-col flex-nowrap items-stretch",
+  },
   { slug: "json-viewer", category: "structure" },
   { slug: "kanban-board", category: "structure" },
   { slug: "log-viewer", category: "structure" },
@@ -114,6 +119,7 @@ const ENTRY_LAYOUT: {
       "relative min-h-72 flex-col flex-nowrap items-stretch justify-start pb-20",
   },
   { slug: "comment-thread", category: "workflow" },
+  { slug: "confirm-destructive", category: "workflow" },
   {
     slug: "csv-importer",
     category: "workflow",

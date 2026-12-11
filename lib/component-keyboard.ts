@@ -26,6 +26,10 @@ export const COMPONENT_KEYBOARD: Record<string, KeyBinding[]> = {
     { keys: ["Mod+Enter"], action: "Post, or save an edit" },
     { keys: ["Escape"], action: "Cancel a reply, edit or delete" },
   ],
+  "confirm-destructive": [
+    { keys: ["Enter"], action: "Submit when the resource name matches" },
+    { keys: ["Escape"], action: "Close the dialog (when not pending)" },
+  ],
   "csv-importer": [
     { keys: ["Enter", "Space"], action: "Upload file or advance step" },
     { keys: ["Tab"], action: "Move between mapping selectors and table cells" },
@@ -43,6 +47,12 @@ export const COMPONENT_KEYBOARD: Record<string, KeyBinding[]> = {
     { keys: HOME_END, action: "First or last emoji in the row" },
     { keys: PAGE, action: "Previous or next category" },
     { keys: ["Enter", "Space"], action: "Pick the focused emoji" },
+  ],
+  "event-calendar": [
+    { keys: ARROWS, action: "Move between days (and hours in week view)" },
+    { keys: HOME_END, action: "First or last day of the week" },
+    { keys: PAGE, action: "Previous or next month or week" },
+    { keys: ["Enter", "Space"], action: "Select the focused day or time slot" },
   ],
   "histogram-range": [
     { keys: LEFT_RIGHT, action: "Adjust the focused thumb by step" },
