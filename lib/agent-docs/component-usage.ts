@@ -1177,6 +1177,30 @@ export function ApiKeyRow() {
   return <SecretField aria-label="Live API key" value="sk_live_51Mz8a1b2" visibleChars={4} />
 }`,
   },
+  "share-dialog": {
+    notes:
+      "Share dialog for a single document, dashboard, or project. The invite field builds on TagsInput to accept multiple email chips with format validation, plus async searchPeople suggestions with avatars. Each member row displays an avatar, role select, and optional remove button, with per-member disabled support (e.g. for the last owner). Link access toggles between Restricted and Anyone with the link, with a role selector and a Copy link button backed by useCopyToClipboard.",
+    example: `"use client"
+
+import { Button } from "@/components/ui/button"
+import { ShareDialog } from "@/components/ui/share-dialog"
+
+export function ShareButton({ members, linkAccess, onInvite, onRoleChange, onRemove, onLinkAccessChange }: Props) {
+  return (
+    <ShareDialog
+      members={members}
+      roles={["viewer", "editor", "owner"]}
+      linkAccess={linkAccess}
+      onInvite={onInvite}
+      onRoleChange={onRoleChange}
+      onRemove={onRemove}
+      onLinkAccessChange={onLinkAccessChange}
+    >
+      <Button variant="outline">Share</Button>
+    </ShareDialog>
+  )
+}`,
+  },
   "shortcut-cheatsheet": {
     notes:
       "Mount it once near the app root. Pressing trigger opens a dialog listing sections of shortcuts, with focus in a search field that matches shortcut labels and section titles. keys uses the same format as ShortcutRecorder ('Mod+K', not 'mod+k'), so recorded bindings can be passed straight into sections and render with the same platform symbols. trigger is '?' by default and also takes a shortcut string such as 'Mod+/'. It is ignored in text inputs, textareas, selects and contenteditable elements, and an empty string turns it off. Control open and onOpenChange to open it from a button or menu item, since mouse and touch users have no key to press. Closing returns focus to whatever opened it. If that element unmounts, as a menu item does, pass onCloseAutoFocus on Radix or finalFocus on Base UI to choose the target. If two cheatsheets share a page, give them different triggers. Escape closes it and clears the search. Installs dialog, input and shortcut-recorder.",
