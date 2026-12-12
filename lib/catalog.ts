@@ -223,6 +223,7 @@ const ENTRY_LAYOUT: {
   { slug: "input", category: "primitives", added: "2026-08-31" },
   { slug: "label", category: "primitives", added: "2026-08-31" },
   { slug: "popover", category: "primitives", added: "2026-09-24" },
+  { slug: "tooltip", category: "primitives", added: "2026-12-12" },
 ]
 
 const NEW_FOR_DAYS = 14

@@ -1,3 +1,5 @@
+import { StarIcon } from "lucide-react"
+import { Tooltip } from "radix-ui"
 import { useParams } from "next/navigation"
 
 import { cn } from "@/registry/default/lib/utils"
@@ -13,7 +15,12 @@ import { IntentLink } from "@/components/intent-link"
 export type NavGroup = {
   id: string
   label: string
-  entries: { slug: string; name: string; isNew?: boolean }[]
+  entries: {
+    slug: string
+    name: string
+    isNew?: boolean
+    isFlagship?: boolean
+  }[]
 }
 
 export const GUIDE_LINKS = [
@@ -78,6 +85,34 @@ function NavGroupLabel({
   )
 }
 
+function FlagshipMark() {
+  return (
+    <Tooltip.Provider delayDuration={150}>
+      <Tooltip.Root>
+        <Tooltip.Trigger asChild>
+          <span
+            aria-hidden
+            data-slot="flagship-mark"
+            className="absolute top-1/2 -left-[15px] flex -translate-y-1/2 rounded-full bg-background p-0.5 text-brand"
+          >
+            <StarIcon className="size-[9px] fill-current" />
+          </span>
+        </Tooltip.Trigger>
+        <Tooltip.Portal>
+          <Tooltip.Content
+            side="top"
+            sideOffset={6}
+            className="z-50 origin-(--radix-tooltip-content-transform-origin) animate-in rounded-md bg-foreground px-2.5 py-1.5 text-xs font-medium text-background shadow-md fade-in-0 zoom-in-95 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95"
+          >
+            Flagship component
+            <Tooltip.Arrow className="fill-foreground" />
+          </Tooltip.Content>
+        </Tooltip.Portal>
+      </Tooltip.Root>
+    </Tooltip.Provider>
+  )
+}
+
 const GROUP_LIST = "ml-3 flex flex-col gap-0.5 border-l border-border pl-2"
 
 export function ComponentNavList({
@@ -138,7 +173,11 @@ export function ComponentNavList({
                     pillId={pillId}
                     onNavigate={onNavigate}
                   >
+                    {entry.isFlagship && <FlagshipMark />}
                     {entry.name}
+                    {entry.isFlagship && (
+                      <span className="sr-only"> (flagship)</span>
+                    )}
                     {entry.isNew && <NewBadge className="ml-auto" />}
                   </NavLink>
                 </li>

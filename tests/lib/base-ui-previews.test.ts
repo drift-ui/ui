@@ -6,6 +6,7 @@ const DIFFERENT_BY_API = new Set([
   "dialog-preview.tsx",
   "popover-preview.tsx",
   "toast-preview.tsx",
+  "tooltip-preview.tsx",
   "examples/badge/as-link.tsx",
   "examples/button/as-link.tsx",
   "examples/dialog/confirm.tsx",
@@ -18,6 +19,7 @@ const DIFFERENT_BY_API = new Set([
   "examples/toast/promise.tsx",
   "examples/toast/reading-time.tsx",
   "examples/toast/types.tsx",
+  "examples/tooltip/disabled.tsx",
   "examples/toast/undo.tsx",
 ])
 
