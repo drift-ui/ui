@@ -29,7 +29,7 @@ export default async function ThemesPage({
         <SiteNav />
         <main className="mx-auto flex w-full max-w-[110rem] flex-1 flex-col gap-8 px-2 pt-10 pb-24 md:px-4">
           <header className="mx-auto flex w-full max-w-7xl flex-col gap-3 px-2 md:px-10">
-            <h1 className="rise font-display text-5xl leading-[0.92] font-semibold tracking-[-0.045em] md:text-7xl">
+            <h1 className="rise font-display text-5xl leading-[0.92] font-medium tracking-[-0.045em] md:text-7xl">
               Themes
             </h1>
             <p className="max-w-[78ch] rise text-muted-foreground [--rise-delay:80ms]">

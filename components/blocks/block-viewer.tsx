@@ -42,7 +42,7 @@ export function BlockViewer({ block }: { block: Block }) {
         <div className="flex flex-col gap-1.5">
           <h3
             id={`${block.kind}-title`}
-            className="font-display text-2xl font-semibold tracking-[-0.035em]"
+            className="font-display text-2xl font-medium tracking-[-0.035em]"
           >
             <a href={`#${block.kind}`} className="hover:text-brand">
               {block.name}

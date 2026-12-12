@@ -135,7 +135,7 @@ export default async function ResourcePage({ params }: ResourcePageProps) {
                 }
                 className="rise"
               />
-              <h1 className="rise font-display text-[clamp(2.5rem,3.4vw,3rem)] leading-[1.02] font-semibold tracking-[-0.04em] text-balance [--rise-delay:80ms]">
+              <h1 className="rise font-display text-[clamp(2.5rem,3.4vw,3rem)] leading-[1.02] font-medium tracking-[-0.04em] text-balance [--rise-delay:80ms]">
                 {resource.title.replaceAll("drift-ui", "drift\u2011ui")}
               </h1>
               <p className="rise text-lg leading-relaxed text-muted-foreground [--rise-delay:160ms]">
@@ -177,7 +177,7 @@ export default async function ResourcePage({ params }: ResourcePageProps) {
                 />
               )}
 
-              <div className="flex flex-col gap-12 text-lg leading-[1.7] text-foreground/80 [&_:is(p,li,td)_a]:text-brand [&_:is(p,li,td)_a]:underline [&_:is(p,li,td)_a]:underline-offset-4 [&_:not(pre)>code]:rounded-md [&_:not(pre)>code]:bg-muted [&_:not(pre)>code]:box-decoration-clone [&_:not(pre)>code]:px-1.5 [&_:not(pre)>code]:py-0.5 [&_:not(pre)>code]:font-mono [&_:not(pre)>code]:text-[0.85em] [&_h2]:font-display [&_h2]:text-3xl [&_h2]:font-semibold [&_h2]:text-foreground [&_ul]:flex [&_ul]:list-disc [&_ul]:flex-col [&_ul]:gap-3 [&_ul]:pl-5 [&_ul]:marker:text-muted-foreground">
+              <div className="flex flex-col gap-12 text-lg leading-[1.7] text-foreground/80 [&_:is(p,li,td)_a]:text-brand [&_:is(p,li,td)_a]:underline [&_:is(p,li,td)_a]:underline-offset-4 [&_:not(pre)>code]:rounded-md [&_:not(pre)>code]:bg-muted [&_:not(pre)>code]:box-decoration-clone [&_:not(pre)>code]:px-1.5 [&_:not(pre)>code]:py-0.5 [&_:not(pre)>code]:font-mono [&_:not(pre)>code]:text-[0.85em] [&_h2]:font-display [&_h2]:text-3xl [&_h2]:font-medium [&_h2]:text-foreground [&_ul]:flex [&_ul]:list-disc [&_ul]:flex-col [&_ul]:gap-3 [&_ul]:pl-5 [&_ul]:marker:text-muted-foreground">
                 {resource.sections.map(({ heading, paragraphs }, index) =>
                   heading ? (
                     <DocSection
@@ -200,7 +200,7 @@ export default async function ResourcePage({ params }: ResourcePageProps) {
             <footer className="mt-6 flex flex-col gap-4 border-t pt-10">
               <div className="flex flex-col gap-5 rounded-2xl border bg-card p-6 text-card-foreground sm:flex-row sm:items-center sm:justify-between">
                 <div className="flex flex-col gap-1">
-                  <p className="font-display text-xl font-semibold tracking-tight">
+                  <p className="font-display text-xl font-medium tracking-tight">
                     Your first pull request can start here
                   </p>
                   <p className="text-sm text-muted-foreground">

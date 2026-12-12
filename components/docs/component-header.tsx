@@ -38,7 +38,7 @@ export function ComponentHeader({
         <span>{category?.label}</span>
       </nav>
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-        <h1 className="font-display text-4xl leading-[1.05] font-semibold tracking-[-0.04em] md:text-5xl">
+        <h1 className="font-display text-4xl leading-[1.05] font-medium tracking-[-0.04em] md:text-5xl">
           {entry.name}
         </h1>
         {entry.isFlagship && <FlagshipSticker className="text-sm" />}
