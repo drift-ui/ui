@@ -150,7 +150,7 @@ describe("Popover", () => {
 })
 
 describe("Tooltip", () => {
-  it("shows on hover and hides when the pointer leaves", async () => {
+  it("shows on hover and closes with Escape", async () => {
     const user = userEvent.setup()
     render(
       <Tooltip>
@@ -163,7 +163,7 @@ describe("Tooltip", () => {
     await user.hover(trigger)
     expect((await screen.findAllByText("Copy link")).length).toBeGreaterThan(0)
 
-    await user.unhover(trigger)
+    await user.keyboard("{Escape}")
     await waitFor(() =>
       expect(screen.queryAllByText("Copy link")).toHaveLength(0)
     )
