@@ -18,7 +18,8 @@ export function rememberLibrary(library: PrimitiveLibrary) {
 
 export function readRememberedLibrary(cookie: string): PrimitiveLibrary {
   const value = cookie
-    .split("; ")
+    .split(";")
+    .map((entry) => entry.trim())
     .find((entry) => entry.startsWith(`${PRIMITIVE_LIBRARY_COOKIE}=`))
     ?.split("=")[1]
   return isPrimitiveLibrary(value) ? value : DEFAULT_PRIMITIVE_LIBRARY

@@ -48,5 +48,8 @@ describe("readRememberedLibrary", () => {
     expect(readRememberedLibrary("a=1; drift-ui-primitives=radix")).toBe(
       "radix"
     )
+    expect(readRememberedLibrary("a=1;drift-ui-primitives=radix")).toBe(
+      "radix"
+    )
   })
 })
