@@ -41,7 +41,7 @@ const SELECT_CLASS_NAME =
 function FieldSelect({ className, ...props }: React.ComponentProps<"select">) {
   return (
     <div className="relative w-fit">
-      <FieldSelect
+      <select
         className={cn(SELECT_CLASS_NAME, "peer appearance-none", className)}
         {...props}
       />
