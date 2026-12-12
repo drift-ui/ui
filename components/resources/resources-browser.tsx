@@ -75,21 +75,34 @@ export function ResourcesBrowser({
   }))
 
   return (
-    <div className="flex flex-col gap-10">
-      <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
-        <SearchField
-          value={query}
-          onValueChange={(next) => setFilters({ ...filters, query: next })}
-          label="Search posts"
-          className="lg:w-72 lg:shrink-0"
-        />
-        <SegmentedControl
-          items={filterItems}
-          value={activeTag}
-          onValueChange={(next) => setFilters({ ...filters, tag: next })}
-          label="Filter by tag"
-          className="-mx-1 min-w-0 [scrollbar-width:none] overflow-x-auto px-1"
-        />
+    <div className="flex flex-col gap-8">
+      <div className="sticky top-[4.5rem] z-20 -mx-4 px-4 py-3 md:top-20 md:-mx-10 md:px-10">
+        <div className="flex flex-col gap-1 rounded-2xl border bg-background/80 p-1.5 shadow-lg shadow-foreground/[0.04] backdrop-blur-xl transition-colors has-[input:focus-visible]:border-ring sm:flex-row sm:items-center sm:gap-2">
+          <SearchField
+            value={query}
+            onValueChange={(next) => setFilters({ ...filters, query: next })}
+            label="Search posts"
+            className="sm:w-72 sm:shrink-0"
+            inputClassName="h-10 rounded-xl border-0 bg-transparent shadow-none focus-visible:ring-0"
+          />
+          <span
+            aria-hidden
+            className="hidden h-6 w-px shrink-0 bg-border sm:block"
+          />
+          <SegmentedControl
+            items={filterItems}
+            value={activeTag}
+            onValueChange={(next) => setFilters({ ...filters, tag: next })}
+            label="Filter by tag"
+            className="min-w-0 [scrollbar-width:none] overflow-x-auto [&>button]:h-9 [&>button]:shrink-0 [&>button]:rounded-xl [&>button>*:first-child]:rounded-xl"
+          />
+          <span
+            aria-hidden
+            className="ml-auto hidden shrink-0 pr-3 font-mono text-xs text-muted-foreground tabular-nums xl:block"
+          >
+            {matches.length} of {listings.length}
+          </span>
+        </div>
       </div>
       <p role="status" className="sr-only">
         {matches.length === 1 ? "1 post" : `${matches.length} posts`}
@@ -104,11 +117,9 @@ export function ResourcesBrowser({
       ) : (
         <>
           {!isFiltering && feature}
-          <ul className="flex flex-col border-t">
+          <ul className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
             {(isFiltering ? matches : matches.slice(1)).map(({ slug, row }) => (
-              <li key={slug} className="border-b">
-                {row}
-              </li>
+              <li key={slug}>{row}</li>
             ))}
           </ul>
         </>

@@ -69,10 +69,10 @@ export function ResourceFeature({ resource }: { resource: Resource }) {
   return (
     <IntentLink
       href={resourcePath(resource.slug)}
-      className="group grid items-center gap-6 rounded-2xl outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 lg:grid-cols-12 lg:gap-10"
+      className="group grid overflow-hidden rounded-2xl border bg-card/40 transition-colors outline-none hover:border-foreground/25 focus-visible:ring-[3px] focus-visible:ring-ring/50 lg:grid-cols-12"
     >
       {resource.image && (
-        <span className="overflow-hidden rounded-2xl border lg:col-span-7">
+        <span className="overflow-hidden border-b lg:col-span-7 lg:border-r lg:border-b-0">
           <Image
             src={resource.image.src}
             alt={resource.image.alt}
@@ -81,16 +81,16 @@ export function ResourceFeature({ resource }: { resource: Resource }) {
             sizes="(min-width: 1024px) 58vw, 100vw"
             priority
             fetchPriority="high"
-            className="w-full transition-transform duration-500 group-hover:scale-[1.02] motion-reduce:transform-none"
+            className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.02] motion-reduce:transform-none"
           />
         </span>
       )}
-      <span className="flex flex-col gap-4 lg:col-span-5">
+      <span className="flex flex-col justify-center gap-4 p-6 md:p-8 lg:col-span-5 lg:p-10">
         <ResourceMeta resource={resource} />
-        <h2 className="font-display text-3xl leading-[1.05] font-semibold tracking-tight text-balance transition-colors group-hover:text-brand md:text-5xl">
+        <h2 className="font-display text-3xl leading-[1.05] font-medium tracking-tight text-balance transition-colors group-hover:text-brand md:text-4xl">
           {resource.title}
         </h2>
-        <span className="text-lg leading-relaxed text-muted-foreground">
+        <span className="leading-relaxed text-muted-foreground md:text-lg">
           {resource.description}
         </span>
         <ResourceTags tags={resource.tags} />
@@ -103,33 +103,35 @@ export function ResourceFeature({ resource }: { resource: Resource }) {
   )
 }
 
-export function ResourceRow({ resource }: { resource: Resource }) {
+export function ResourceCard({ resource }: { resource: Resource }) {
   return (
     <IntentLink
       href={resourcePath(resource.slug)}
-      className="group grid grid-cols-[minmax(0,1fr)_6.5rem] items-start gap-x-4 gap-y-3 py-6 outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:ring-inset sm:grid-cols-[minmax(0,1fr)_11rem] sm:gap-x-6 lg:grid-cols-12 lg:items-center lg:gap-8 lg:py-8"
+      className="group flex h-full flex-col overflow-hidden rounded-2xl border bg-card/40 transition-colors outline-none hover:border-foreground/25 focus-visible:ring-[3px] focus-visible:ring-ring/50"
     >
       {resource.image && (
-        <span className="col-start-2 row-start-1 overflow-hidden rounded-lg border lg:col-span-3 lg:col-start-1 lg:rounded-xl">
+        <span className="overflow-hidden border-b">
           <Image
             src={resource.image.src}
             alt=""
             width={1600}
             height={840}
-            sizes="(min-width: 1024px) 25vw, (min-width: 640px) 176px, 104px"
+            sizes="(min-width: 1024px) 33vw, (min-width: 768px) 50vw, 100vw"
             className="w-full transition-transform duration-500 group-hover:scale-[1.02] motion-reduce:transform-none"
           />
         </span>
       )}
-      <span className="col-start-1 row-start-1 flex flex-col gap-2 lg:col-span-5 lg:col-start-4">
+      <span className="flex flex-1 flex-col gap-3 p-5 md:p-6">
         <ResourceMeta resource={resource} />
-        <h2 className="font-display text-xl font-semibold tracking-tight text-balance transition-colors group-hover:text-brand sm:text-2xl">
+        <h2 className="font-display text-xl leading-snug font-medium tracking-tight text-balance transition-colors group-hover:text-brand">
           {resource.title}
         </h2>
-        <ResourceTags tags={resource.tags} />
-      </span>
-      <span className="col-span-2 leading-relaxed text-muted-foreground lg:col-span-4 lg:col-start-9">
-        {resource.description}
+        <span className="line-clamp-3 text-sm leading-relaxed text-muted-foreground">
+          {resource.description}
+        </span>
+        <span className="mt-auto pt-2">
+          <ResourceTags tags={resource.tags} />
+        </span>
       </span>
     </IntentLink>
   )
