@@ -73,7 +73,7 @@ export async function CommunitySection() {
   return (
     <section
       id="community"
-      className="mx-auto max-w-7xl scroll-mt-24 px-4 pb-24 md:px-10 md:pb-36"
+      className="mx-auto max-w-7xl scroll-mt-24 px-4 pb-24 md:px-10 md:pb-32"
     >
       <SectionHeading
         title="Built in the open"
@@ -81,7 +81,7 @@ export async function CommunitySection() {
       />
       <div className="mt-12 grid gap-12 md:mt-16 lg:grid-cols-2 lg:gap-16">
         <div className="flex min-w-0 reveal flex-col gap-5">
-          <h3 className="font-display text-xl font-semibold tracking-tight">
+          <h3 className="font-display text-xl font-medium tracking-tight">
             Good first issues
           </h3>
           <FirstIssues issues={issues} />
@@ -97,7 +97,7 @@ export async function CommunitySection() {
           </p>
         </div>
         <div className="flex min-w-0 reveal flex-col gap-5">
-          <h3 className="font-display text-xl font-semibold tracking-tight">
+          <h3 className="font-display text-xl font-medium tracking-tight">
             Maintainers
           </h3>
           <ul className="grid gap-3 sm:grid-cols-2">

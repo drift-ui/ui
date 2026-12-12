@@ -8,7 +8,6 @@ import { MotionProvider } from "@/components/landing/motion-provider"
 import { InstallSection } from "@/components/landing/install-section"
 import { SiteFooter } from "@/components/landing/site-footer"
 import { SiteNav } from "@/components/landing/site-nav"
-import { SmoothScroll } from "@/components/landing/smooth-scroll"
 import { JsonLd } from "@/components/seo/json-ld"
 import { siteConfig } from "@/lib/site-config"
 
@@ -37,19 +36,17 @@ export default function LandingPage() {
     <div className="min-h-dvh bg-background text-foreground">
       <JsonLd schema={WEBSITE_SCHEMA} />
       <MotionProvider>
-        <SmoothScroll>
-          <SiteNav />
-          <main>
-            <Hero />
-            <FitSection />
-            <CatalogBand />
-            <InstallSection />
-            <AgentsSection />
-            <CommunitySection />
-            <ClosingCta />
-          </main>
-          <SiteFooter />
-        </SmoothScroll>
+        <SiteNav floating />
+        <main>
+          <Hero />
+          <FitSection />
+          <CatalogBand />
+          <InstallSection />
+          <AgentsSection />
+          <CommunitySection />
+          <ClosingCta />
+        </main>
+        <SiteFooter />
       </MotionProvider>
     </div>
   )

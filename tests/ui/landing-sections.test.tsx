@@ -9,21 +9,12 @@ import { CommunitySection } from "@/components/landing/community-section"
 import { CopyCommand } from "@/components/landing/copy-command"
 import { Hero } from "@/components/landing/hero"
 import { InstallSection } from "@/components/landing/install-section"
-import { NEED_FINDER_INPUT_ID } from "@/components/landing/need-finder"
 import { buildAgentPrompt } from "@/lib/agent-docs/build-docs"
 import { CATALOG, CATEGORIES } from "@/lib/catalog"
-
-const lenis = vi.hoisted(() => ({
-  current: undefined as { scrollTo: ReturnType<typeof vi.fn> } | undefined,
-}))
 
 const contributors = vi.hoisted(() => ({
   issues: [] as { number: number; title: string; url: string }[],
   community: [] as { login: string; contributions: number }[],
-}))
-
-vi.mock("lenis/react", () => ({
-  useLenis: () => lenis.current,
 }))
 
 vi.mock("next/navigation", () => ({
@@ -37,25 +28,33 @@ vi.mock("@/lib/contributors", async (importOriginal) => ({
 }))
 
 afterEach(() => {
-  lenis.current = undefined
   contributors.issues = []
   contributors.community = []
   window.localStorage.clear()
 })
 
 describe("Hero", () => {
-  it("leads with the headline, the catalog count and the finder", () => {
+  it("leads with the headline, the catalog count and the browse link", () => {
     render(<Hero />)
 
     expect(
       screen.getByRole("heading", { level: 1, name: /The components/ })
     ).toBeInTheDocument()
     expect(
-      screen.getByText(new RegExp(`^${CATALOG.length} components you install`))
+      screen.getByText(new RegExp(`^${CATALOG.length} components for`))
     ).toBeInTheDocument()
     expect(
-      screen.getByRole("searchbox", { name: "Search components" })
-    ).toHaveAttribute("id", NEED_FINDER_INPUT_ID)
+      screen.getByRole("link", { name: "Browse components" })
+    ).toHaveAttribute("href", "/components")
+  })
+
+  it("names and links every part of the dashboard", () => {
+    render(<Hero />)
+
+    expect(
+      screen.getByRole("link", { name: "Trace waterfall" })
+    ).toHaveAttribute("href", "/components/trace-waterfall")
+    expect(screen.queryByRole("searchbox")).not.toBeInTheDocument()
   })
 })
 
@@ -83,9 +82,9 @@ describe("CatalogBand", () => {
 
     const inputs = CATALOG.filter((entry) => entry.category === "inputs")
     const flagship = inputs.find((entry) => entry.isFlagship)
-    const link = screen.getByRole("link", { name: /Inputs/ })
+    const tile = screen.getByRole("link", { name: /Inputs/ }).closest("li")
 
-    expect(link).toHaveTextContent(
+    expect(tile).toHaveTextContent(
       new RegExp(`${flagship?.name}.*and ${inputs.length - 5} more`)
     )
   })
@@ -152,43 +151,12 @@ describe("CopyCommand", () => {
 })
 
 describe("ClosingCta", () => {
-  function renderWithSearch() {
-    render(
-      <>
-        <input id={NEED_FINDER_INPUT_ID} aria-label="Search components" />
-        <ClosingCta />
-      </>
-    )
-    return screen.getByRole("textbox", { name: "Search components" })
-  }
+  it("links to the catalog and the component request template", () => {
+    render(<ClosingCta />)
 
-  it("focuses the hero search and scrolls it clear of the nav", async () => {
-    const user = userEvent.setup()
-    lenis.current = { scrollTo: vi.fn() }
-    const search = renderWithSearch()
-
-    await user.click(screen.getByRole("button", { name: /Search components/ }))
-
-    expect(search).toHaveFocus()
-    expect(lenis.current.scrollTo).toHaveBeenCalledWith(search, {
-      offset: -120,
-    })
-  })
-
-  it("falls back to native scrolling without smooth scroll", async () => {
-    const user = userEvent.setup()
-    const search = renderWithSearch()
-    const scrollIntoView = vi.spyOn(search, "scrollIntoView")
-
-    await user.click(screen.getByRole("button", { name: /Search components/ }))
-
-    expect(search).toHaveFocus()
-    expect(scrollIntoView).toHaveBeenCalledWith({ block: "center" })
-  })
-
-  it("opens the component request template", () => {
-    renderWithSearch()
-
+    expect(
+      screen.getByRole("link", { name: "Browse components" })
+    ).toHaveAttribute("href", "/components")
     expect(screen.getByRole("link", { name: /Request one/ })).toHaveAttribute(
       "href",
       "https://github.com/drift-ui/ui/issues/new?template=component_request.yml"
