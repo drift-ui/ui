@@ -26,7 +26,7 @@ export default function BlocksPage() {
       <SiteNav />
       <main className="mx-auto flex w-full max-w-7xl flex-1 flex-col gap-8 px-4 pt-10 pb-24 md:px-10">
         <header className="flex flex-col gap-3">
-          <h1 className="rise font-display text-5xl leading-[0.92] font-semibold tracking-[-0.045em] md:text-7xl">
+          <h1 className="rise font-display text-5xl leading-[0.92] font-medium tracking-[-0.045em] md:text-7xl">
             Blocks
           </h1>
           <div className="flex flex-col gap-2 lg:flex-row lg:items-baseline lg:justify-between lg:gap-8">
@@ -71,7 +71,7 @@ export default function BlocksPage() {
                       </span>
                       <h2
                         id={`group-${group.id}`}
-                        className="font-display text-3xl font-semibold tracking-[-0.04em]"
+                        className="font-display text-3xl font-medium tracking-[-0.04em]"
                       >
                         {group.label}
                       </h2>

@@ -1,9 +1,5 @@
 import type { Metadata, Viewport } from "next"
-import {
-  Bricolage_Grotesque,
-  Geist_Mono,
-  Plus_Jakarta_Sans,
-} from "next/font/google"
+import { Geist_Mono, Host_Grotesk } from "next/font/google"
 import { Analytics } from "@vercel/analytics/next"
 
 import "./globals.css"
@@ -13,15 +9,9 @@ import { codeTokenCss } from "@/lib/highlight"
 import { siteConfig } from "@/lib/site-config"
 import { cn } from "@/registry/default/lib/utils"
 
-const fontSans = Plus_Jakarta_Sans({
+const fontSans = Host_Grotesk({
   subsets: ["latin"],
   variable: "--font-sans",
-})
-
-const fontDisplay = Bricolage_Grotesque({
-  subsets: ["latin"],
-  variable: "--font-display",
-  axes: ["opsz"],
 })
 
 const fontMono = Geist_Mono({
@@ -77,7 +67,6 @@ export default async function RootLayout({
       suppressHydrationWarning
       className={cn(
         fontSans.variable,
-        fontDisplay.variable,
         fontMono.variable,
         "font-sans antialiased"
       )}

@@ -19,7 +19,7 @@ export function DocSection({
     >
       <h2
         id={`${id}-heading`}
-        className="font-display text-2xl font-semibold tracking-[-0.03em]"
+        className="font-display text-2xl font-medium tracking-[-0.03em]"
       >
         <a
           href={`#${id}`}
