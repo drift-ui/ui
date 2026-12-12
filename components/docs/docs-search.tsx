@@ -30,9 +30,10 @@ const SEARCH_SHORTCUT = "Mod+K"
 const PAGES = [
   { href: "/docs", label: "Introduction" },
   { href: "/docs/installation", label: "Installation" },
+  { href: "/docs/themes", label: "Styles and colors" },
   { href: "/components", label: "All components" },
   { href: "/blocks", label: "Blocks" },
-  { href: "/themes", label: "Themes" },
+  { href: "/themes", label: "Theme playground" },
   { href: "/contributors", label: "Contributors" },
 ]
 

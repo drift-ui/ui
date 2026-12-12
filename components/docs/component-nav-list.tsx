@@ -19,6 +19,7 @@ export type NavGroup = {
 export const GUIDE_LINKS = [
   { href: "/docs", name: "Introduction" },
   { href: "/docs/installation", name: "Installation" },
+  { href: "/docs/themes", name: "Themes" },
   { href: "/components", name: "All components" },
 ]
 

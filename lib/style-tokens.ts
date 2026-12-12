@@ -19,11 +19,11 @@ export type ShowcaseStyle = {
   tokens: Record<StyleToken, string>
 }
 
-const NO_SHADOW = "0 0 #0000"
+export const NO_SHADOW = "0 0 #0000"
 const SQUARE = "0px"
-const SHADOW_SM =
+export const SHADOW_SM =
   "0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1)"
-const SHADOW_MD =
+export const SHADOW_MD =
   "0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1)"
 
 export const SHOWCASE_STYLES: ShowcaseStyle[] = [

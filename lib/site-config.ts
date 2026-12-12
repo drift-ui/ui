@@ -33,6 +33,7 @@ export const siteConfig = {
     "/",
     "/docs",
     "/docs/installation",
+    "/docs/themes",
     "/components",
     "/blocks",
     "/themes",
