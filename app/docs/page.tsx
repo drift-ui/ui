@@ -12,6 +12,8 @@ export const metadata: Metadata = createPageMetadata({
   description:
     "What drift-ui is, how the shadcn CLI installs it, and how it picks a Radix or Base UI build for your project.",
   path: "/docs",
+  imageBasePath: "/docs",
+  imageAlt: "drift-ui docs: Introduction",
 })
 
 const SECTIONS = [

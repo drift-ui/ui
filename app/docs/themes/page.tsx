@@ -27,6 +27,8 @@ export const metadata: Metadata = createPageMetadata({
   description:
     "drift-ui works with every shadcn create style and any shadcn color theme. See the shape of each style and how colors and dark mode carry over.",
   path: "/docs/themes",
+  imageBasePath: "/docs/themes",
+  imageAlt: "drift-ui docs: Themes",
 })
 
 const SECTIONS = [

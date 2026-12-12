@@ -12,6 +12,8 @@ export const metadata: Metadata = createPageMetadata({
   description:
     "Add drift-ui components with the shadcn CLI, pick the Radix or Base UI build, and set up the theme and shape tokens.",
   path: "/docs/installation",
+  imageBasePath: "/docs/installation",
+  imageAlt: "drift-ui docs: Installation",
 })
 
 const SECTIONS = [
