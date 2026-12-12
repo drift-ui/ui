@@ -25,7 +25,7 @@ export function Hero() {
           </h1>
           <p className="max-w-xl rise text-lg leading-relaxed text-muted-foreground [--rise-delay:120ms]">
             {CATALOG.length} components for the shadcn CLI. Every part of the
-            screen below is one of them. Hover to see which.
+            screen below is one of them. Hover or tap one to see which.
           </p>
           <div className="flex rise flex-wrap justify-center gap-3 [--rise-delay:180ms]">
             <Button
