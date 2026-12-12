@@ -49,11 +49,14 @@ describe("Hero", () => {
   })
 
   it("names and links every part of the dashboard", () => {
+    const name = findEntry("trace-waterfall")?.name
     render(<Hero />)
 
-    expect(
-      screen.getByRole("link", { name: findEntry("trace-waterfall")?.name })
-    ).toHaveAttribute("href", "/components/trace-waterfall")
+    expect(name).toBeTruthy()
+    expect(screen.getByRole("link", { name })).toHaveAttribute(
+      "href",
+      "/components/trace-waterfall"
+    )
     expect(screen.queryByRole("searchbox")).not.toBeInTheDocument()
   })
 })
