@@ -63,14 +63,26 @@ describe("recentInstallWeeks", () => {
 describe("installReport", () => {
   const weeks = ["installs:2026-11-30", "installs:2026-11-23"]
 
-  it("splits components from what they pull in, busiest this week first", () => {
+  it("lists items nothing depends on as components, busiest this week first", () => {
     const report = installReport(weeks, [
-      ["cron-input", "3", "shape", "9", "stepper", "1", "_total", "13"],
+      [
+        "cron-input",
+        "3",
+        "shape",
+        "9",
+        "theme",
+        "2",
+        "stepper",
+        "1",
+        "_total",
+        "15",
+      ],
       ["filter-builder", "2", "shape", "4", "removed-item", "1", "_total", "7"],
     ])
 
     expect(report.components).toEqual([
       { item: "cron-input", "2026-11-30": 3, "2026-11-23": 0, total: 3 },
+      { item: "theme", "2026-11-30": 2, "2026-11-23": 0, total: 2 },
       { item: "stepper*", "2026-11-30": 1, "2026-11-23": 0, total: 1 },
       { item: "filter-builder", "2026-11-30": 0, "2026-11-23": 2, total: 2 },
       { item: "removed-item", "2026-11-30": 0, "2026-11-23": 1, total: 1 },
@@ -79,9 +91,9 @@ describe("installReport", () => {
       { item: "shape", "2026-11-30": 9, "2026-11-23": 4, total: 13 },
     ])
     expect(report.totals).toEqual([
-      { item: "components", "2026-11-30": 4, "2026-11-23": 3, total: 7 },
+      { item: "components", "2026-11-30": 6, "2026-11-23": 3, total: 9 },
       { item: "pulled in", "2026-11-30": 9, "2026-11-23": 4, total: 13 },
-      { item: "all", "2026-11-30": 13, "2026-11-23": 7, total: 20 },
+      { item: "all", "2026-11-30": 15, "2026-11-23": 7, total: 22 },
     ])
   })
 

@@ -38,9 +38,8 @@ export function recentInstallWeeks(now: Date, count: number) {
   )
 }
 
-function isComponent(item: string) {
-  const type = ITEM_TYPES.get(item)
-  return type === undefined || type === "registry:ui"
+function isPulledIn(item: string) {
+  return ITEM_TYPES.get(item) !== "registry:ui" && DEPENDED_ON.has(item)
 }
 
 export function installReport(weeks: string[], hashes: (string[] | null)[]) {
@@ -60,8 +59,8 @@ export function installReport(weeks: string[], hashes: (string[] | null)[]) {
       (a, b) =>
         (latest.get(b) ?? 0) - (latest.get(a) ?? 0) || a.localeCompare(b)
     )
-  const components = items.filter(isComponent)
-  const pulledIn = items.filter((item) => !isComponent(item))
+  const components = items.filter((item) => !isPulledIn(item))
+  const pulledIn = items.filter(isPulledIn)
 
   const weekly = (names: string[]) =>
     dates.map((_, index) =>
