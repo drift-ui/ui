@@ -132,7 +132,7 @@ export function CatalogBand() {
               )}
               <ArrowUpRightIcon
                 aria-hidden
-                className="absolute top-5 right-5 size-5 text-muted-foreground transition-[color,translate] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-brand md:top-7 md:right-7"
+                className="pointer-events-none absolute top-5 right-5 size-5 text-muted-foreground transition-[color,translate] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-brand md:top-7 md:right-7"
               />
             </li>
           )

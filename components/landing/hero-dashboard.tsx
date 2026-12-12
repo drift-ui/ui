@@ -173,6 +173,10 @@ const LATENCY_SAMPLES = Array.from({ length: 220 }, () => {
   return Math.round(90 + bell * 420 + tail)
 })
 
+const P95_LATENCY = LATENCY_SAMPLES.toSorted((a, b) => a - b)[
+  Math.floor(LATENCY_SAMPLES.length * 0.95)
+]
+
 const CHECKOUT_TRACE: Span[] = [
   {
     id: "root",
@@ -380,6 +384,7 @@ export function HeroDashboard() {
               title="Share payment-svc"
               members={SHARE_MEMBERS}
               roles={["viewer", "editor", "owner"]}
+              linkRoles={["viewer", "editor"]}
               linkUrl="https://northwind.dev/services/payment-svc"
             >
               <Button variant="outline">
@@ -426,7 +431,9 @@ export function HeroDashboard() {
             />
           </Part>
           <Part slug="histogram-range" className="p-4">
-            <PanelTitle detail="p95 412 ms">Request latency</PanelTitle>
+            <PanelTitle detail={`p95 ${P95_LATENCY} ms`}>
+              Request latency
+            </PanelTitle>
             <HistogramRange
               data={LATENCY_SAMPLES}
               min={0}
