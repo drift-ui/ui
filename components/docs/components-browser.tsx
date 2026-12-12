@@ -88,7 +88,7 @@ export function ComponentsBrowser({
 
   return (
     <div className="flex flex-col">
-      <div className="top-16 z-20 -mx-4 px-4 py-3 sm:sticky md:-mx-10 md:px-10">
+      <div className="top-28 z-20 -mx-4 px-4 py-3 sm:sticky md:-mx-10 md:px-10 lg:top-16 lg:mx-0 lg:px-0">
         <div className="flex flex-col gap-1 rounded-2xl border bg-background/80 p-1.5 shadow-lg shadow-foreground/[0.04] backdrop-blur-xl transition-colors has-[input:focus-visible]:border-ring sm:flex-row sm:items-center sm:gap-2">
           <SearchField
             value={query}

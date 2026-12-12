@@ -6,10 +6,11 @@ const COLUMNS = [
   {
     title: "Registry",
     links: [
+      { href: "/docs", label: "Docs" },
       { href: "/components", label: "Components" },
       { href: "/blocks", label: "Blocks" },
       { href: "/themes", label: "Themes" },
-      { href: "/#install", label: "Install" },
+      { href: "/docs/installation", label: "Install" },
     ],
   },
   {

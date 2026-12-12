@@ -45,8 +45,8 @@ const CARDS: CatalogCard[] = CATALOG.map((entry) => ({
 
 export default function ComponentsPage() {
   return (
-    <main className="relative isolate mx-auto flex w-full max-w-7xl flex-1 flex-col gap-8 px-4 pt-14 pb-24 md:px-10 md:pt-20">
-      <SlotPattern className="absolute inset-x-0 top-0 -z-10 h-96 w-full [mask-image:radial-gradient(ellipse_70%_80%_at_0%_0%,black,transparent)] text-foreground/[0.05]" />
+    <main className="relative isolate flex flex-col gap-8">
+      <SlotPattern className="absolute inset-x-0 -top-12 -z-10 h-96 w-full [mask-image:radial-gradient(ellipse_70%_80%_at_0%_0%,black,transparent)] text-foreground/[0.05]" />
       <header className="flex flex-col items-start gap-5">
         <NewPill className="rise" />
         <h1 className="rise font-display text-[clamp(2.75rem,6vw,4.5rem)] leading-[0.95] font-medium tracking-[-0.04em] [--rise-delay:60ms]">
@@ -58,7 +58,7 @@ export default function ComponentsPage() {
             as source. Every preview is the real component.
           </p>
           <Link
-            href="/#install"
+            href="/docs/installation"
             className="group flex w-fit shrink-0 rise items-center gap-1.5 text-sm text-muted-foreground transition-colors [--rise-delay:160ms] hover:text-foreground"
           >
             First time? See how to install

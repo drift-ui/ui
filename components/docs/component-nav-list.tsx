@@ -16,6 +16,12 @@ export type NavGroup = {
   entries: { slug: string; name: string; isNew?: boolean }[]
 }
 
+export const GUIDE_LINKS = [
+  { href: "/docs", name: "Introduction" },
+  { href: "/docs/installation", name: "Installation" },
+  { href: "/components", name: "All components" },
+]
+
 export function useActiveComponent() {
   const { library, slug } = useParams<{ library?: string; slug?: string }>()
 
@@ -54,10 +60,30 @@ function NavLink({
   )
 }
 
+function NavGroupLabel({
+  id,
+  children,
+}: {
+  id: string
+  children: React.ReactNode
+}) {
+  return (
+    <p
+      id={id}
+      className="flex items-baseline justify-between px-3 font-mono text-[11px] tracking-widest text-foreground uppercase"
+    >
+      {children}
+    </p>
+  )
+}
+
+const GROUP_LIST = "ml-3 flex flex-col gap-0.5 border-l border-border pl-2"
+
 export function ComponentNavList({
   groups,
   activeSlug,
   library,
+  pathname,
   pillId,
   onNavigate,
   className,
@@ -65,38 +91,44 @@ export function ComponentNavList({
   groups: NavGroup[]
   activeSlug: string | null
   library?: PrimitiveLibrary
+  pathname: string | null
   pillId: string
   onNavigate?: () => void
   className?: string
 }) {
+  const guideLabelId = `${pillId}-guides`
+
   return (
     <div className={cn("flex flex-col gap-8", className)}>
-      <NavLink
-        href="/components"
-        isActive={activeSlug === null}
-        pillId={pillId}
-        onNavigate={onNavigate}
-      >
-        All components
-      </NavLink>
+      <div className="flex flex-col gap-2.5">
+        <NavGroupLabel id={guideLabelId}>Getting started</NavGroupLabel>
+        <ul aria-labelledby={guideLabelId} className={GROUP_LIST}>
+          {GUIDE_LINKS.map((link) => (
+            <li key={link.href}>
+              <NavLink
+                href={link.href}
+                isActive={pathname === link.href}
+                pillId={pillId}
+                onNavigate={onNavigate}
+              >
+                {link.name}
+              </NavLink>
+            </li>
+          ))}
+        </ul>
+      </div>
       {groups.map((group) => {
         const labelId = `${pillId}-${group.id}`
 
         return (
           <div key={group.id} className="flex flex-col gap-2.5">
-            <p
-              id={labelId}
-              className="flex items-baseline justify-between px-3 font-mono text-[11px] tracking-widest text-foreground uppercase"
-            >
+            <NavGroupLabel id={labelId}>
               {group.label}
               <span aria-hidden className="text-muted-foreground tabular-nums">
                 {group.entries.length}
               </span>
-            </p>
-            <ul
-              aria-labelledby={labelId}
-              className="ml-3 flex flex-col gap-0.5 border-l border-border pl-2"
-            >
+            </NavGroupLabel>
+            <ul aria-labelledby={labelId} className={GROUP_LIST}>
               {group.entries.map((entry) => (
                 <li key={entry.slug}>
                   <NavLink
