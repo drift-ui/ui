@@ -110,6 +110,11 @@ describe("DocsSidebar", () => {
     expect(
       within(guides).getByRole("link", { name: "All components" })
     ).not.toHaveAttribute("aria-current")
+    expect(
+      guides.compareDocumentPosition(
+        screen.getByRole("list", { name: "Inputs" })
+      ) & Node.DOCUMENT_POSITION_FOLLOWING
+    ).toBeTruthy()
   })
 })
 

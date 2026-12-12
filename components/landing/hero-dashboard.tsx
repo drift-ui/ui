@@ -173,7 +173,7 @@ const LATENCY_SAMPLES = Array.from({ length: 220 }, () => {
   return Math.round(90 + bell * 420 + tail)
 })
 
-const P95_LATENCY = LATENCY_SAMPLES.toSorted((a, b) => a - b)[
+const P95_LATENCY = [...LATENCY_SAMPLES].sort((a, b) => a - b)[
   Math.floor(LATENCY_SAMPLES.length * 0.95)
 ]
 

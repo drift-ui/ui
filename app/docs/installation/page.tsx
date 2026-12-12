@@ -3,6 +3,7 @@ import type { Metadata } from "next"
 import { DocSection } from "@/components/docs/doc-section"
 import { GuidePage } from "@/components/docs/guide-page"
 import { ShadcnCommand } from "@/components/docs/shadcn-command"
+import { IntentLink } from "@/components/intent-link"
 import { HandInstallSteps } from "@/components/landing/hand-install-steps"
 import { createPageMetadata } from "@/lib/page-metadata"
 
@@ -71,8 +72,9 @@ export default function InstallationPage() {
           <code>@theme inline</code> block in your CSS. A shadcn create style
           such as <code>radix-nova</code> or <code>base-lyra</code> gets the
           matching values, and any other style, including <code>new-york</code>,
-          gets Vega. Try each style on the <a href="/themes">themes page</a>{" "}
-          before you install.
+          gets Vega. Try each style on the{" "}
+          <IntentLink href="/themes">themes page</IntentLink> before you
+          install.
         </p>
         <p>
           To switch styles later, change <code>style</code> in{" "}
