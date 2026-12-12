@@ -20,15 +20,14 @@ function RankMark({ rank, isLead }: { rank: number; isLead: boolean }) {
   return (
     <span
       aria-hidden
+      data-rank={String(rank).padStart(2, "0")}
       className={cn(
-        "pointer-events-none absolute -z-10 font-display leading-none font-medium tracking-tighter tabular-nums select-none",
+        "pointer-events-none absolute -z-10 font-display leading-none font-medium tracking-tighter tabular-nums select-none before:content-[attr(data-rank)]",
         isLead
           ? "-right-2 -bottom-6 text-[10rem] text-brand-solid-foreground/15 md:-bottom-10 md:text-[16rem]"
           : "right-4 bottom-[-0.12em] text-7xl text-foreground/[0.07]"
       )}
-    >
-      {String(rank).padStart(2, "0")}
-    </span>
+    />
   )
 }
 
@@ -68,7 +67,7 @@ function SeatText({
       <span
         className={cn(
           "text-sm",
-          isLead ? "text-brand-solid-foreground/80" : "text-muted-foreground"
+          isLead ? "text-brand-solid-foreground" : "text-muted-foreground"
         )}
       >
         {detail}
@@ -113,7 +112,7 @@ function TakenSeat({
         />
         <span className="flex items-center gap-3">
           {isLead && (
-            <span className="font-mono text-xs tracking-widest text-brand-solid-foreground/80 uppercase">
+            <span className="font-mono text-xs tracking-widest text-brand-solid-foreground uppercase">
               Top contributor
             </span>
           )}
