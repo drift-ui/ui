@@ -15,7 +15,7 @@ export function ActivePill({
     <m.span
       aria-hidden
       layoutId={layoutId}
-      transition={{ type: "spring", stiffness: 480, damping: 38 }}
+      transition={{ type: "spring", stiffness: 480, damping: 44 }}
       className={cn("absolute inset-0 -z-10 rounded-md bg-muted", className)}
     />
   )

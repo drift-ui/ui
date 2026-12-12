@@ -162,7 +162,7 @@ export default async function ComponentPage({ params }: ComponentPageProps) {
       <main className="flex max-w-4xl min-w-0 flex-col gap-16">
         <JsonLd schema={buildComponentSchema(entry, library)} />
         <ComponentHeader entry={entry} library={library} />
-        <div className="-mt-4">
+        <div className="-mt-4 flex flex-col gap-5">
           <PreviewTabs
             preview={
               preview && (
