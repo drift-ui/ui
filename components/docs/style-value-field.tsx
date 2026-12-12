@@ -1,10 +1,52 @@
 "use client"
 
+import { useSyncExternalStore } from "react"
 import { CheckIcon, CopyIcon } from "lucide-react"
 
+import { SegmentedControl } from "@/components/docs/segmented-control"
 import { useCopyToClipboard } from "@/hooks/use-copy-to-clipboard"
+import {
+  DEFAULT_PRIMITIVE_LIBRARY,
+  PRIMITIVE_LIBRARIES,
+  readRememberedLibrary,
+  rememberLibrary,
+  type PrimitiveLibrary,
+} from "@/lib/primitive-library"
 
-export function StyleValueField({ value }: { value: string }) {
+const listeners = new Set<() => void>()
+
+function subscribe(listener: () => void) {
+  listeners.add(listener)
+  return () => listeners.delete(listener)
+}
+
+function usePrimitiveLibrary() {
+  return useSyncExternalStore(
+    subscribe,
+    () => readRememberedLibrary(document.cookie),
+    () => DEFAULT_PRIMITIVE_LIBRARY
+  )
+}
+
+function chooseLibrary(library: PrimitiveLibrary) {
+  rememberLibrary(library)
+  listeners.forEach((listener) => listener())
+}
+
+export function StyleLibraryControl() {
+  return (
+    <SegmentedControl
+      items={PRIMITIVE_LIBRARIES}
+      value={usePrimitiveLibrary()}
+      onValueChange={chooseLibrary}
+      label="Build"
+      className="self-start rounded-full border p-1"
+    />
+  )
+}
+
+export function StyleValueField({ styleId }: { styleId: string }) {
+  const value = `${usePrimitiveLibrary()}-${styleId}`
   const { hasCopied, copy } = useCopyToClipboard()
 
   return (
@@ -24,10 +66,10 @@ export function StyleValueField({ value }: { value: string }) {
         ) : (
           <CopyIcon className="size-3.5" />
         )}
-        <span aria-live="polite" className="sr-only">
-          {hasCopied ? "Copied" : ""}
-        </span>
       </button>
+      <span role="status" className="sr-only">
+        {hasCopied ? `Copied ${value}` : ""}
+      </span>
     </div>
   )
 }
