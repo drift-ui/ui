@@ -7,6 +7,8 @@ import { ComponentsBrowser } from "@/components/docs/components-browser"
 import { Demo } from "@/components/docs/demo"
 import { LazyMount } from "@/components/docs/lazy-mount"
 import { PreviewStage } from "@/components/docs/preview-stage"
+import { NewPill } from "@/components/landing/new-pill"
+import { SlotPattern } from "@/components/landing/slot-pattern"
 import { CATALOG, CATEGORIES } from "@/lib/catalog"
 import { createPageMetadata } from "@/lib/page-metadata"
 
@@ -43,15 +45,17 @@ const CARDS: CatalogCard[] = CATALOG.map((entry) => ({
 
 export default function ComponentsPage() {
   return (
-    <main className="mx-auto flex w-full max-w-7xl flex-1 flex-col gap-6 px-4 pt-10 pb-24 md:px-10">
-      <header className="flex flex-col gap-3">
-        <h1 className="rise font-display text-4xl leading-[1.02] font-semibold tracking-[-0.04em] md:text-5xl">
+    <main className="relative isolate mx-auto flex w-full max-w-7xl flex-1 flex-col gap-8 px-4 pt-14 pb-24 md:px-10 md:pt-20">
+      <SlotPattern className="absolute inset-x-0 top-0 -z-10 h-96 w-full [mask-image:radial-gradient(ellipse_70%_80%_at_0%_0%,black,transparent)] text-foreground/[0.05]" />
+      <header className="flex flex-col items-start gap-5">
+        <NewPill className="rise" />
+        <h1 className="rise font-display text-[clamp(2.75rem,6vw,4.5rem)] leading-[0.95] font-medium tracking-[-0.04em] [--rise-delay:60ms]">
           Components
         </h1>
-        <div className="flex flex-col gap-2 lg:flex-row lg:items-baseline lg:justify-between lg:gap-8">
-          <p className="max-w-[78ch] rise text-muted-foreground [--rise-delay:80ms]">
+        <div className="flex w-full flex-col gap-3 lg:flex-row lg:items-end lg:justify-between lg:gap-8">
+          <p className="max-w-[52ch] rise text-lg leading-relaxed text-muted-foreground [--rise-delay:120ms]">
             {CATALOG.length} components you install with the shadcn CLI and own
-            as source. Every preview here is the real component.
+            as source. Every preview is the real component.
           </p>
           <Link
             href="/#install"

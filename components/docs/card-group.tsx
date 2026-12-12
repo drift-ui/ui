@@ -24,18 +24,21 @@ export function CardGroup({
       aria-labelledby={`group-${id}`}
       className="flex flex-col gap-6"
     >
-      <div className="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:gap-3">
+      <div className="flex flex-col gap-1.5">
         <div className="flex items-baseline gap-3">
-          <h2 id={`group-${id}`} className="text-xl font-medium tracking-tight">
+          <h2
+            id={`group-${id}`}
+            className="font-display text-3xl font-medium tracking-[-0.03em]"
+          >
             {label}
           </h2>
-          <span className="font-mono text-xs text-muted-foreground tabular-nums">
+          <span className="font-mono text-sm text-muted-foreground tabular-nums">
             {visibleCount}
           </span>
         </div>
-        <p className="text-sm text-muted-foreground">{description}</p>
+        <p className="text-muted-foreground">{description}</p>
       </div>
-      <ul className="grid gap-x-5 gap-y-8 md:grid-cols-2 xl:grid-cols-3">
+      <ul className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
         {cards.map((card) => (
           <li key={card.slug} hidden={!visibleSlugs.has(card.slug)}>
             <ComponentCard card={card} />

@@ -88,20 +88,31 @@ export function ComponentsBrowser({
 
   return (
     <div className="flex flex-col">
-      <div className="contents lg:sticky lg:top-16 lg:z-20 lg:flex lg:items-center lg:gap-3 lg:border-b lg:border-border/60 lg:bg-background/80 lg:py-3 lg:backdrop-blur-md">
-        <SearchField
-          value={query}
-          onValueChange={(next) => setFilters({ ...filters, query: next })}
-          className="lg:w-72"
-        />
-        <div className="sticky top-16 z-20 -mx-4 mt-1 border-b border-border/60 bg-background/80 px-4 py-2 backdrop-blur-md md:-mx-10 md:px-10 lg:static lg:mx-0 lg:mt-0 lg:border-0 lg:bg-transparent lg:p-0 lg:backdrop-blur-none">
+      <div className="sticky top-16 z-20 -mx-4 px-4 py-3 md:-mx-10 md:px-10">
+        <div className="flex flex-col gap-1 rounded-2xl border bg-background/80 p-1.5 shadow-lg shadow-foreground/[0.04] backdrop-blur-xl transition-colors has-[input:focus-visible]:border-ring sm:flex-row sm:items-center sm:gap-2">
+          <SearchField
+            value={query}
+            onValueChange={(next) => setFilters({ ...filters, query: next })}
+            className="sm:w-80 sm:shrink-0"
+            inputClassName="h-10 rounded-xl border-0 bg-transparent shadow-none focus-visible:ring-0"
+          />
+          <span
+            aria-hidden
+            className="hidden h-6 w-px shrink-0 bg-border sm:block"
+          />
           <SegmentedControl
             items={filterItems}
             value={activeCategory}
             onValueChange={(next) => setFilters({ ...filters, category: next })}
             label="Filter by category"
-            className="-mx-1 [scrollbar-width:none] overflow-x-auto px-1 max-sm:justify-between max-sm:[&>button]:px-2"
+            className="[scrollbar-width:none] overflow-x-auto max-sm:justify-between [&>button]:h-9 [&>button]:rounded-xl max-sm:[&>button]:px-2 [&>button>*:first-child]:rounded-xl"
           />
+          <span
+            aria-hidden
+            className="ml-auto hidden shrink-0 pr-3 font-mono text-xs text-muted-foreground tabular-nums lg:block"
+          >
+            {visibleSlugs.size} of {cards.length}
+          </span>
         </div>
       </div>
       <p role="status" className="sr-only">
@@ -118,7 +129,7 @@ export function ComponentsBrowser({
           />
         </div>
       )}
-      <div className="mt-8 flex flex-col gap-12">
+      <div className="mt-6 flex flex-col gap-16">
         {categories.map((category) => (
           <CardGroup
             key={category.id}
