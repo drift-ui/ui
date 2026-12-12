@@ -4574,6 +4574,45 @@ export const COMPONENT_API: Record<string, ApiPart[]> = {
         "Subscribes to toasts shown with persist. Each one arrives as { id, title, body?, createdAt } when it closes, which fits NotificationInbox items. Returns an unsubscribe function.",
     },
   ],
+  tooltip: [
+    {
+      name: "Tooltip",
+      description:
+        "Same API as the shadcn/ui Tooltip. Skip it if the project already has one. The root takes open, defaultOpen and onOpenChange, and wraps itself in a TooltipProvider.",
+      rest: "Tooltip root",
+    },
+    {
+      name: "TooltipTrigger",
+      description:
+        "Opens the tooltip on hover or keyboard focus. Radix uses asChild to render your own Button, and Base UI uses the render prop. A disabled button gets no pointer events, so wrap it in a focusable span.",
+      rest: "Tooltip trigger",
+    },
+    {
+      name: "TooltipContent",
+      description:
+        "The label, portaled with an arrow and flipped when there is no room. Keep it to a few words; it is read as the trigger's description, not its name.",
+      props: [
+        {
+          name: "side",
+          type: '"top" | "right" | "bottom" | "left"',
+          default: '"top"',
+          description: "Which side of the trigger it opens on.",
+        },
+        {
+          name: "sideOffset",
+          type: "number",
+          default: "4",
+          description: "Gap to the trigger in pixels.",
+        },
+      ],
+      rest: "Tooltip content",
+    },
+    {
+      name: "TooltipProvider",
+      description:
+        "Shares the open delay between tooltips. Tooltip already includes one with no delay, so you only need it to set delayDuration (Radix) or delay (Base UI) for a group.",
+    },
+  ],
   tour: [
     {
       name: "Tour",

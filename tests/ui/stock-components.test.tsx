@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react"
+import { render, screen, waitFor } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { describe, expect, it } from "vitest"
 
@@ -26,6 +26,11 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/registry/default/ui/popover"
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/registry/default/ui/tooltip"
 
 describe("Button", () => {
   it("applies variant and size classes", () => {
@@ -141,5 +146,26 @@ describe("Popover", () => {
 
     await user.keyboard("{Escape}")
     expect(screen.queryByText("Popover body")).toBeNull()
+  })
+})
+
+describe("Tooltip", () => {
+  it("shows on hover and hides when the pointer leaves", async () => {
+    const user = userEvent.setup()
+    render(
+      <Tooltip>
+        <TooltipTrigger>Share</TooltipTrigger>
+        <TooltipContent>Copy link</TooltipContent>
+      </Tooltip>
+    )
+
+    const trigger = screen.getByRole("button", { name: "Share" })
+    await user.hover(trigger)
+    expect((await screen.findAllByText("Copy link")).length).toBeGreaterThan(0)
+
+    await user.unhover(trigger)
+    await waitFor(() =>
+      expect(screen.queryAllByText("Copy link")).toHaveLength(0)
+    )
   })
 })

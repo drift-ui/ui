@@ -1464,6 +1464,51 @@ export function DeleteFiles({ ids, setHidden }: { ids: string[]; setHidden: (hid
   return <Button variant="destructive" onClick={remove}>Delete</Button>
 }`,
   },
+  tooltip: {
+    notes: SAME_AS_SHADCN,
+    example: `import { BoldIcon } from "lucide-react"
+
+import { Button } from "@/components/ui/button"
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip"
+
+export function BoldButton() {
+  return (
+    <Tooltip>
+      <TooltipTrigger asChild>
+        <Button variant="ghost" size="icon" aria-label="Bold">
+          <BoldIcon />
+        </Button>
+      </TooltipTrigger>
+      <TooltipContent>Bold</TooltipContent>
+    </Tooltip>
+  )
+}`,
+    baseExample: `import { BoldIcon } from "lucide-react"
+
+import { Button } from "@/components/ui/button"
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip"
+
+export function BoldButton() {
+  return (
+    <Tooltip>
+      <TooltipTrigger
+        render={<Button variant="ghost" size="icon" aria-label="Bold" />}
+      >
+        <BoldIcon />
+      </TooltipTrigger>
+      <TooltipContent>Bold</TooltipContent>
+    </Tooltip>
+  )
+}`,
+  },
   tour: {
     notes:
       "Wrap the page in Tour with steps: TourStep[] ({ target, title, description?, side? }) and mark elements with TourTarget name matching step.target. open/onOpenChange and step/onStepChange are optional controlled props; onComplete fires after the last step. Focus is trapped in the tour card and returns to the opener on close.",

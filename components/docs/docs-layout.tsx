@@ -11,7 +11,12 @@ const NAV_GROUPS: NavGroup[] = CATEGORIES.map((category) => ({
   id: category.id,
   label: category.label,
   entries: CATALOG.filter((entry) => entry.category === category.id).map(
-    ({ slug, name, isNew }) => ({ slug, name, isNew })
+    ({ slug, name, isNew, isFlagship }) => ({
+      slug,
+      name,
+      isNew,
+      isFlagship,
+    })
   ),
 }))
 

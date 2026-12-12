@@ -6,6 +6,7 @@ import { DocsLayout } from "@/components/docs/docs-layout"
 import { GuidePage } from "@/components/docs/guide-page"
 import { ShadcnCommand } from "@/components/docs/shadcn-command"
 import { SiteNav } from "@/components/landing/site-nav"
+import { CATALOG } from "@/lib/catalog"
 
 vi.mock("next/navigation", () => ({
   useParams: () => ({}),
@@ -36,6 +37,28 @@ describe("DocsLayout", () => {
       within(sidebar!).getByRole("link", { name: "Introduction" })
     ).toHaveAttribute("aria-current", "page")
     expect(screen.getByRole("contentinfo")).toBeInTheDocument()
+  })
+
+  it("marks flagship components in the sidebar", () => {
+    render(
+      <DocsLayout>
+        <p>Page body</p>
+      </DocsLayout>
+    )
+
+    const sidebar = screen.getAllByRole("navigation", { name: "Docs" }).at(-1)
+    const flagships = CATALOG.filter((entry) => entry.isFlagship)
+    expect(flagships.length).toBeGreaterThan(0)
+    for (const entry of flagships) {
+      expect(
+        within(sidebar!).getByRole("link", {
+          name: (name) => name.startsWith(`${entry.name} (flagship)`),
+        })
+      ).toBeInTheDocument()
+    }
+    expect(
+      sidebar!.querySelectorAll('[data-slot="flagship-mark"]')
+    ).toHaveLength(flagships.length)
   })
 })
 
