@@ -51,7 +51,7 @@ export function HandInstallSteps() {
   ]
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-8">
       <SegmentedControl
         items={PACKAGE_MANAGER_ITEMS}
         value={packageManager}
@@ -59,19 +59,33 @@ export function HandInstallSteps() {
         label="Package manager"
         className="w-fit overflow-x-auto font-mono [&>*]:text-xs"
       />
-      <ol className="grid border-t lg:grid-cols-3">
-        {steps.map((step) => (
+      <ol className="flex flex-col">
+        {steps.map((step, index) => (
           <li
             key={step.title}
-            className="flex min-w-0 flex-col gap-4 border-b py-6 lg:pr-6 lg:[&+&]:border-l lg:[&+&]:pl-6"
+            className="relative grid min-w-0 grid-cols-[2rem_minmax(0,1fr)] gap-x-5 pb-10 last:pb-0"
           >
-            <div className="flex flex-col gap-1">
-              <h3 className="font-display text-xl font-semibold tracking-tight">
-                {step.title}
-              </h3>
-              <p className="text-sm text-muted-foreground">{step.note}</p>
+            <span
+              aria-hidden
+              className="relative z-10 flex size-8 items-center justify-center rounded-full border bg-background font-mono text-xs text-muted-foreground"
+            >
+              {index + 1}
+            </span>
+            {index < steps.length - 1 && (
+              <span
+                aria-hidden
+                className="absolute top-8 bottom-0 left-4 w-px -translate-x-1/2 bg-border"
+              />
+            )}
+            <div className="flex min-w-0 flex-col gap-4 pt-1">
+              <div className="flex flex-col gap-1">
+                <h3 className="font-display text-lg font-medium tracking-tight">
+                  {step.title}
+                </h3>
+                <p className="text-sm text-muted-foreground">{step.note}</p>
+              </div>
+              {step.body}
             </div>
-            <div className="mt-auto">{step.body}</div>
           </li>
         ))}
       </ol>

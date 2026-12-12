@@ -9,6 +9,7 @@ import { ThemeToggle } from "@/components/landing/theme-toggle"
 import { siteConfig } from "@/lib/site-config"
 import { Button } from "@/registry/default/ui/button"
 import { IntentLink } from "@/components/intent-link"
+import { cn } from "@/registry/default/lib/utils"
 
 const DESKTOP_LINKS = [
   { href: "/components", label: "Components" },
@@ -23,13 +24,33 @@ const MOBILE_LINKS = [
   { href: "/contributors", label: "Contributors" },
 ]
 
-export function SiteNav({ search }: { search?: React.ReactNode }) {
+export function SiteNav({
+  search,
+  floating = false,
+}: {
+  search?: React.ReactNode
+  floating?: boolean
+}) {
   return (
-    <header className="sticky top-0 z-40 border-b border-border/60 bg-background/80 backdrop-blur-md">
-      <nav className="relative mx-auto flex h-16 max-w-7xl items-center justify-between px-4 md:px-10">
+    <header
+      className={cn(
+        "sticky z-40",
+        floating
+          ? "pointer-events-none top-0 px-3 pt-3 md:pt-4 [&>nav]:pointer-events-auto"
+          : "top-0 border-b border-border/60 bg-background/80 backdrop-blur-md"
+      )}
+    >
+      <nav
+        className={cn(
+          "relative mx-auto flex items-center justify-between",
+          floating
+            ? "h-14 max-w-6xl rounded-2xl border border-border/70 bg-background/70 pr-2 pl-4 shadow-lg shadow-foreground/[0.04] backdrop-blur-xl md:pr-3 md:pl-5"
+            : "h-16 max-w-7xl px-4 md:px-10"
+        )}
+      >
         <IntentLink
           href="/"
-          className="flex shrink-0 items-center gap-2.5 font-display text-lg font-semibold tracking-tight"
+          className="flex shrink-0 items-center gap-2.5 font-display text-lg font-medium tracking-tight"
         >
           <LogoMark />
           drift-ui

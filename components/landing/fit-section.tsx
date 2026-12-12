@@ -45,24 +45,24 @@ export function FitSection() {
   return (
     <section
       id="fit"
-      className="mx-auto max-w-7xl scroll-mt-24 px-4 py-24 md:px-10 md:py-36"
+      className="mx-auto max-w-7xl scroll-mt-24 px-4 py-24 md:px-10 md:py-32"
     >
       <SectionHeading
         title="Fits the kit you already have"
         lead="Primitives keep the exact shadcn/ui API. Every component reads your color tokens, and the style in your components.json sets its shape. Pick one to see it."
       />
-      <div className="mt-14 grid gap-8 md:mt-20 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+      <div className="mt-12 grid gap-8 md:mt-16 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
         <div className="flex min-w-0 flex-col gap-8">
           <StylePicker
             value={style}
             onValueChange={setStyle}
             className="[&_[aria-pressed=true]]:border-brand [&_[aria-pressed=true]]:bg-brand/10"
           />
-          <dl className="border-t text-sm">
+          <dl className="grid gap-4 text-sm">
             {FACTS.map((fact) => (
               <div
                 key={fact.term}
-                className="grid gap-1 border-b py-3 sm:grid-cols-[9rem_minmax(0,1fr)] sm:gap-4"
+                className="grid gap-1 sm:grid-cols-[9rem_minmax(0,1fr)] sm:gap-4"
               >
                 <dt className="font-medium">{fact.term}</dt>
                 <dd className="text-muted-foreground">{fact.detail}</dd>
@@ -77,8 +77,8 @@ export function FitSection() {
             <ArrowRightIcon className="size-3.5 transition-transform group-hover:translate-x-0.5" />
           </Link>
         </div>
-        <div className="relative isolate grid min-w-0 place-items-center overflow-hidden rounded-3xl border border-brand/25 bg-brand-solid/[0.07] p-4 sm:p-10">
-          <SlotPattern className="absolute inset-0 -z-10 size-full text-brand/15" />
+        <div className="relative isolate grid min-w-0 place-items-center overflow-hidden rounded-3xl border bg-card/40 p-4 sm:p-10">
+          <SlotPattern className="absolute inset-0 -z-10 size-full text-foreground/[0.06]" />
           <style>
             {`${radiusScaleCss(DEMO_SCOPE)}\n${scopeStyleCss(style, DEMO_SCOPE)}`}
           </style>

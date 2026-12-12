@@ -14,6 +14,7 @@ export type CatalogEntry = {
   files: RegistryFile[]
   stageClassName?: string
   isFlagship?: boolean
+  added: string
   isNew: boolean
 }
 
@@ -239,11 +240,9 @@ function toEntry(layout: (typeof ENTRY_LAYOUT)[number]): CatalogEntry {
   const item = REGISTRY_ITEMS.get(layout.slug)
   if (!item) throw new Error(`registry.json has no item named ${layout.slug}`)
 
-  const { added, ...rest } = layout
-
   return {
-    ...rest,
-    isNew: isRecentlyAdded(added),
+    ...layout,
+    isNew: isRecentlyAdded(layout.added),
     name: item.title,
     description: item.description,
     dependencies: item.dependencies ?? [],
