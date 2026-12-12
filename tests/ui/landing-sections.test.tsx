@@ -10,7 +10,7 @@ import { CopyCommand } from "@/components/landing/copy-command"
 import { Hero } from "@/components/landing/hero"
 import { InstallSection } from "@/components/landing/install-section"
 import { buildAgentPrompt } from "@/lib/agent-docs/build-docs"
-import { CATALOG, CATEGORIES } from "@/lib/catalog"
+import { CATALOG, CATEGORIES, findEntry } from "@/lib/catalog"
 
 const contributors = vi.hoisted(() => ({
   issues: [] as { number: number; title: string; url: string }[],
@@ -52,7 +52,7 @@ describe("Hero", () => {
     render(<Hero />)
 
     expect(
-      screen.getByRole("link", { name: "Trace waterfall" })
+      screen.getByRole("link", { name: findEntry("trace-waterfall")?.name })
     ).toHaveAttribute("href", "/components/trace-waterfall")
     expect(screen.queryByRole("searchbox")).not.toBeInTheDocument()
   })
