@@ -53,7 +53,7 @@ export default async function ContributorsPage() {
               {[...MAINTAINERS, ...community].map((person) => (
                 <AvatarGroupItem
                   key={person.login}
-                  name={`@${person.login}`}
+                  name={person.login}
                   src={`https://avatars.githubusercontent.com/${person.login}?s=96`}
                   className="size-11"
                 />
