@@ -36,7 +36,7 @@ export default function InstallationPage() {
         </>
       }
       sections={SECTIONS}
-      next={{ href: "/components", label: "All components" }}
+      next={{ href: "/docs/themes", label: "Themes" }}
     >
       <DocSection id="add" title="Add a component">
         <HandInstallSteps />
@@ -72,9 +72,8 @@ export default function InstallationPage() {
           <code>@theme inline</code> block in your CSS. A shadcn create style
           such as <code>radix-nova</code> or <code>base-lyra</code> gets the
           matching values, and any other style, including <code>new-york</code>,
-          gets Vega. Try each style on the{" "}
-          <IntentLink href="/themes">themes page</IntentLink> before you
-          install.
+          gets Vega. <IntentLink href="/docs/themes">Themes</IntentLink> lists
+          every style.
         </p>
         <p>
           To switch styles later, change <code>style</code> in{" "}

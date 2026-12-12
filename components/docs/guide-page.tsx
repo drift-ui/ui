@@ -32,7 +32,7 @@ export function GuidePage({
           </p>
         </header>
         <OnThisPageDisclosure sections={sections} className="-mt-6 xl:hidden" />
-        <div className="flex flex-col gap-14 leading-relaxed text-foreground/85 [&_:is(p,li)_a]:text-brand [&_:is(p,li)_a]:underline [&_:is(p,li)_a]:underline-offset-4 [&_:not(pre)>code]:rounded-md [&_:not(pre)>code]:bg-muted [&_:not(pre)>code]:px-1.5 [&_:not(pre)>code]:py-0.5 [&_:not(pre)>code]:font-mono [&_:not(pre)>code]:text-[0.85em] [&_:not(pre)>code]:whitespace-nowrap">
+        <div className="flex flex-col gap-14 leading-relaxed text-foreground/85 [&_:not(pre)>code]:rounded-md [&_:not(pre)>code]:bg-muted [&_:not(pre)>code]:px-1.5 [&_:not(pre)>code]:py-0.5 [&_:not(pre)>code]:font-mono [&_:not(pre)>code]:text-[0.85em] [&_:not(pre)>code]:whitespace-nowrap [&_p_a]:text-brand [&_p_a]:underline [&_p_a]:underline-offset-4">
           {children}
         </div>
         <IntentLink
