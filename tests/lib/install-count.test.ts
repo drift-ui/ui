@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest"
 
 import {
   countInstall,
-  installTable,
+  installReport,
   installWeekKey,
   recentInstallWeeks,
   registryItemName,
@@ -60,27 +60,41 @@ describe("recentInstallWeeks", () => {
   })
 })
 
-describe("installTable", () => {
-  it("puts one row per item, busiest this week first, and the total last", () => {
-    const weeks = ["installs:2026-11-30", "installs:2026-11-23"]
-    const table = installTable(weeks, [
-      ["cron-input", "3", "utils", "9", "_total", "12"],
-      ["filter-builder", "2", "date-time-range", "1", "_total", "3"],
+describe("installReport", () => {
+  const weeks = ["installs:2026-11-30", "installs:2026-11-23"]
+
+  it("splits components from what they pull in, busiest this week first", () => {
+    const report = installReport(weeks, [
+      ["cron-input", "3", "shape", "9", "stepper", "1", "_total", "13"],
+      ["filter-builder", "2", "shape", "4", "removed-item", "1", "_total", "7"],
     ])
 
-    expect(table).toEqual([
-      { item: "utils", "2026-11-30": 9, "2026-11-23": 0 },
-      { item: "cron-input", "2026-11-30": 3, "2026-11-23": 0 },
-      { item: "date-time-range", "2026-11-30": 0, "2026-11-23": 1 },
-      { item: "filter-builder", "2026-11-30": 0, "2026-11-23": 2 },
-      { item: "_total", "2026-11-30": 12, "2026-11-23": 3 },
+    expect(report.components).toEqual([
+      { item: "cron-input", "2026-11-30": 3, "2026-11-23": 0, total: 3 },
+      { item: "stepper*", "2026-11-30": 1, "2026-11-23": 0, total: 1 },
+      { item: "filter-builder", "2026-11-30": 0, "2026-11-23": 2, total: 2 },
+      { item: "removed-item", "2026-11-30": 0, "2026-11-23": 1, total: 1 },
+    ])
+    expect(report.pulledIn).toEqual([
+      { item: "shape", "2026-11-30": 9, "2026-11-23": 4, total: 13 },
+    ])
+    expect(report.totals).toEqual([
+      { item: "components", "2026-11-30": 4, "2026-11-23": 3, total: 7 },
+      { item: "pulled in", "2026-11-30": 9, "2026-11-23": 4, total: 13 },
+      { item: "all", "2026-11-30": 13, "2026-11-23": 7, total: 20 },
     ])
   })
 
   it("shows zeros for weeks with no key yet", () => {
-    expect(installTable(["installs:2026-11-30"], [null])).toEqual([
-      { item: "_total", "2026-11-30": 0 },
-    ])
+    expect(installReport(["installs:2026-11-30"], [null])).toEqual({
+      components: [],
+      pulledIn: [],
+      totals: [
+        { item: "components", "2026-11-30": 0, total: 0 },
+        { item: "pulled in", "2026-11-30": 0, total: 0 },
+        { item: "all", "2026-11-30": 0, total: 0 },
+      ],
+    })
   })
 })
 
