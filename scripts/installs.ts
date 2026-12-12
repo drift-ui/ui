@@ -1,4 +1,4 @@
-import { installTable, recentInstallWeeks } from "../lib/install-count"
+import { installReport, recentInstallWeeks } from "../lib/install-count"
 
 const url = process.env.KV_REST_API_URL
 const token = process.env.KV_REST_API_TOKEN
@@ -32,11 +32,18 @@ if (failed) {
   process.exit(1)
 }
 
-console.log(`Installs by week (UTC, week starting Monday)`)
-const table = installTable(
+const report = installReport(
   weeks,
   results.map((entry) => entry.result ?? null)
 )
-console.table(
-  Object.fromEntries(table.map(({ item, ...counts }) => [item, counts]))
-)
+const print = (title: string, rows: { item: string }[]) => {
+  console.log(`\n${title}`)
+  console.table(
+    Object.fromEntries(rows.map(({ item, ...counts }) => [item, counts]))
+  )
+}
+
+console.log("Installs by week (UTC, week starting Monday)")
+print("Components (* also pulled in by other components)", report.components)
+print("Pulled in by components (themes, hooks, libs)", report.pulledIn)
+print("Totals", report.totals)

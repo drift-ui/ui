@@ -1,12 +1,21 @@
 import registry from "@/registry.json"
 
-const ITEM_NAMES = new Set(registry.items.map((item) => item.name))
+const ITEM_TYPES = new Map<string, string>(
+  registry.items.map((item) => [item.name, item.type])
+)
+const DEPENDED_ON = new Set(
+  registry.items.flatMap((item) =>
+    (item.registryDependencies ?? []).map((dependency) =>
+      dependency.replace(/^@drift-ui\//, "")
+    )
+  )
+)
 
 export function registryItemName(pathname: string) {
   const file = pathname.slice(pathname.lastIndexOf("/") + 1)
   if (!file.endsWith(".json")) return null
   const name = file.slice(0, -".json".length)
-  return ITEM_NAMES.has(name) ? name : null
+  return ITEM_TYPES.has(name) ? name : null
 }
 
 export function installWeekKey(now: Date) {
@@ -29,7 +38,12 @@ export function recentInstallWeeks(now: Date, count: number) {
   )
 }
 
-export function installTable(weeks: string[], hashes: (string[] | null)[]) {
+function isPulledIn(item: string) {
+  return ITEM_TYPES.get(item) !== "registry:ui" && DEPENDED_ON.has(item)
+}
+
+export function installReport(weeks: string[], hashes: (string[] | null)[]) {
+  const dates = weeks.map((week) => week.slice("installs:".length))
   const counts = hashes.map((hash) => {
     const flat = hash ?? []
     const byItem = new Map<string, number>()
@@ -45,16 +59,30 @@ export function installTable(weeks: string[], hashes: (string[] | null)[]) {
       (a, b) =>
         (latest.get(b) ?? 0) - (latest.get(a) ?? 0) || a.localeCompare(b)
     )
+  const components = items.filter((item) => !isPulledIn(item))
+  const pulledIn = items.filter(isPulledIn)
 
-  return [...items, "_total"].map((item) => ({
+  const weekly = (names: string[]) =>
+    dates.map((_, index) =>
+      names.reduce((sum, name) => sum + (counts[index]?.get(name) ?? 0), 0)
+    )
+  const row = (item: string, perWeek: number[]) => ({
     item,
-    ...Object.fromEntries(
-      weeks.map((week, index) => [
-        week.slice("installs:".length),
-        counts[index]?.get(item) ?? 0,
-      ])
+    ...Object.fromEntries(dates.map((date, index) => [date, perWeek[index]])),
+    total: perWeek.reduce((sum, count) => sum + count, 0),
+  })
+
+  return {
+    components: components.map((item) =>
+      row(DEPENDED_ON.has(item) ? `${item}*` : item, weekly([item]))
     ),
-  }))
+    pulledIn: pulledIn.map((item) => row(item, weekly([item]))),
+    totals: [
+      row("components", weekly(components)),
+      row("pulled in", weekly(pulledIn)),
+      row("all", weekly(items)),
+    ],
+  }
 }
 
 export async function countInstall(item: string, now = new Date()) {
