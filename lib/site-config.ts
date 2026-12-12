@@ -31,6 +31,8 @@ export const siteConfig = {
   ],
   routes: [
     "/",
+    "/docs",
+    "/docs/installation",
     "/components",
     "/blocks",
     "/themes",

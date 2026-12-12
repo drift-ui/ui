@@ -12,7 +12,7 @@ import { IntentLink } from "@/components/intent-link"
 import { cn } from "@/registry/default/lib/utils"
 
 const DESKTOP_LINKS = [
-  { href: "/components", label: "Components" },
+  { href: "/docs", label: "Docs" },
   { href: "/blocks", label: "Blocks" },
   { href: "/themes", label: "Themes" },
   { href: "/resources", label: "Resources" },
@@ -20,7 +20,7 @@ const DESKTOP_LINKS = [
 
 const MOBILE_LINKS = [
   ...DESKTOP_LINKS,
-  { href: "/#install", label: "Install" },
+  { href: "/docs/installation", label: "Install" },
   { href: "/contributors", label: "Contributors" },
 ]
 
@@ -89,7 +89,7 @@ export function SiteNav({
             </NavIconLink>
             <ThemeToggle />
             <Button asChild className="ml-2 hidden sm:inline-flex">
-              <IntentLink href="/#install">
+              <IntentLink href="/docs/installation">
                 <DownloadIcon />
                 Install
               </IntentLink>

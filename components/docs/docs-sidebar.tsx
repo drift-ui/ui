@@ -1,6 +1,7 @@
 "use client"
 
 import { useEffect, useRef } from "react"
+import { usePathname } from "next/navigation"
 
 import {
   ComponentNavList,
@@ -12,6 +13,7 @@ const EDGE_FADE_PX = 64
 
 export function DocsSidebar({ groups }: { groups: NavGroup[] }) {
   const { library, activeSlug } = useActiveComponent()
+  const pathname = usePathname()
   const navRef = useRef<HTMLElement>(null)
 
   useEffect(() => {
@@ -28,18 +30,19 @@ export function DocsSidebar({ groups }: { groups: NavGroup[] }) {
       top: active.offsetTop - nav.clientHeight / 2,
       behavior: "smooth",
     })
-  }, [activeSlug])
+  }, [pathname])
 
   return (
     <nav
       ref={navRef}
-      aria-label="Components"
+      aria-label="Docs"
       className="sticky top-16 -ml-3 max-h-[calc(100dvh-4rem)] [scrollbar-width:none] overflow-y-auto overscroll-contain [mask-image:linear-gradient(to_bottom,transparent,black_3rem,black_calc(100%-3rem),transparent)] py-12 pr-2 [&::-webkit-scrollbar]:hidden"
     >
       <ComponentNavList
         groups={groups}
         activeSlug={activeSlug}
         library={library}
+        pathname={pathname}
         pillId="sidebar-active"
       />
     </nav>

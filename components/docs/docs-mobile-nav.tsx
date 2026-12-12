@@ -1,12 +1,14 @@
 "use client"
 
 import { useState } from "react"
+import { usePathname } from "next/navigation"
 import { ChevronDownIcon } from "lucide-react"
 
 import { cn } from "@/registry/default/lib/utils"
 import {
   ComponentNavList,
   useActiveComponent,
+  GUIDE_LINKS,
   type NavGroup,
 } from "@/components/docs/component-nav-list"
 
@@ -19,13 +21,16 @@ export function DocsMobileNav({
 }) {
   const [isOpen, setIsOpen] = useState(false)
   const { library, activeSlug } = useActiveComponent()
-  const activeName = groups
-    .flatMap((group) => group.entries)
-    .find((entry) => entry.slug === activeSlug)?.name
+  const pathname = usePathname()
+  const activeName =
+    groups
+      .flatMap((group) => group.entries)
+      .find((entry) => entry.slug === activeSlug)?.name ??
+    GUIDE_LINKS.find((link) => link.href === pathname)?.name
 
   return (
     <nav
-      aria-label="Components"
+      aria-label="Docs"
       onKeyDown={(event) => event.key === "Escape" && setIsOpen(false)}
       className={cn(
         "sticky top-16 z-30 border-b border-border/60 bg-background/80 backdrop-blur-md",
@@ -40,7 +45,7 @@ export function DocsMobileNav({
         className="flex h-12 w-full items-center justify-between gap-3 px-4 text-sm outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 md:px-10"
       >
         <span className="flex min-w-0 items-center gap-2">
-          <span className="text-muted-foreground">Components</span>
+          <span className="text-muted-foreground">Docs</span>
           {activeName && (
             <>
               <span className="text-muted-foreground/50">/</span>
@@ -66,6 +71,7 @@ export function DocsMobileNav({
           groups={groups}
           activeSlug={activeSlug}
           library={library}
+          pathname={pathname}
           pillId="mobile-active"
           onNavigate={() => setIsOpen(false)}
         />

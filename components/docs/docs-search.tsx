@@ -28,10 +28,11 @@ export type SearchGroup = {
 const SEARCH_SHORTCUT = "Mod+K"
 
 const PAGES = [
+  { href: "/docs", label: "Introduction" },
+  { href: "/docs/installation", label: "Installation" },
   { href: "/components", label: "All components" },
   { href: "/blocks", label: "Blocks" },
   { href: "/themes", label: "Themes" },
-  { href: "/#install", label: "Install" },
   { href: "/contributors", label: "Contributors" },
 ]
 

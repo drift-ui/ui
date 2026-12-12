@@ -36,7 +36,7 @@ export default function BlocksPage() {
               compose the same layout.
             </p>
             <Link
-              href="/#install"
+              href="/docs/installation"
               className="group flex w-fit shrink-0 rise items-center gap-1.5 text-sm text-muted-foreground transition-colors [--rise-delay:160ms] hover:text-foreground"
             >
               First time? See how to install

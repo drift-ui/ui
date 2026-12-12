@@ -12,9 +12,11 @@ import { SiteNav } from "@/components/landing/site-nav"
 import { findEntry } from "@/lib/catalog"
 
 const params = vi.fn((): Record<string, string> => ({}))
+const pathname = vi.fn(() => "/components/radix/tags-input")
 
 vi.mock("next/navigation", () => ({
   useParams: () => params(),
+  usePathname: () => pathname(),
 }))
 
 const GROUPS: NavGroup[] = [
@@ -30,6 +32,7 @@ const GROUPS: NavGroup[] = [
 
 beforeEach(() => {
   params.mockReturnValue({ library: "radix", slug: "tags-input" })
+  pathname.mockReturnValue("/components/radix/tags-input")
 })
 
 afterEach(() => {
@@ -52,7 +55,7 @@ describe("DocsSidebar", () => {
   it("marks the current component and scrolls it into view", () => {
     render(<DocsSidebar groups={GROUPS} />)
 
-    const nav = screen.getByRole("navigation", { name: "Components" })
+    const nav = screen.getByRole("navigation", { name: "Docs" })
     expect(
       within(nav).getByRole("link", { name: "Tags Input" })
     ).toHaveAttribute("aria-current", "page")
@@ -84,11 +87,29 @@ describe("DocsSidebar", () => {
 
   it("marks All components on the index", () => {
     params.mockReturnValue({})
+    pathname.mockReturnValue("/components")
     render(<DocsSidebar groups={GROUPS} />)
 
     expect(
       screen.getByRole("link", { name: "All components" })
     ).toHaveAttribute("aria-current", "page")
+  })
+
+  it("lists the guides above the components and marks the current one", () => {
+    params.mockReturnValue({})
+    pathname.mockReturnValue("/docs/installation")
+    render(<DocsSidebar groups={GROUPS} />)
+
+    const guides = screen.getByRole("list", { name: "Getting started" })
+    expect(
+      within(guides).getByRole("link", { name: "Introduction" })
+    ).toHaveAttribute("href", "/docs")
+    expect(
+      within(guides).getByRole("link", { name: "Installation" })
+    ).toHaveAttribute("aria-current", "page")
+    expect(
+      within(guides).getByRole("link", { name: "All components" })
+    ).not.toHaveAttribute("aria-current")
   })
 })
 
@@ -105,6 +126,16 @@ describe("DocsMobileNav", () => {
 
     await user.keyboard("{Escape}")
     expect(toggle).toHaveAttribute("aria-expanded", "false")
+  })
+
+  it("names the current guide page", () => {
+    params.mockReturnValue({})
+    pathname.mockReturnValue("/docs")
+    render(<DocsMobileNav groups={GROUPS} />)
+
+    expect(
+      screen.getByRole("button", { name: /Docs.*Introduction/ })
+    ).toBeInTheDocument()
   })
 
   it("closes after following a link", async () => {
@@ -228,8 +259,9 @@ describe("SiteNav", () => {
     expect(
       screen.getByRole("button", { name: "Search docs" })
     ).toBeInTheDocument()
-    expect(
-      screen.getAllByRole("link", { name: "Components" })[0]
-    ).toHaveAttribute("href", "/components")
+    expect(screen.getAllByRole("link", { name: "Docs" })[0]).toHaveAttribute(
+      "href",
+      "/docs"
+    )
   })
 })
