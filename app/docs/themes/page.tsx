@@ -4,7 +4,10 @@ import { ArrowUpRightIcon } from "lucide-react"
 import { DocSection } from "@/components/docs/doc-section"
 import { GuidePage } from "@/components/docs/guide-page"
 import { ShadcnCommand } from "@/components/docs/shadcn-command"
-import { StyleValueField } from "@/components/docs/style-value-field"
+import {
+  StyleLibraryControl,
+  StyleValueField,
+} from "@/components/docs/style-value-field"
 import { IntentLink } from "@/components/intent-link"
 import { createPageMetadata } from "@/lib/page-metadata"
 import { THEME_PRESETS } from "@/lib/showcase-presets"
@@ -84,7 +87,7 @@ function StyleCard({ style }: { style: ShowcaseStyle }) {
         <ArrowUpRightIcon className="size-4 shrink-0 text-muted-foreground transition-[color,translate] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-foreground" />
       </div>
       <div className="mt-auto">
-        <StyleValueField value={`radix-${style.id}`} />
+        <StyleValueField styleId={style.id} />
       </div>
       <dl className="grid grid-cols-3 gap-3 border-t pt-4 text-xs">
         {specs.map((spec) => (
@@ -115,6 +118,7 @@ export default function ThemesDocsPage() {
           works with both builds: <code>radix-nova</code> and{" "}
           <code>base-nova</code> get the same shape.
         </p>
+        <StyleLibraryControl />
         <ul className="grid gap-4 sm:grid-cols-2">
           {SHOWCASE_STYLES.map((style) => (
             <li key={style.id}>

@@ -10,6 +10,20 @@ export const DEFAULT_PRIMITIVE_LIBRARY: PrimitiveLibrary = "base"
 
 export const PRIMITIVE_LIBRARY_COOKIE = "drift-ui-primitives"
 
+const ONE_YEAR_SECONDS = 60 * 60 * 24 * 365
+
+export function rememberLibrary(library: PrimitiveLibrary) {
+  document.cookie = `${PRIMITIVE_LIBRARY_COOKIE}=${library}; path=/; max-age=${ONE_YEAR_SECONDS}; samesite=lax`
+}
+
+export function readRememberedLibrary(cookie: string): PrimitiveLibrary {
+  const value = cookie
+    .split("; ")
+    .find((entry) => entry.startsWith(`${PRIMITIVE_LIBRARY_COOKIE}=`))
+    ?.split("=")[1]
+  return isPrimitiveLibrary(value) ? value : DEFAULT_PRIMITIVE_LIBRARY
+}
+
 export function isPrimitiveLibrary(value: unknown): value is PrimitiveLibrary {
   return PRIMITIVE_LIBRARIES.some((library) => library.value === value)
 }

@@ -6,7 +6,7 @@ import { cn } from "@/registry/default/lib/utils"
 import {
   componentPath,
   PRIMITIVE_LIBRARIES,
-  PRIMITIVE_LIBRARY_COOKIE,
+  rememberLibrary,
   type PrimitiveLibrary,
 } from "@/lib/primitive-library"
 import { IntentLink } from "@/components/intent-link"
@@ -14,12 +14,6 @@ import { IntentLink } from "@/components/intent-link"
 const LIBRARY_ICONS: Record<PrimitiveLibrary, { path: string }> = {
   base: siBaseui,
   radix: siRadixui,
-}
-
-const ONE_YEAR_SECONDS = 60 * 60 * 24 * 365
-
-function rememberLibrary(library: PrimitiveLibrary) {
-  document.cookie = `${PRIMITIVE_LIBRARY_COOKIE}=${library}; path=/; max-age=${ONE_YEAR_SECONDS}; samesite=lax`
 }
 
 export function LibraryTabs({
