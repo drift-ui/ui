@@ -283,7 +283,7 @@ function PanelTitle({
 }) {
   return (
     <div className="mb-3 flex items-baseline justify-between gap-3">
-      <h3 className="text-sm font-medium">{children}</h3>
+      <p className="text-sm font-medium">{children}</p>
       {detail && (
         <span className="text-xs text-muted-foreground">{detail}</span>
       )}
@@ -406,9 +406,7 @@ export function HeroDashboard() {
 
         <div className="flex flex-wrap items-end justify-between gap-2 px-1 pt-2">
           <div>
-            <h3 className="text-2xl font-semibold tracking-tight">
-              payment-svc
-            </h3>
+            <p className="text-2xl font-medium tracking-tight">payment-svc</p>
             <p className="text-sm text-muted-foreground">
               Checkout payments, owned by Platform
             </p>
