@@ -76,7 +76,7 @@ export function ResourcesBrowser({
 
   return (
     <div className="flex flex-col gap-8">
-      <div className="sticky top-[4.5rem] z-20 -mx-4 px-4 py-3 md:top-20 md:-mx-10 md:px-10">
+      <div className="top-[4.5rem] z-20 -mx-4 px-4 py-3 sm:sticky md:top-20 md:-mx-10 md:px-10">
         <div className="flex flex-col gap-1 rounded-2xl border bg-background/80 p-1.5 shadow-lg shadow-foreground/[0.04] backdrop-blur-xl transition-colors has-[input:focus-visible]:border-ring sm:flex-row sm:items-center sm:gap-2">
           <SearchField
             value={query}
@@ -94,7 +94,7 @@ export function ResourcesBrowser({
             value={activeTag}
             onValueChange={(next) => setFilters({ ...filters, tag: next })}
             label="Filter by tag"
-            className="min-w-0 [scrollbar-width:none] overflow-x-auto [&>button]:h-9 [&>button]:shrink-0 [&>button]:rounded-xl [&>button>*:first-child]:rounded-xl"
+            className="-m-1 min-w-0 [scrollbar-width:none] overflow-x-auto p-1 [&>button]:h-9 [&>button]:shrink-0 [&>button]:rounded-xl [&>button>*:first-child]:rounded-xl"
           />
           <span
             aria-hidden

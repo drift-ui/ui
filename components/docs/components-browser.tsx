@@ -88,7 +88,7 @@ export function ComponentsBrowser({
 
   return (
     <div className="flex flex-col">
-      <div className="sticky top-16 z-20 -mx-4 px-4 py-3 md:-mx-10 md:px-10">
+      <div className="top-16 z-20 -mx-4 px-4 py-3 sm:sticky md:-mx-10 md:px-10">
         <div className="flex flex-col gap-1 rounded-2xl border bg-background/80 p-1.5 shadow-lg shadow-foreground/[0.04] backdrop-blur-xl transition-colors has-[input:focus-visible]:border-ring sm:flex-row sm:items-center sm:gap-2">
           <SearchField
             value={query}
@@ -105,7 +105,7 @@ export function ComponentsBrowser({
             value={activeCategory}
             onValueChange={(next) => setFilters({ ...filters, category: next })}
             label="Filter by category"
-            className="[scrollbar-width:none] overflow-x-auto max-sm:justify-between [&>button]:h-9 [&>button]:rounded-xl max-sm:[&>button]:px-2 [&>button>*:first-child]:rounded-xl"
+            className="-m-1 [scrollbar-width:none] overflow-x-auto p-1 max-sm:justify-between [&>button]:h-9 [&>button]:rounded-xl max-sm:[&>button]:px-2 [&>button>*:first-child]:rounded-xl"
           />
           <span
             aria-hidden
