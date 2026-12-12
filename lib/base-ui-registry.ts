@@ -1,4 +1,5 @@
 import { existsSync, readFileSync } from "node:fs"
+import path from "node:path"
 
 import type { RegistryFile } from "@/lib/catalog"
 
@@ -22,7 +23,11 @@ export function baseUiSourcePath(radixPath: string) {
   const basePath =
     RENAMED_FOR_BASE_UI[radixPath] ??
     radixPath.replace(/^registry\/default\//, "registry/base/")
-  return existsSync(basePath) ? basePath : radixPath
+  return existsSync(
+    path.join(process.cwd(), "registry", path.relative("registry", basePath))
+  )
+    ? basePath
+    : radixPath
 }
 
 export function toBaseUiItem<Item extends RegistryItemFiles>(item: Item): Item {
@@ -33,7 +38,14 @@ export function toBaseUiItem<Item extends RegistryItemFiles>(item: Item): Item {
     path: baseUiSourcePath(file.path),
   }))
   const importsBaseUi = files.some((file) =>
-    readFileSync(file.path, "utf8").includes('from "@base-ui/react/')
+    readFileSync(
+      path.join(
+        process.cwd(),
+        "registry",
+        path.relative("registry", file.path)
+      ),
+      "utf8"
+    ).includes('from "@base-ui/react/')
   )
   const dependencies = (item.dependencies ?? []).filter(
     (dependency) => !RADIX_ONLY_DEPENDENCIES.has(dependency)
