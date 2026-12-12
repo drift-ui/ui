@@ -15,7 +15,7 @@ export default async function ResourcesOpenGraphImage() {
         style={{
           fontFamily: "Display",
           fontSize: 104,
-          fontWeight: 600,
+          fontWeight: 500,
           lineHeight: 1,
           letterSpacing: -4,
         }}

@@ -19,7 +19,7 @@ export default async function OpenGraphImage() {
           alignItems: "center",
           fontFamily: "Display",
           fontSize: 118,
-          fontWeight: 600,
+          fontWeight: 500,
           lineHeight: 1,
           letterSpacing: -5,
         }}

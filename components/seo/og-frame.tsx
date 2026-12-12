@@ -20,8 +20,8 @@ async function readFont(file: string) {
 
 export async function loadOgFonts() {
   const [display, sans, mono] = await Promise.all([
-    readFont("bricolage-grotesque-600.ttf"),
-    readFont("plus-jakarta-sans-400.ttf"),
+    readFont("host-grotesk-500.ttf"),
+    readFont("host-grotesk-400.ttf"),
     readFont("geist-mono-400.ttf"),
   ])
 
@@ -29,7 +29,7 @@ export async function loadOgFonts() {
     {
       name: "Display",
       data: display,
-      weight: 600 as const,
+      weight: 500 as const,
       style: "normal" as const,
     },
     {
