@@ -53,9 +53,8 @@ describe("DocsLayout", () => {
       expect(
         within(sidebar!).getByRole("link", {
           name: (name) =>
-            name
-              .replace(/\s/g, "")
-              .startsWith(`${entry.name}(flagship)`.replace(/\s/g, "")),
+            name.startsWith(`${entry.name} (flagship)`) ||
+            name.startsWith(`${entry.name}(flagship)`),
         })
       ).toBeInTheDocument()
     }
