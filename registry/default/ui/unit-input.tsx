@@ -1,6 +1,7 @@
 "use client"
 
 import * as React from "react"
+import { ChevronDownIcon } from "lucide-react"
 
 import { useControllableState } from "@/registry/default/hooks/use-controllable-state"
 import {
@@ -173,20 +174,26 @@ function UnitInput({
         className="w-full min-w-0 flex-1 bg-transparent px-3 text-base tabular-nums outline-none placeholder:text-muted-foreground md:text-sm"
         {...props}
       />
-      <select
-        aria-label="Unit"
-        data-slot="unit-input-select"
-        disabled={disabled}
-        value={activeUnit.id}
-        onChange={(event) => setUnitId(event.target.value)}
-        className="shrink-0 cursor-pointer border-l border-input bg-transparent px-2 text-sm text-muted-foreground outline-none hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent focus-visible:text-accent-foreground [&>option]:bg-popover [&>option]:text-popover-foreground"
-      >
-        {units.map((option) => (
-          <option key={option.id} value={option.id}>
-            {option.label}
-          </option>
-        ))}
-      </select>
+      <div className="relative flex shrink-0">
+        <select
+          aria-label="Unit"
+          data-slot="unit-input-select"
+          disabled={disabled}
+          value={activeUnit.id}
+          onChange={(event) => setUnitId(event.target.value)}
+          className="peer h-full cursor-pointer appearance-none border-l border-input bg-transparent pr-7 pl-2 text-sm text-muted-foreground outline-none hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent focus-visible:text-accent-foreground [&>option]:bg-popover [&>option]:text-popover-foreground"
+        >
+          {units.map((option) => (
+            <option key={option.id} value={option.id}>
+              {option.label}
+            </option>
+          ))}
+        </select>
+        <ChevronDownIcon
+          aria-hidden
+          className="pointer-events-none absolute top-1/2 right-2 size-3.5 -translate-y-1/2 text-muted-foreground peer-disabled:opacity-50"
+        />
+      </div>
       {name && (
         <input
           type="hidden"

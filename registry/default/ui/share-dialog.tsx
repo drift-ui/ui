@@ -3,6 +3,7 @@
 import * as React from "react"
 import {
   CheckIcon,
+  ChevronDownIcon,
   GlobeIcon,
   Link2Icon,
   Loader2Icon,
@@ -66,7 +67,22 @@ export interface ShareDialogProps {
 }
 
 const SELECT_CLASS =
-  "h-control-sm rounded-control border border-input bg-background px-2 text-xs text-foreground shadow-control outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-input/30"
+  "h-control-sm rounded-control border border-input bg-background pr-7 pl-2 text-xs text-foreground shadow-control outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-input/30"
+
+function RoleSelect({ className, ...props }: React.ComponentProps<"select">) {
+  return (
+    <div className="relative">
+      <select
+        className={cn(SELECT_CLASS, "peer appearance-none", className)}
+        {...props}
+      />
+      <ChevronDownIcon
+        aria-hidden
+        className="pointer-events-none absolute top-1/2 right-2 size-3.5 -translate-y-1/2 text-muted-foreground peer-disabled:opacity-50"
+      />
+    </div>
+  )
+}
 
 function ShareDialog({
   title = "Share",
@@ -421,18 +437,17 @@ function ShareDialog({
             </div>
 
             <div className="flex shrink-0 items-center gap-1.5">
-              <select
+              <RoleSelect
                 aria-label="Invite role"
                 value={resolvedRole}
                 onChange={(event) => setInviteRole(event.target.value)}
-                className={SELECT_CLASS}
               >
                 {roles.map((role) => (
                   <option key={role} value={role}>
                     {formatRoleLabel(role)}
                   </option>
                 ))}
-              </select>
+              </RoleSelect>
               <Button
                 type="submit"
                 size="sm"
@@ -490,7 +505,7 @@ function ShareDialog({
                 </div>
 
                 <div className="flex shrink-0 items-center gap-1">
-                  <select
+                  <RoleSelect
                     aria-label={`Role for ${member.name}`}
                     disabled={member.disabled || !onRoleChange}
                     value={member.role}
@@ -500,14 +515,13 @@ function ShareDialog({
                         onRoleChange?.(member.id, role)
                       )
                     }}
-                    className={SELECT_CLASS}
                   >
                     {roles.map((role) => (
                       <option key={role} value={role}>
                         {formatRoleLabel(role)}
                       </option>
                     ))}
-                  </select>
+                  </RoleSelect>
                   {onRemove && (
                     <Button
                       type="button"
@@ -546,7 +560,7 @@ function ShareDialog({
               <span>General access</span>
             </div>
             <div className="flex items-center gap-1.5">
-              <select
+              <RoleSelect
                 aria-label="Link access"
                 value={currentLinkAccess.visibility}
                 onChange={(event) =>
@@ -556,13 +570,12 @@ function ShareDialog({
                     visibility: event.target.value as ShareLinkVisibility,
                   })
                 }
-                className={SELECT_CLASS}
               >
                 <option value="restricted">Restricted</option>
                 <option value="anyone">Anyone with the link</option>
-              </select>
+              </RoleSelect>
               {currentLinkAccess.visibility === "anyone" && (
-                <select
+                <RoleSelect
                   aria-label="Link role"
                   value={resolvedLinkRole}
                   onChange={(event) =>
@@ -571,14 +584,13 @@ function ShareDialog({
                       role: event.target.value,
                     })
                   }
-                  className={SELECT_CLASS}
                 >
                   {linkRoles.map((role) => (
                     <option key={role} value={role}>
                       {formatRoleLabel(role)}
                     </option>
                   ))}
-                </select>
+                </RoleSelect>
               )}
             </div>
           </div>

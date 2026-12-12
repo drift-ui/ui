@@ -4,6 +4,7 @@ import * as React from "react"
 import {
   AlertCircleIcon,
   CheckCircle2Icon,
+  ChevronDownIcon,
   ChevronLeftIcon,
   ChevronRightIcon,
   FileSpreadsheetIcon,
@@ -65,7 +66,7 @@ export interface CsvImporterProps extends Omit<
 }
 
 const SELECT_CLASS_NAME =
-  "h-control w-full rounded-control border border-input bg-background px-3 py-1 text-sm shadow-control transition-colors outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-input/30 [&>option]:bg-popover [&>option]:text-popover-foreground"
+  "peer h-control w-full appearance-none rounded-control border border-input bg-background py-1 pr-9 pl-3 text-sm shadow-control transition-colors outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-input/30 [&>option]:bg-popover [&>option]:text-popover-foreground"
 
 function formatBytes(bytes: number): string {
   if (bytes === 0) return "0 B"
@@ -537,40 +538,46 @@ export function CsvImporter({
                       </div>
 
                       <div className="space-y-1.5">
-                        <select
-                          id={`map-${field.id}`}
-                          aria-label={`Map ${field.label}`}
-                          value={selectedSelectValue}
-                          onChange={(e) => {
-                            const val = e.target.value
-                            setMapping((prev) => {
-                              if (prev[field.id] === val) return prev
-                              return {
-                                ...prev,
-                                [field.id]: val,
-                              }
-                            })
-                            setRowRecords([])
-                            setLastBuiltMappingKey(null)
-                          }}
-                          className={SELECT_CLASS_NAME}
-                        >
-                          <option value="">-- Do not import --</option>
-                          {headers.map((h, idx) => {
-                            const isDuplicate =
-                              headers.filter((header) => header === h).length >
-                              1
-                            const label = isDuplicate
-                              ? `${h} (Column ${idx + 1})`
-                              : h
-                            const colKey = `col-${idx}`
-                            return (
-                              <option key={colKey} value={colKey}>
-                                {label}
-                              </option>
-                            )
-                          })}
-                        </select>
+                        <div className="relative">
+                          <select
+                            id={`map-${field.id}`}
+                            aria-label={`Map ${field.label}`}
+                            value={selectedSelectValue}
+                            onChange={(e) => {
+                              const val = e.target.value
+                              setMapping((prev) => {
+                                if (prev[field.id] === val) return prev
+                                return {
+                                  ...prev,
+                                  [field.id]: val,
+                                }
+                              })
+                              setRowRecords([])
+                              setLastBuiltMappingKey(null)
+                            }}
+                            className={SELECT_CLASS_NAME}
+                          >
+                            <option value="">-- Do not import --</option>
+                            {headers.map((h, idx) => {
+                              const isDuplicate =
+                                headers.filter((header) => header === h)
+                                  .length > 1
+                              const label = isDuplicate
+                                ? `${h} (Column ${idx + 1})`
+                                : h
+                              const colKey = `col-${idx}`
+                              return (
+                                <option key={colKey} value={colKey}>
+                                  {label}
+                                </option>
+                              )
+                            })}
+                          </select>
+                          <ChevronDownIcon
+                            aria-hidden
+                            className="pointer-events-none absolute top-1/2 right-3 size-4 -translate-y-1/2 text-muted-foreground peer-disabled:opacity-50"
+                          />
+                        </div>
 
                         {selectedSelectValue && sampleValues.length > 0 && (
                           <p className="truncate text-xs text-muted-foreground">

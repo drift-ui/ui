@@ -1,6 +1,7 @@
 "use client"
 
 import * as React from "react"
+import { ChevronDownIcon } from "lucide-react"
 
 import { cn } from "@/registry/default/lib/utils"
 import {
@@ -35,7 +36,22 @@ const UNIT_LABELS: Record<Frequency, [string, string]> = {
 const DEFAULT_COUNT = 10
 const DEFAULT_UNTIL_MONTHS = 3
 const SELECT_CLASS_NAME =
-  "h-control rounded-control border border-input bg-transparent px-2 text-base shadow-control outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 md:text-sm dark:bg-input/30 [&>option]:bg-popover [&>option]:text-popover-foreground"
+  "h-control rounded-control border border-input bg-transparent pr-8 pl-2.5 text-base shadow-control outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 md:text-sm dark:bg-input/30 [&>option]:bg-popover [&>option]:text-popover-foreground"
+
+function FieldSelect({ className, ...props }: React.ComponentProps<"select">) {
+  return (
+    <div className="relative w-fit">
+      <FieldSelect
+        className={cn(SELECT_CLASS_NAME, "peer appearance-none", className)}
+        {...props}
+      />
+      <ChevronDownIcon
+        aria-hidden
+        className="pointer-events-none absolute top-1/2 right-2.5 size-4 -translate-y-1/2 text-muted-foreground peer-disabled:opacity-50"
+      />
+    </div>
+  )
+}
 
 function subscribeToNothing() {
   return () => {}
@@ -232,11 +248,10 @@ function RecurrenceEditor({
           }}
           className="w-28"
         />
-        <select
+        <FieldSelect
           aria-label="Frequency"
           value={subdaily ?? frequency}
           onChange={(event) => changeFrequency(event.target.value as Frequency)}
-          className={SELECT_CLASS_NAME}
         >
           {subdaily && (
             <option value={subdaily}>
@@ -249,7 +264,7 @@ function RecurrenceEditor({
               {UNIT_LABELS[option][interval === 1 ? 0 : 1]}
             </option>
           ))}
-        </select>
+        </FieldSelect>
       </div>
 
       {frequency === "WEEKLY" && (
@@ -277,7 +292,7 @@ function RecurrenceEditor({
       )}
 
       {frequency === "MONTHLY" && (
-        <select
+        <FieldSelect
           aria-label="Day of the month"
           value={monthly.currentKey}
           onChange={(event) => {
@@ -286,14 +301,13 @@ function RecurrenceEditor({
             )
             if (choice) update(choice.patch)
           }}
-          className={cn(SELECT_CLASS_NAME, "w-fit")}
         >
           {monthly.choices.map((choice) => (
             <option key={choice.key} value={choice.key}>
               {choice.label}
             </option>
           ))}
-        </select>
+        </FieldSelect>
       )}
 
       <fieldset className="grid gap-2">
