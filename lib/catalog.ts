@@ -150,6 +150,7 @@ const ENTRY_LAYOUT: {
   },
   { slug: "comment-thread", category: "workflow", added: "2026-11-04" },
   { slug: "confirm-destructive", category: "workflow", added: "2026-12-12" },
+  { slug: "copy-button", category: "workflow", added: "2026-12-13" },
   {
     slug: "csv-importer",
     category: "workflow",

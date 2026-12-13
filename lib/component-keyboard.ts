@@ -30,6 +30,7 @@ export const COMPONENT_KEYBOARD: Record<string, KeyBinding[]> = {
     { keys: ["Enter"], action: "Submit when the resource name matches" },
     { keys: ["Escape"], action: "Close the dialog (when not pending)" },
   ],
+  "copy-button": [{ keys: ["Enter", "Space"], action: "Copy the value" }],
   "csv-importer": [
     { keys: ["Enter", "Space"], action: "Upload file or advance step" },
     { keys: ["Tab"], action: "Move between mapping selectors and table cells" },

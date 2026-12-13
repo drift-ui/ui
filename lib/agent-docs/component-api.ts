@@ -715,6 +715,45 @@ export const COMPONENT_API: Record<string, ApiPart[]> = {
       ],
     },
   ],
+  "copy-button": [
+    {
+      name: "CopyButton",
+      description:
+        "A Button that copies a string to the clipboard, swaps its icon to a check, announces Copied and shows an error state when the clipboard rejects. It takes every Button prop, such as variant, className and disabled, and spreads the rest onto the button.",
+      props: [
+        {
+          name: "value",
+          type: "string",
+          required: true,
+          description: "The text written to the clipboard.",
+        },
+        {
+          name: "onCopy",
+          type: "(value: string) => void",
+          description: "Called with the value after it was copied.",
+        },
+        {
+          name: "onError",
+          type: "(error: unknown) => void",
+          description:
+            "Called when navigator.clipboard rejects, for example in an insecure context or when permission is denied.",
+        },
+        {
+          name: "size",
+          type: '"default" | "sm" | "lg" | "icon"',
+          default: '"icon" without children, otherwise "default"',
+          description: "Button size.",
+        },
+        {
+          name: "children",
+          type: "ReactNode",
+          description:
+            "Optional label. Without it the button is an icon button named Copy.",
+        },
+      ],
+      rest: "<button>",
+    },
+  ],
   "cron-input": [
     {
       name: "CronInput",
