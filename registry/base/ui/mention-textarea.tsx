@@ -215,9 +215,10 @@ function MentionTextarea({
       }
       case "Enter":
       case "Tab":
-        if (options.length === 0) return
+        const option = options[activeIndex]
+        if (!option) return
         event.preventDefault()
-        selectOption(options[activeIndex]!)
+        selectOption(option)
         return
       case "Escape":
         event.preventDefault()

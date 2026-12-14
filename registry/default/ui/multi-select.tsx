@@ -135,7 +135,11 @@ function MultiSelect({
   }
 
   function removeAt(index: number) {
-    const removed = selected[index]!
+    const removed = selected[index]
+    if (removed === undefined) {
+      setActiveIndex(null)
+      return
+    }
     setSelected(selected.filter((_, itemIndex) => itemIndex !== index))
     setActiveIndex(null)
     setAnnouncement(`Removed ${labelOf(removed)}`)
