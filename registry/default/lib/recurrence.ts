@@ -192,9 +192,9 @@ function makeZonedDate(
       if (part.type !== "literal") m[part.type] = Number(part.value)
     }
     return {
-      year: m.year,
+      year: m.year!,
       month: (m.month ?? 1) - 1,
-      day: m.day,
+      day: m.day!,
       hour: (m.hour ?? 0) % 24,
       minute: m.minute ?? 0,
       second: m.second ?? 0,
@@ -587,7 +587,7 @@ export function formatRRule(
 }
 
 export function weekdayOf(date: Date): Weekday {
-  return WEEKDAYS[(date.getDay() + 6) % 7]
+  return WEEKDAYS[(date.getDay() + 6) % 7]!
 }
 
 export function ordinalWeekOf(date: Date) {
@@ -618,9 +618,9 @@ function resolveSetPos<T>(items: T[], setPos: number[]): T[] {
   const result: T[] = []
   for (const pos of setPos) {
     if (pos > 0 && pos <= items.length) {
-      result.push(items[pos - 1])
+      result.push(items[pos - 1]!)
     } else if (pos < 0 && Math.abs(pos) <= items.length) {
-      result.push(items[items.length + pos])
+      result.push(items[items.length + pos]!)
     }
   }
   return result

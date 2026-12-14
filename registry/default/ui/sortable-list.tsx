@@ -135,7 +135,7 @@ export function SortableList<T>({
 
   function getLabel(key: SortableKey) {
     const index = keys.indexOf(key)
-    return index === -1 ? String(key) : getItemLabel(items[index], index)
+    return index === -1 ? String(key) : getItemLabel(items[index]!, index)
   }
 
   function pickUp(key: SortableKey, dragControls?: DragControls) {

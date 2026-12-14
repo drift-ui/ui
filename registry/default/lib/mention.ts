@@ -20,7 +20,7 @@ export function findActiveMention(
 ): ActiveMention | null {
   const match = TRAILING_TOKEN.exec(text.slice(0, caret))
   if (!match) return null
-  const [, , trigger, query] = match
+  const [, , trigger = "", query = ""] = match
   if (!triggers.includes(trigger)) return null
   return { trigger, query, start: caret - query.length - 1 }
 }
@@ -67,8 +67,8 @@ const WORD_CHARACTER = /[\p{L}\p{N}_]/u
 // A mention ends at whitespace, the end, or closing punctuation. Only "." can
 // continue a handle, so "@ana," and "@ana." end there but "@ana.leex" does not.
 function closesMention(text: string, index: number) {
-  if (index === text.length || /\s/.test(text[index])) return true
-  if (!CLOSING_PUNCTUATION.test(text[index])) return false
+  if (index === text.length || /\s/.test(text[index]!)) return true
+  if (!CLOSING_PUNCTUATION.test(text[index]!)) return false
   if (text[index] !== ".") return true
   const next = text.codePointAt(index + 1)
   return next === undefined || !WORD_CHARACTER.test(String.fromCodePoint(next))
@@ -88,15 +88,15 @@ export function findMentionRanges(
   const triggers = new Set<string>()
   let longest = 0
   for (const token of tokens) {
-    triggers.add(token[0])
+    triggers.add(token[0]!)
     longest = Math.max(longest, token.length)
   }
 
   const ranges: MentionRange[] = []
   let index = 0
   while (index < text.length) {
-    const atBoundary = index === 0 || BEFORE_MENTION.test(text[index - 1])
-    if (!atBoundary || !triggers.has(text[index])) {
+    const atBoundary = index === 0 || BEFORE_MENTION.test(text[index - 1]!)
+    if (!atBoundary || !triggers.has(text[index]!)) {
       index++
       continue
     }

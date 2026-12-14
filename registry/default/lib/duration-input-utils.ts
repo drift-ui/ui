@@ -152,8 +152,8 @@ export function parseDurationString(
   UNIT_TOKEN_REGEX.lastIndex = 0
   while ((match = UNIT_TOKEN_REGEX.exec(trimmed)) !== null) {
     matched = true
-    const value = Number(match[1].replace(",", "."))
-    const unit = normalizeUnitName(match[2])
+    const value = Number(match[1]!.replace(",", "."))
+    const unit = normalizeUnitName(match[2]!)
     if (unit && !Number.isNaN(value)) {
       totalMs += value * UNIT_MS[unit]
     }
@@ -220,7 +220,7 @@ export function segmentRange(
     }
   }
 
-  const parentUnit = sorted[unitIndex - 1]
+  const parentUnit = sorted[unitIndex - 1]!
   const parentRatio = Math.floor(UNIT_MS[parentUnit] / UNIT_MS[unit]) - 1
 
   return {

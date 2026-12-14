@@ -291,7 +291,7 @@ function ImageCropper({
       }
     } else if (activePointers.current.size === 2) {
       const pts = Array.from(activePointers.current.values())
-      const distance = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y)
+      const distance = Math.hypot(pts[0]!.x - pts[1]!.x, pts[0]!.y - pts[1]!.y)
       pinchStart.current = { distance, zoom }
     }
   }
@@ -305,7 +305,10 @@ function ImageCropper({
 
     if (activePointers.current.size === 2 && pinchStart.current) {
       const pts = Array.from(activePointers.current.values())
-      const currentDist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y)
+      const currentDist = Math.hypot(
+        pts[0]!.x - pts[1]!.x,
+        pts[0]!.y - pts[1]!.y
+      )
       if (pinchStart.current.distance > 0) {
         const factor = currentDist / pinchStart.current.distance
         updateZoom(pinchStart.current.zoom * factor)
@@ -343,7 +346,7 @@ function ImageCropper({
       pinchStart.current = null
     } else if (activePointers.current.size === 1) {
       pinchStart.current = null
-      const remaining = Array.from(activePointers.current.values())[0]
+      const remaining = Array.from(activePointers.current.values())[0]!
       dragStart.current = {
         pointer: { x: remaining.x, y: remaining.y },
         crop: { ...crop },

@@ -1,6 +1,7 @@
 {
   "extends": "./tsconfig.json",
   "compilerOptions": {
+    "noUncheckedIndexedAccess": true,
     "paths": {
       "@/registry/default/ui/*": [
         "./registry/base/ui/*",

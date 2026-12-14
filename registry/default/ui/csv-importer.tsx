@@ -403,7 +403,7 @@ export function CsvImporter({
                 disabled={isParsing}
                 onFilesAccepted={handleFilesAccepted}
                 onFilesRejected={(rejections) => {
-                  const first = rejections[0]
+                  const first = rejections[0]!
                   if (first.reason === "size") {
                     setParseError(
                       `File exceeds maximum allowed size of ${formatBytes(maxFileSize)}.`

@@ -119,7 +119,7 @@ export function moveCell(
   toGridEdge: boolean
 ): EmojiCell | null {
   const lastRow = rowLengths.length - 1
-  const lastColumn = (target: number) => rowLengths[target] - 1
+  const lastColumn = (target: number) => rowLengths[target]! - 1
   const sameColumnIn = (target: number) => ({
     row: target,
     column: Math.min(column, lastColumn(target)),

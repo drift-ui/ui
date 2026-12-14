@@ -26,7 +26,7 @@ export function findActiveVariable(
   if (start === -1) return null
   const match = PARTIAL_NAME.exec(before.slice(start + OPEN.length))
   if (!match) return null
-  return { query: match[1], start }
+  return { query: match[1]!, start }
 }
 
 export function insertVariable(
@@ -46,7 +46,7 @@ export function insertVariable(
 
 export function findTemplateVariables(text: string): TemplateVariable[] {
   return Array.from(text.matchAll(VARIABLE), (match) => ({
-    name: match[1],
+    name: match[1]!,
     start: match.index,
     end: match.index + match[0].length,
   }))

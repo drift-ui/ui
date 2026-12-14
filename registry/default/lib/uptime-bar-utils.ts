@@ -94,7 +94,11 @@ export function formatDateLabel(
     typeof date === "string" && /^(\d{4})-(\d{2})-(\d{2})$/.exec(date)
   let d: Date
   if (dateOnly) {
-    const [year, month, day] = dateOnly.slice(1).map(Number)
+    const [year, month, day] = dateOnly.slice(1).map(Number) as [
+      number,
+      number,
+      number,
+    ]
     d = new Date(year, month - 1, day)
     d.setFullYear(year)
     if (d.getMonth() !== month - 1 || d.getDate() !== day) {

@@ -123,7 +123,7 @@ function TemplateInput({
       case "Enter":
       case "Tab":
         event.preventDefault()
-        selectOption(options[activeIndex])
+        selectOption(options[activeIndex]!)
         return
       case "Escape":
         event.preventDefault()

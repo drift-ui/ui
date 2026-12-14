@@ -267,7 +267,7 @@ function TreeView({
     const searchStart = state.query.length > 1 ? fromIndex : fromIndex + 1
     for (let offset = 0; offset < rows.length; offset++) {
       const index = (searchStart + offset) % rows.length
-      const row = rows[index]
+      const row = rows[index]!
       if (!row.status && textOf(row.node).startsWith(state.query)) {
         focusRow(index)
         return
@@ -360,7 +360,7 @@ function TreeView({
         />
       )}
       {rendered.map((index) => {
-        const row = rows[index]
+        const row = rows[index]!
 
         if (row.status) {
           return (

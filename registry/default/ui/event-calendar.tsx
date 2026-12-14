@@ -274,7 +274,7 @@ function EventCalendar({
   )
   const activeWeekFocusKey = visibleWeekKeys.has(focusedDayKey)
     ? focusedDayKey
-    : weekLayout.days[0].key
+    : weekLayout.days[0]!.key
 
   React.useEffect(() => {
     const selector = pendingFocusSelectorRef.current
@@ -457,10 +457,10 @@ function EventCalendar({
         nextHour = Math.min(23, hour + 1)
         break
       case "Home":
-        nextDayParts = weekLayout.days[0]
+        nextDayParts = weekLayout.days[0]!
         break
       case "End":
-        nextDayParts = weekLayout.days[6]
+        nextDayParts = weekLayout.days[6]!
         break
       case "PageUp":
         nextDayParts = toCalendarDayParts(
@@ -626,7 +626,7 @@ function EventCalendar({
 
           <div className="divide-y">
             {monthWeeks.map((weekDays, weekIdx) => {
-              const layout = monthLayouts[weekIdx]
+              const layout = monthLayouts[weekIdx]!
               const weekMaxLanes = layout.visibleSegments.reduce(
                 (maxLane, seg) => Math.max(maxLane, seg.lane + 1),
                 0
@@ -640,11 +640,15 @@ function EventCalendar({
               )
 
               return (
-                <div key={weekDays[0].key} role="rowgroup" className="relative">
+                <div
+                  key={weekDays[0]!.key}
+                  role="rowgroup"
+                  className="relative"
+                >
                   <div role="row" className="grid grid-cols-7">
                     {weekDays.map((day, dayIdx) => {
-                      const dayEvents = layout.eventsByDay[dayIdx]
-                      const hiddenCount = layout.hiddenCountByDay[dayIdx]
+                      const dayEvents = layout.eventsByDay[dayIdx]!
+                      const hiddenCount = layout.hiddenCountByDay[dayIdx]!
                       const isFocused = day.key === activeMonthFocusKey
 
                       return (
@@ -836,7 +840,7 @@ function EventCalendar({
                   className="flex flex-col items-center justify-center gap-0.5 border-r px-2 py-2 text-center last:border-r-0"
                 >
                   <span className="text-[11px] font-medium text-muted-foreground">
-                    {weekdayHeaders[idx].label}
+                    {weekdayHeaders[idx]!.label}
                   </span>
                   <span
                     className={cn(
@@ -966,7 +970,7 @@ function EventCalendar({
                         role="gridcell"
                         className="relative h-full"
                       >
-                        {weekLayout.timedByDay[colIdx].map((positioned) => (
+                        {weekLayout.timedByDay[colIdx]!.map((positioned) => (
                           <button
                             key={`${positioned.event.id}-${positioned.startMinute}`}
                             type="button"

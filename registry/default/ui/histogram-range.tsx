@@ -109,7 +109,7 @@ function HistogramRange({
   const handleRangeChange = React.useCallback(
     (next: number[]) => {
       if (next.length >= 2) {
-        setRange([next[0], next[1]])
+        setRange([next[0]!, next[1]!])
       }
     },
     [setRange]
@@ -182,7 +182,7 @@ function HistogramRange({
         onValueChange={handleRangeChange}
         onValueCommit={(val) => {
           if (onValueCommit && val.length >= 2) {
-            onValueCommit([val[0], val[1]])
+            onValueCommit([val[0]!, val[1]!])
           }
         }}
         disabled={disabled}

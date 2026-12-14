@@ -99,9 +99,9 @@ export function parseUTCDate(dateStr: string): Date {
       )
     )
   }
-  const year = parseInt(match[1], 10)
-  const month = parseInt(match[2], 10) - 1
-  const day = parseInt(match[3], 10)
+  const year = parseInt(match[1]!, 10)
+  const month = parseInt(match[2]!, 10) - 1
+  const day = parseInt(match[3]!, 10)
   return new Date(Date.UTC(year, month, day))
 }
 
@@ -175,10 +175,10 @@ export function calculateIntensityLevel(
   if (!Number.isFinite(count) || count <= 0) return 0
 
   if (thresholds && thresholds.length === 4) {
-    if (count < thresholds[0]) return 0
-    if (count < thresholds[1]) return 1
-    if (count < thresholds[2]) return 2
-    if (count < thresholds[3]) return 3
+    if (count < thresholds[0]!) return 0
+    if (count < thresholds[1]!) return 1
+    if (count < thresholds[2]!) return 2
+    if (count < thresholds[3]!) return 3
     return 4
   }
 
@@ -202,7 +202,7 @@ export function getWeekdayLabels(
   const labels: string[] = []
   for (let i = 0; i < 7; i++) {
     const day = (weekStartsOn + i) % 7
-    labels.push(WEEKDAY_NAMES_SHORT[day])
+    labels.push(WEEKDAY_NAMES_SHORT[day]!)
   }
   return labels
 }
@@ -370,7 +370,7 @@ export function buildHeatmapLayout(
       }
 
       weekCells.push(cell)
-      rows[d].push(cell)
+      rows[d]!.push(cell)
     }
     weeks.push(weekCells)
   }
@@ -382,13 +382,13 @@ export function buildHeatmapLayout(
 
   for (let w = 0; w < weeks.length; w++) {
     // Find the first in-range day in this week, or the first day
-    const firstDay = weeks[w].find((c) => c.inRange) ?? weeks[w][0]
+    const firstDay = weeks[w]!.find((c) => c.inRange) ?? weeks[w]![0]!
     const d = parseUTCDate(firstDay.date)
     const month = d.getUTCMonth()
 
     if (month !== lastLabeledMonth && w - lastLabeledWeek >= 2) {
       monthLabels.push({
-        monthName: MONTH_NAMES_SHORT[month],
+        monthName: MONTH_NAMES_SHORT[month]!,
         weekIndex: w,
       })
       lastLabeledMonth = month

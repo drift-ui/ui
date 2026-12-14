@@ -219,7 +219,7 @@ function EmojiPicker({
     }
     if (event.key === "Enter" && needle && layout.rows[0]) {
       event.preventDefault()
-      pick(layout.rows[0][0])
+      pick(layout.rows[0][0]!)
     }
   }
 
@@ -257,7 +257,7 @@ function EmojiPicker({
       {!needle && layout.sections.length > 0 && (
         <div aria-hidden className="flex justify-between">
           {layout.sections.map((section) => {
-            const Icon = SECTION_ICONS[section.id]
+            const Icon = SECTION_ICONS[section.id]!
             return (
               <button
                 key={section.id}
@@ -295,7 +295,7 @@ function EmojiPicker({
           }}
           onClick={(event) => {
             const cell = cellOf(event.target)
-            if (cell) pick(layout.rows[cell.row][cell.column])
+            if (cell) pick(layout.rows[cell.row]![cell.column]!)
           }}
           className="relative min-h-0 flex-1 overflow-y-auto"
         >

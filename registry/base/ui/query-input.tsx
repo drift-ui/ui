@@ -144,7 +144,7 @@ function QueryInput({
       case "Tab":
         if (activeIndex < 0) return
         event.preventDefault()
-        selectSuggestion(suggestions[activeIndex])
+        selectSuggestion(suggestions[activeIndex]!)
         return
       case "Escape":
         event.preventDefault()

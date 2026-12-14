@@ -219,7 +219,7 @@ function parseDay(text: string, today: Date, onOrAfter = today) {
   const match = WEEKDAY_PATTERN.exec(text)
   if (!match) return null
   const words = text.split(" ")
-  const target = weekdayOf(words[words.length - 1])
+  const target = weekdayOf(words[words.length - 1]!)
   if (target === null || WEEKDAYS[target] !== match[2]) return null
   const forward = (target - today.getDay() + 7) % 7
   if (match[1] === "next") return startOfDay(today, forward || 7)
@@ -233,12 +233,12 @@ function parseMoment(text: string, now: Date, day?: Date): Moment | null {
   if (text === "now") return { date: new Date(now), hasTime: true }
   const ago = AGO_PATTERN.exec(text)
   if (ago) {
-    return { date: shift(now, -Number(ago[1]), unitOf(ago[2])), hasTime: true }
+    return { date: shift(now, -Number(ago[1]), unitOf(ago[2]!)), hasTime: true }
   }
   const later = IN_PATTERN.exec(text)
   if (later) {
     return {
-      date: shift(now, Number(later[1]), unitOf(later[2])),
+      date: shift(now, Number(later[1]), unitOf(later[2]!)),
       hasTime: true,
     }
   }
@@ -261,10 +261,10 @@ export function parseRangeText(text: string, now: Date): DateTimeRange | null {
   const rolling = ROLLING_PATTERN.exec(normalized)
   if (rolling) {
     const amount = rolling[2] === undefined ? 1 : Number(rolling[2])
-    if (amount < 1 || (!rolling[2] && !SINGULAR_UNIT.test(rolling[3]))) {
+    if (amount < 1 || (!rolling[2] && !SINGULAR_UNIT.test(rolling[3]!))) {
       return null
     }
-    const unit = unitOf(rolling[3])
+    const unit = unitOf(rolling[3]!)
     return rolling[1] === "next"
       ? { from: new Date(now), to: shift(now, amount, unit) }
       : { from: shift(now, -amount, unit), to: new Date(now) }
@@ -273,8 +273,8 @@ export function parseRangeText(text: string, now: Date): DateTimeRange | null {
   const parts = normalized.split(RANGE_SEPARATOR)
   if (parts.length > 2) return null
   if (parts.length === 2) {
-    const start = parseMoment(parts[0], now)
-    const end = start && parseMoment(parts[1], now, start.date)
+    const start = parseMoment(parts[0]!, now)
+    const end = start && parseMoment(parts[1]!, now, start.date)
     if (!start || !end) return null
     return {
       from: start.date,

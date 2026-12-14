@@ -96,7 +96,7 @@ const FIELD_CONFIGS: FieldConfig[] = [
 function parseNumber(token: string, config: FieldConfig): number | null {
   const lower = token.toLowerCase()
   if (config.names && Object.hasOwn(config.names, lower)) {
-    return config.names[lower]
+    return config.names[lower]!
   }
   if (!/^\d+$/.test(token)) {
     return null
@@ -136,13 +136,13 @@ function parseField(
 
     let step = 1
     if (stepParts.length === 2) {
-      if (!/^\d+$/.test(stepParts[1])) {
+      if (!/^\d+$/.test(stepParts[1]!)) {
         return {
           values: [],
           error: `Invalid step in ${config.name}: "${stepParts[1]}" (must be a positive integer)`,
         }
       }
-      step = parseInt(stepParts[1], 10)
+      step = parseInt(stepParts[1]!, 10)
       if (step <= 0) {
         return {
           values: [],
@@ -151,7 +151,7 @@ function parseField(
       }
     }
 
-    const rangePart = stepParts[0]
+    const rangePart = stepParts[0]!
 
     if (rangePart === "*") {
       for (let i = config.min; i <= config.max; i += step) {
@@ -166,8 +166,8 @@ function parseField(
           error: `Invalid range syntax in ${config.name}: "${rangePart}"`,
         }
       }
-      const start = parseNumber(bounds[0], config)
-      const end = parseNumber(bounds[1], config)
+      const start = parseNumber(bounds[0]!, config)
+      const end = parseNumber(bounds[1]!, config)
       if (start === null) {
         return {
           values: [],
@@ -285,8 +285,8 @@ export function parseCron(
   }
 
   for (let i = 0; i < FIELD_CONFIGS.length; i++) {
-    const config = FIELD_CONFIGS[i]
-    const raw = parts[i]
+    const config = FIELD_CONFIGS[i]!
+    const raw = parts[i]!
     const result = parseField(raw, config)
     if (result.error) {
       return {
@@ -431,7 +431,7 @@ function padTwo(n: number): string {
 
 function formatList(items: string[]): string {
   if (items.length === 0) return ""
-  if (items.length === 1) return items[0]
+  if (items.length === 1) return items[0]!
   if (items.length === 2) return `${items[0]} and ${items[1]}`
   return `${items.slice(0, -1).join(", ")}, and ${items[items.length - 1]}`
 }
@@ -443,7 +443,7 @@ function every(step: string, unit: "minute" | "hour"): string {
 function describeMinutes(raw: string, minutes: number[]): string {
   if (raw === "*") return "Every minute"
   if (raw.includes("/")) {
-    const [base, step] = raw.split("/")
+    const [base = "", step = ""] = raw.split("/")
     const text = every(step, "minute")
     if (base === "*" || base === "0") return text
     const [from, to] = base.split("-")
@@ -458,9 +458,9 @@ function describeMinutes(raw: string, minutes: number[]): string {
 function describeHours(raw: string, hours: number[]): string {
   if (raw.startsWith("*/"))
     return `, ${every(raw.slice(2), "hour").toLowerCase()}`
-  const [range, step] = raw.split("/")
+  const [range = "", step] = raw.split("/")
   if (range.includes("-")) {
-    const [h1, h2] = range.split("-")
+    const [h1 = "", h2 = ""] = range.split("-")
     const span = `${padTwo(parseInt(h1, 10))}:00 through ${padTwo(parseInt(h2, 10))}:59`
     return step
       ? `, ${every(step, "hour").toLowerCase()} from ${span}`
@@ -544,7 +544,7 @@ export function describeCron(expression: string | undefined | null): string {
     const mins = parsed.fields!.minute
     const hours = parsed.fields!.hour
     if (mins.length === 1 && hours.length === 1) {
-      timeStr = `At ${padTwo(hours[0])}:${padTwo(mins[0])}`
+      timeStr = `At ${padTwo(hours[0]!)}:${padTwo(mins[0]!)}`
     } else {
       timeStr = `At minute ${rawMin} past hour ${rawHour}`
     }
@@ -575,7 +575,7 @@ export function describeCron(expression: string | undefined | null): string {
       dowStr = "Saturday and Sunday"
     } else {
       const dayNames = parsed.fields!.dayOfWeek.map(
-        (d) => WEEKDAY_FULL_NAMES[d]
+        (d) => WEEKDAY_FULL_NAMES[d]!
       )
       dowStr = `on ${formatList(dayNames)}`
     }
@@ -603,7 +603,7 @@ export function describeCron(expression: string | undefined | null): string {
 
   // Month
   if (rawMonth !== "*") {
-    const mNames = parsed.fields!.month.map((m) => MONTH_FULL_NAMES[m])
+    const mNames = parsed.fields!.month.map((m) => MONTH_FULL_NAMES[m]!)
     dayParts.push(`in ${formatList(mNames)}`)
   }
 

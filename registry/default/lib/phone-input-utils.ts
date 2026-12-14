@@ -222,7 +222,7 @@ export function caretAfterDigits(text: string, digitCount: number) {
   let seen = 0
   let index = 0
   while (seen < digitCount) {
-    if (/\d/.test(text[index])) seen += 1
+    if (/\d/.test(text[index]!)) seen += 1
     index += 1
   }
   return index

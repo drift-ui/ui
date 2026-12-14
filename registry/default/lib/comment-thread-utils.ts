@@ -147,16 +147,16 @@ export function parseBody(
   let cursor = 0
 
   for (const match of body.matchAll(pattern)) {
-    const start = match.index + match[1].length
+    const start = match.index + match[1]!.length
     if (start > cursor) {
       segments.push({ type: "text", text: body.slice(cursor, start) })
     }
     segments.push({
       type: "mention",
       text: `@${match[2]}`,
-      option: byValue.get(match[2])!,
+      option: byValue.get(match[2]!)!,
     })
-    cursor = start + match[2].length + 1
+    cursor = start + match[2]!.length + 1
   }
 
   if (cursor < body.length) {
@@ -280,8 +280,8 @@ export function initialsOf(name: string) {
   if (words.length === 0) return "?"
   const letters =
     words.length === 1
-      ? [...words[0]].slice(0, 2)
-      : [[...words[0]][0], [...words[words.length - 1]][0]]
+      ? [...words[0]!].slice(0, 2)
+      : [[...words[0]!][0], [...words[words.length - 1]!][0]]
   return letters.join("").toUpperCase()
 }
 

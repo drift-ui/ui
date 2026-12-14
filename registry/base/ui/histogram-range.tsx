@@ -109,7 +109,7 @@ function HistogramRange({
   const handleRangeChange = React.useCallback(
     (next: number[]) => {
       if (next.length >= 2) {
-        setRange([next[0], next[1]])
+        setRange([next[0]!, next[1]!])
       }
     },
     [setRange]

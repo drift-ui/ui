@@ -258,7 +258,7 @@ function DiffViewer({
   const offsets = React.useMemo(
     () =>
       rowOffsets(rows.length, (index) =>
-        rows[index].kind === "toggle" ? TOGGLE_HEIGHT : LINE_HEIGHT
+        rows[index]!.kind === "toggle" ? TOGGLE_HEIGHT : LINE_HEIGHT
       ),
     [rows]
   )
@@ -378,24 +378,24 @@ function DiffViewer({
   const body: React.ReactNode[] = []
   let next = 0
   for (const index of rendered) {
-    if (offsets[index] > offsets[next]) {
+    if (offsets[index]! > offsets[next]!) {
       body.push(
         <tr
           key={`gap-${next}`}
           aria-hidden
-          style={{ height: offsets[index] - offsets[next] }}
+          style={{ height: offsets[index]! - offsets[next]! }}
         />
       )
     }
-    body.push(renderRow(rows[index], index))
+    body.push(renderRow(rows[index]!, index))
     next = index + 1
   }
-  if (offsets[rows.length] > offsets[next]) {
+  if (offsets[rows.length]! > offsets[next]!) {
     body.push(
       <tr
         key={`gap-${next}`}
         aria-hidden
-        style={{ height: offsets[rows.length] - offsets[next] }}
+        style={{ height: offsets[rows.length]! - offsets[next]! }}
       />
     )
   }

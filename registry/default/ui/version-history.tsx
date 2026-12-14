@@ -318,18 +318,18 @@ function VersionHistory({
       nextIndex = sortedVersions.length - 1
     } else if (event.key === " ") {
       event.preventDefault()
-      handleSelectVersion(sortedVersions[index].id, true)
+      handleSelectVersion(sortedVersions[index]!.id, true)
       return
     } else if (event.key === "Enter") {
       event.preventDefault()
-      handleSelectVersion(sortedVersions[index].id, compareMode)
+      handleSelectVersion(sortedVersions[index]!.id, compareMode)
       return
     }
 
     if (nextIndex === null) return
     event.preventDefault()
 
-    const nextVersion = sortedVersions[nextIndex]
+    const nextVersion = sortedVersions[nextIndex]!
     focusVersionOption(nextVersion.id)
     if (event.shiftKey) {
       handleSelectVersion(nextVersion.id, true)
