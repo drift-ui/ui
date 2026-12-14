@@ -182,4 +182,33 @@ describe("MultiSelect", () => {
     expect(onValueChange).toHaveBeenCalledWith([])
     expect(chipTexts()).toEqual(["Ireland"])
   })
+
+  it("ignores Delete when the selected chip was removed by a controlled value", async () => {
+    const user = userEvent.setup()
+    const onValueChange = vi.fn()
+    const { rerender } = render(
+      <MultiSelect
+        aria-label="Regions"
+        options={OPTIONS}
+        value={["eu-west-1", "us-east-1"]}
+        onValueChange={onValueChange}
+      />
+    )
+
+    await user.click(combobox())
+    await user.keyboard("{Backspace}")
+    rerender(
+      <MultiSelect
+        aria-label="Regions"
+        options={OPTIONS}
+        value={["eu-west-1"]}
+        onValueChange={onValueChange}
+      />
+    )
+    await user.keyboard("{Delete}")
+
+    expect(onValueChange).not.toHaveBeenCalled()
+    expect(screen.getByRole("status")).not.toHaveTextContent("undefined")
+    expect(chipTexts()).toEqual(["Ireland"])
+  })
 })

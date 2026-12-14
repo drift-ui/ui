@@ -253,6 +253,24 @@ describe("MentionTextarea", () => {
     )
   })
 
+  it("does nothing on Enter when the search returns holes", async () => {
+    const user = userEvent.setup()
+    render(
+      <MentionTextarea
+        aria-label="Comment"
+        triggers={{
+          "@": async () => new Array<MentionOption>(1),
+        }}
+        searchDelay={0}
+      />
+    )
+
+    await user.type(textarea(), "@a")
+    await waitFor(() => expect(screen.getByRole("listbox")).toBeInTheDocument())
+    await user.keyboard("{Enter}")
+    expect(textarea()).toHaveValue("@a\n")
+  })
+
   it("reopens after Escape once the mention is retyped", async () => {
     const user = userEvent.setup()
     render(<MentionTextarea aria-label="Comment" triggers={TRIGGERS} />)
