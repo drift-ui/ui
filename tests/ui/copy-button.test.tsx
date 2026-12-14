@@ -52,15 +52,39 @@ describe("CopyButton", () => {
     const user = setup()
     render(<CopyButton value={COMMAND} />)
 
+    const write = vi.spyOn(navigator.clipboard, "writeText")
+
     await user.tab()
     expect(screen.getByRole("button", { name: "Copy" })).toHaveFocus()
     await user.keyboard("{Enter}")
 
     expect(await navigator.clipboard.readText()).toBe(COMMAND)
     expect(screen.getByText("Copied")).toBeInTheDocument()
+    expect(write).toHaveBeenCalledTimes(1)
 
     await user.keyboard(" ")
+    await waitFor(() => expect(write).toHaveBeenCalledTimes(2))
+    expect(write).toHaveBeenLastCalledWith(COMMAND)
+  })
+
+  it("keeps the Copy name when the children render nothing", () => {
+    const hasLabel = false
+    render(<CopyButton value={COMMAND}>{hasLabel && "Copy key"}</CopyButton>)
+
+    expect(screen.getByRole("button", { name: "Copy" })).toBeInTheDocument()
+  })
+
+  it("clears the copied state when the value changes", async () => {
+    const user = setup()
+    const { rerender } = render(<CopyButton value={COMMAND} />)
+
+    await user.click(screen.getByRole("button", { name: "Copy" }))
     expect(screen.getByRole("button")).toHaveAttribute("data-state", "copied")
+
+    rerender(<CopyButton value="another value" />)
+
+    expect(screen.getByRole("button")).toHaveAttribute("data-state", "idle")
+    expect(screen.queryByText("Copied")).not.toBeInTheDocument()
   })
 
   it("returns to idle after the reset delay", async () => {

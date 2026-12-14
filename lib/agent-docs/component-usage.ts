@@ -191,7 +191,7 @@ export function DeleteProjectButton({ onDelete }: { onDelete: () => Promise<void
   },
   "copy-button": {
     notes:
-      "CopyButton copies value to the clipboard through useCopyToClipboard and builds on Button, so it takes every Button prop (variant, size, className, disabled) and spreads the rest onto the button. With no children it is an icon button with aria-label 'Copy' (size defaults to icon); with children the text names the button and the icon stays beside it. The icon swaps to a check for about 1.6 s and 'Copied' is announced through an aria-live='polite' region. If navigator.clipboard rejects (insecure context, permission denied) it shows an X icon, announces 'Copy failed' and calls onError instead of onCopy. A consumer onClick runs first and can cancel the copy with event.preventDefault().",
+      "CopyButton copies value to the clipboard through useCopyToClipboard and builds on Button, so it takes Button props (variant, size, className, disabled) except asChild and spreads the rest onto the button. With no children it is an icon button with aria-label 'Copy' (size defaults to icon); with children the text names the button and the icon stays beside it. The icon swaps to a check for about 1.6 s and 'Copied' is announced through an aria-live='polite' region. If navigator.clipboard rejects (insecure context, permission denied) it shows an X icon, announces 'Copy failed' and calls onError instead of onCopy. A consumer onClick runs first and can cancel the copy with event.preventDefault().",
     example: `"use client"
 
 import { CopyButton } from "@/components/ui/copy-button"

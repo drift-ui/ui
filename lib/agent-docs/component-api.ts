@@ -719,13 +719,19 @@ export const COMPONENT_API: Record<string, ApiPart[]> = {
     {
       name: "CopyButton",
       description:
-        "A Button that copies a string to the clipboard, swaps its icon to a check, announces Copied and shows an error state when the clipboard rejects. It takes every Button prop, such as variant, className and disabled, and spreads the rest onto the button.",
+        "A Button that copies a string to the clipboard, swaps its icon to a check, announces Copied and shows an error state when the clipboard rejects. It takes Button props, such as variant, className and disabled, except asChild, and spreads the rest onto the button.",
       props: [
         {
           name: "value",
           type: "string",
           required: true,
           description: "The text written to the clipboard.",
+        },
+        {
+          name: "onClick",
+          type: "(event: React.MouseEvent<HTMLButtonElement>) => void",
+          description:
+            "Runs before copying. Call event.preventDefault() to cancel the copy.",
         },
         {
           name: "onCopy",

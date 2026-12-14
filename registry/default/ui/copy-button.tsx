@@ -28,7 +28,7 @@ function CopyButton({
   const { copied, copy } = useCopyToClipboard()
   const [failed, setFailed] = React.useState(false)
   const failedTimerRef = React.useRef<ReturnType<typeof setTimeout>>(undefined)
-  const hasLabel = React.Children.count(children) > 0
+  const hasLabel = React.Children.toArray(children).length > 0
 
   React.useEffect(() => () => clearTimeout(failedTimerRef.current), [])
 
@@ -52,7 +52,7 @@ function CopyButton({
     onCopy?.(value)
   }
 
-  const isCopied = copied !== null && !failed
+  const isCopied = copied === value && !failed
 
   return (
     <>
