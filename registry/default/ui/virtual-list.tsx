@@ -23,7 +23,7 @@ function anchorPosition(container: HTMLElement, offsets: number[]) {
   const index = Number(focused.dataset.index)
   const isInView =
     scrollTopToReveal(offsets, index, scrollTop, clientHeight) === scrollTop
-  return isInView ? offsets[index] : scrollTop
+  return isInView ? offsets[index]! : scrollTop
 }
 
 function VirtualRow({
@@ -40,7 +40,7 @@ function VirtualRow({
     const row = ref.current
     if (!row) return
     const observer = new ResizeObserver(([entry]) => {
-      onMeasure(rowKey, row, entry.borderBoxSize[0].blockSize)
+      onMeasure(rowKey, row, entry!.borderBoxSize[0]!.blockSize)
     })
     observer.observe(row)
     return () => observer.disconnect()
@@ -79,7 +79,7 @@ function VirtualList<T>({
     () =>
       rowOffsets(
         items.length,
-        (index) => sizes.get(getItemKey(items[index], index)) ?? estimateSize
+        (index) => sizes.get(getItemKey(items[index]!, index)) ?? estimateSize
       ),
     [items, estimateSize, getItemKey, sizes]
   )
@@ -122,7 +122,7 @@ function VirtualList<T>({
       if (!container || height === 0 || height === previous) return
       const { offsets } = latest.current
       if (
-        offsets[Number(row.dataset.index)] < anchorPosition(container, offsets)
+        offsets[Number(row.dataset.index)]! < anchorPosition(container, offsets)
       ) {
         pendingScrollDelta.current += height - previous
       }
@@ -189,7 +189,7 @@ function VirtualList<T>({
       container.clientHeight
     )
     pendingFocus.current = true
-    setActiveKey(getItemKey(items[next], next))
+    setActiveKey(getItemKey(items[next]!, next))
   }
 
   return (
@@ -213,7 +213,7 @@ function VirtualList<T>({
         style={{ height: offsets[items.length] }}
       >
         {rendered.map((index) => {
-          const key = getItemKey(items[index], index)
+          const key = getItemKey(items[index]!, index)
           return (
             <VirtualRow
               key={key}
@@ -229,7 +229,7 @@ function VirtualList<T>({
               style={{ transform: `translateY(${offsets[index]}px)` }}
               className="absolute top-0 left-0 w-full outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:ring-inset"
             >
-              {children(items[index], index)}
+              {children(items[index]!, index)}
             </VirtualRow>
           )
         })}

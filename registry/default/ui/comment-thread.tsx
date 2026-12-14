@@ -285,7 +285,7 @@ function ReactionPicker({
       onClose()
     } else if (event.key in moves && index !== -1) {
       event.preventDefault()
-      const next = (moves[event.key] + buttons.length) % buttons.length
+      const next = (moves[event.key]! + buttons.length) % buttons.length
       buttons[next]?.focus()
     }
   }

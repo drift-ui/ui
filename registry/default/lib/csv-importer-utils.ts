@@ -113,7 +113,7 @@ export function parseCsv(
         if (currentRecord.length > 1 || currentRecord[0] !== "") {
           records.push(currentRecord)
           if (records.length - 1 > maxRows) {
-            const rawHeaders = records[0]
+            const rawHeaders = records[0]!
             const headers = rawHeaders.map((h) => h.trim())
             const rows = records.slice(1, maxRows + 1).map((row) => {
               if (row.length < headers.length) {
@@ -138,7 +138,7 @@ export function parseCsv(
         if (currentRecord.length > 1 || currentRecord[0] !== "") {
           records.push(currentRecord)
           if (records.length - 1 > maxRows) {
-            const rawHeaders = records[0]
+            const rawHeaders = records[0]!
             const headers = rawHeaders.map((h) => h.trim())
             const rows = records.slice(1, maxRows + 1).map((row) => {
               if (row.length < headers.length) {
@@ -184,7 +184,7 @@ export function parseCsv(
     }
   }
 
-  const rawHeaders = records[0]
+  const rawHeaders = records[0]!
   const headers = rawHeaders.map((h) => h.trim())
   const rawRows = records.slice(1)
   const isTruncated = rawRows.length > maxRows

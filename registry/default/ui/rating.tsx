@@ -55,14 +55,14 @@ function Rating({
     switch (event.key) {
       case "ArrowRight":
       case "ArrowUp":
-        choose(options[Math.min(index + 1, options.length - 1)], from)
+        choose(options[Math.min(index + 1, options.length - 1)]!, from)
         break
       case "ArrowLeft":
       case "ArrowDown":
-        choose(options[Math.max(index - 1, 0)], from)
+        choose(options[Math.max(index - 1, 0)]!, from)
         break
       case "Home":
-        choose(options[0], from)
+        choose(options[0]!, from)
         break
       case "End":
         choose(options.at(-1)!, from)

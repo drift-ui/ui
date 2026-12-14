@@ -60,7 +60,7 @@ export function pasteRows(rows: KeyValueRow[], index: number, text: string) {
   if (entries.length === 0) return null
 
   const pasted = entries.map((entry) => createRow(entry.key, entry.value))
-  const current = rows[index]
+  const current = rows[index]!
   const replacesCurrent = current.key === "" && current.value === ""
   return [
     ...rows.slice(0, index + (replacesCurrent ? 0 : 1)),

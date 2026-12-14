@@ -174,9 +174,9 @@ export function makeZonedDate(
         if (part.type !== "literal") m[part.type] = Number(part.value)
       }
       return {
-        year: m.year,
+        year: m.year!,
         month: (m.month ?? 1) - 1,
-        day: m.day,
+        day: m.day!,
         hour: (m.hour ?? 0) % 24,
         minute: m.minute ?? 0,
         second: m.second ?? 0,

@@ -129,7 +129,7 @@ function ColorSlider({
       value={[value]}
       max={max}
       step={step}
-      onValueChange={([next]) => onValueChange(next)}
+      onValueChange={([next]) => onValueChange(next!)}
       className="relative flex h-4 w-full touch-none items-center select-none"
     >
       <SliderPrimitive.Track

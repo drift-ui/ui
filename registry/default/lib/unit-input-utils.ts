@@ -67,7 +67,7 @@ export function parseUnitText(
     )
   if (!match) return null
 
-  const amount = Number(match[1].replace(/,/g, ""))
+  const amount = Number(match[1]!.replace(/,/g, ""))
   if (!Number.isFinite(amount) || Math.abs(amount) > Number.MAX_SAFE_INTEGER)
     return null
   if (!match[2]) return { amount }
@@ -79,7 +79,7 @@ export function parseUnitText(
 // Largest unit that keeps the amount at 1 or more, for when no unit is given.
 export function bestUnit(value: number | null | undefined, units: Unit[]) {
   const sorted = [...units].sort((a, b) => a.factor - b.factor)
-  if (value === null || value === undefined || value === 0) return sorted[0]
+  if (value === null || value === undefined || value === 0) return sorted[0]!
   const magnitude = Math.abs(value)
-  return sorted.filter((unit) => magnitude >= unit.factor).at(-1) ?? sorted[0]
+  return sorted.filter((unit) => magnitude >= unit.factor).at(-1) ?? sorted[0]!
 }

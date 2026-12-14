@@ -69,7 +69,7 @@ export function getDefaultSelectedIds(
   const sorted = sortVersionsNewestFirst(versions)
   const current = resolveCurrentVersion(sorted)
   const previous = sorted.find((version) => version.id !== current?.id)
-  return previous ? [previous.id] : [sorted[0].id]
+  return previous ? [previous.id] : [sorted[0]!.id]
 }
 
 export function toggleVersionSelection(
@@ -86,8 +86,8 @@ export function toggleVersionSelection(
   }
 
   if (currentIds.length === 0) return [clickedId]
-  if (currentIds.length === 1) return [currentIds[0], clickedId]
-  return [currentIds[1], clickedId]
+  if (currentIds.length === 1) return [currentIds[0]!, clickedId]
+  return [currentIds[1]!, clickedId]
 }
 
 export function resolveComparisonPair(
@@ -112,7 +112,7 @@ export function resolveComparisonPair(
   }
 
   if (validIds.length === 1) {
-    const selected = byId.get(validIds[0])!
+    const selected = byId.get(validIds[0]!)!
     const current = resolveCurrentVersion(versions) ?? selected
     return {
       selectedIds: validIds,
@@ -121,14 +121,14 @@ export function resolveComparisonPair(
     }
   }
 
-  const first = byId.get(validIds[0])!
-  const second = byId.get(validIds[1])!
+  const first = byId.get(validIds[0]!)!
+  const second = byId.get(validIds[1]!)!
   const sorted = sortVersionsNewestFirst([first, second])
   // Oldest is base (oldValue), newest is target (newValue).
   return {
     selectedIds: validIds,
-    baseVersion: sorted[1],
-    targetVersion: sorted[0],
+    baseVersion: sorted[1]!,
+    targetVersion: sorted[0]!,
   }
 }
 
@@ -137,8 +137,8 @@ export function initialsOf(name: string): string {
   if (words.length === 0) return "?"
   const letters =
     words.length === 1
-      ? [...words[0]].slice(0, 2)
-      : [[...words[0]][0], [...words[words.length - 1]][0]]
+      ? [...words[0]!].slice(0, 2)
+      : [[...words[0]!][0], [...words[words.length - 1]!][0]]
   return letters.join("").toUpperCase()
 }
 

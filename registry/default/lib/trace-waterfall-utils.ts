@@ -69,7 +69,7 @@ export function getServiceColors(spans: Span[]): Map<string, string> {
     if (span.service && !colors.has(span.service)) {
       colors.set(
         span.service,
-        CHART_COLOR_CLASSES[colors.size % CHART_COLOR_CLASSES.length]
+        CHART_COLOR_CLASSES[colors.size % CHART_COLOR_CLASSES.length]!
       )
     }
   }
@@ -96,9 +96,9 @@ export function getSpanColorClass(
       hash |= 0
     }
     const idx = Math.abs(hash) % CHART_COLOR_CLASSES.length
-    return CHART_COLOR_CLASSES[idx]
+    return CHART_COLOR_CLASSES[idx]!
   }
-  return CHART_COLOR_CLASSES[index % CHART_COLOR_CLASSES.length]
+  return CHART_COLOR_CLASSES[index % CHART_COLOR_CLASSES.length]!
 }
 
 export function buildSpanTree(spans: Span[]): SpanNode[] {

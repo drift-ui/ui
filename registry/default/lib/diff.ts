@@ -52,9 +52,9 @@ function middleSnake(
     for (let k = -distance; k <= distance; k += 2) {
       let x =
         k === -distance ||
-        (k !== distance && forward[offset + k - 1] < forward[offset + k + 1])
-          ? forward[offset + k + 1]
-          : forward[offset + k - 1] + 1
+        (k !== distance && forward[offset + k - 1]! < forward[offset + k + 1]!)
+          ? forward[offset + k + 1]!
+          : forward[offset + k - 1]! + 1
       let y = x - k
       if (x > oldLength || y > newLength || y < 0) continue
       while (
@@ -72,7 +72,7 @@ function middleSnake(
         reverse >= 0 &&
         reverse < backward.length &&
         backward[reverse] !== -1 &&
-        x >= oldLength - backward[reverse]
+        x >= oldLength - backward[reverse]!
       ) {
         return { x: aStart + x, y: bStart + y }
       }
@@ -81,9 +81,10 @@ function middleSnake(
     for (let k = -distance; k <= distance; k += 2) {
       let x =
         k === -distance ||
-        (k !== distance && backward[offset + k - 1] < backward[offset + k + 1])
-          ? backward[offset + k + 1]
-          : backward[offset + k - 1] + 1
+        (k !== distance &&
+          backward[offset + k - 1]! < backward[offset + k + 1]!)
+          ? backward[offset + k + 1]!
+          : backward[offset + k - 1]! + 1
       let y = x - k
       if (x > oldLength || y > newLength || y < 0) continue
       while (
@@ -101,9 +102,9 @@ function middleSnake(
         ahead >= 0 &&
         ahead < forward.length &&
         forward[ahead] !== -1 &&
-        forward[ahead] >= oldLength - x
+        forward[ahead]! >= oldLength - x
       ) {
-        const splitX = forward[ahead]
+        const splitX = forward[ahead]!
         return { x: aStart + splitX, y: bStart + splitX - (delta - k) }
       }
     }
@@ -181,13 +182,13 @@ export function diffSequences(oldItems: string[], newItems: string[]): Edit[] {
   let oldIndex = 0
   let newIndex = 0
   const skipOld = () => {
-    while (oldIndex < a.length && !inNew[a[oldIndex]]) {
+    while (oldIndex < a.length && !inNew[a[oldIndex]!]) {
       edits.push("remove")
       oldIndex++
     }
   }
   const skipNew = () => {
-    while (newIndex < b.length && !inOld[b[newIndex]]) {
+    while (newIndex < b.length && !inOld[b[newIndex]!]) {
       edits.push("add")
       newIndex++
     }
@@ -240,14 +241,14 @@ export function diffWords(
     newTokens.map(keyOf)
   )) {
     if (edit === "equal") {
-      hasSharedWord ||= oldTokens[oldIndex].trim() !== ""
-      appendSegment(oldSegments, oldTokens[oldIndex++], false)
-      appendSegment(newSegments, newTokens[newIndex++], false)
+      hasSharedWord ||= oldTokens[oldIndex]!.trim() !== ""
+      appendSegment(oldSegments, oldTokens[oldIndex++]!, false)
+      appendSegment(newSegments, newTokens[newIndex++]!, false)
     } else if (edit === "remove") {
-      const token = oldTokens[oldIndex++]
+      const token = oldTokens[oldIndex++]!
       appendSegment(oldSegments, token, changed(token))
     } else {
-      const token = newTokens[newIndex++]
+      const token = newTokens[newIndex++]!
       appendSegment(newSegments, token, changed(token))
     }
   }
@@ -291,14 +292,14 @@ export function diffLines(
     if (edit === "remove") {
       removed.push({
         type: "remove",
-        text: oldLines[oldIndex++],
+        text: oldLines[oldIndex++]!,
         oldNumber: oldIndex,
         newNumber: null,
       })
     } else if (edit === "add") {
       added.push({
         type: "add",
-        text: newLines[newIndex++],
+        text: newLines[newIndex++]!,
         oldNumber: null,
         newNumber: newIndex,
       })
@@ -307,7 +308,7 @@ export function diffLines(
       const old = oldLines[oldIndex++]
       const line: DiffLine = {
         type: "equal",
-        text: newLines[newIndex++],
+        text: newLines[newIndex++]!,
         oldNumber: oldIndex,
         newNumber: newIndex,
       }
@@ -325,7 +326,7 @@ export function pairLines(lines: DiffLine[]) {
   let index = 0
 
   while (index < lines.length) {
-    const line = lines[index]
+    const line = lines[index]!
     if (line.type === "equal") {
       pairs.push({
         old:
@@ -337,8 +338,8 @@ export function pairLines(lines: DiffLine[]) {
     }
     const removed: DiffLine[] = []
     const added: DiffLine[] = []
-    for (; lines[index]?.type === "remove"; index++) removed.push(lines[index])
-    for (; lines[index]?.type === "add"; index++) added.push(lines[index])
+    for (; lines[index]?.type === "remove"; index++) removed.push(lines[index]!)
+    for (; lines[index]?.type === "add"; index++) added.push(lines[index]!)
     for (let row = 0; row < Math.max(removed.length, added.length); row++) {
       pairs.push({ old: removed[row] ?? null, new: added[row] ?? null })
     }
@@ -359,8 +360,8 @@ export function collapseUnchanged(lines: DiffLine[], contextLines: number) {
   let start = 0
   while (start < lines.length) {
     let end = start
-    const isEqual = lines[start].type === "equal"
-    while (end < lines.length && (lines[end].type === "equal") === isEqual)
+    const isEqual = lines[start]!.type === "equal"
+    while (end < lines.length && (lines[end]!.type === "equal") === isEqual)
       end++
 
     const run = lines.slice(start, end)

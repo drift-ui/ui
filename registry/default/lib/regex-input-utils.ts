@@ -456,7 +456,7 @@ export function highlightSampleText(
   let currentIndex = 0
 
   for (let i = 0; i < matches.length; i++) {
-    const m = matches[i]
+    const m = matches[i]!
     if (m.index > currentIndex) {
       segments.push({
         text: sample.slice(currentIndex, m.index),

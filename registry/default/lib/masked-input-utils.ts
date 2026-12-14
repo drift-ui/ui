@@ -35,13 +35,13 @@ export function unmaskWithDetails(
   let maskIdx = 0
 
   while (maskIdx < mask.length && valueIdx < value.length) {
-    const maskChar = mask[maskIdx]
+    const maskChar = mask[maskIdx]!
     const tokenRegex = definitions[maskChar]
 
     if (tokenRegex) {
       let found = false
       while (valueIdx < value.length) {
-        const char = value[valueIdx]
+        const char = value[valueIdx]!
         const currentIndex = valueIdx
         valueIdx++
         if (tokenRegex.test(char)) {
@@ -58,7 +58,7 @@ export function unmaskWithDetails(
     } else {
       let literalSegment = ""
       let lookahead = maskIdx
-      while (lookahead < mask.length && !definitions[mask[lookahead]]) {
+      while (lookahead < mask.length && !definitions[mask[lookahead]!]) {
         literalSegment += mask[lookahead]
         lookahead++
       }
@@ -101,14 +101,14 @@ export function applyMask(
   let rawIdx = 0
 
   for (let m = 0; m < mask.length; m++) {
-    const maskChar = mask[m]
+    const maskChar = mask[m]!
     const tokenRegex = definitions[maskChar]
 
     if (tokenRegex) {
       if (rawIdx >= raw.length) break
       let found = false
       while (rawIdx < raw.length) {
-        const char = raw[rawIdx++]
+        const char = raw[rawIdx++]!
         if (tokenRegex.test(char)) {
           formatted += char
           cleanRaw += char
@@ -148,7 +148,7 @@ export function deleteTokenPastFormatting(
 
   if (isForward) {
     for (let i = caret; i < text.length; i++) {
-      const char = text[i]
+      const char = text[i]!
       if (Object.values(definitions).some((regex) => regex.test(char))) {
         return {
           text: text.slice(0, i) + text.slice(i + 1),
@@ -161,7 +161,7 @@ export function deleteTokenPastFormatting(
     if (rawBefore.length === 0) return { text, caret }
 
     for (let i = caret - 1; i >= 0; i--) {
-      const char = text[i]
+      const char = text[i]!
       if (Object.values(definitions).some((regex) => regex.test(char))) {
         return {
           text: text.slice(0, i) + text.slice(i + 1),
@@ -196,7 +196,10 @@ export function calculateMaskCaretPosition({
 
   if (tokensBeforeCursor === 0) {
     let idx = 0
-    while (idx < nextFormatted.length && !isMaskToken(mask[idx], definitions)) {
+    while (
+      idx < nextFormatted.length &&
+      !isMaskToken(mask[idx]!, definitions)
+    ) {
       idx++
     }
     return idx
@@ -206,7 +209,7 @@ export function calculateMaskCaretPosition({
   let caretIndex = nextFormatted.length
 
   for (let i = 0; i < nextFormatted.length; i++) {
-    if (isMaskToken(mask[i], definitions)) {
+    if (isMaskToken(mask[i]!, definitions)) {
       tokenCount++
       if (tokenCount === tokensBeforeCursor) {
         caretIndex = i + 1
@@ -217,7 +220,7 @@ export function calculateMaskCaretPosition({
 
   while (
     caretIndex < nextFormatted.length &&
-    !isMaskToken(mask[caretIndex], definitions)
+    !isMaskToken(mask[caretIndex]!, definitions)
   ) {
     caretIndex++
   }
@@ -332,7 +335,7 @@ export function parseCurrency(
   let foundDecimal = false
 
   for (let i = 0; i < text.length; i++) {
-    const char = text[i]
+    const char = text[i]!
     if (char === "-") {
       isNegative = true
     } else if (char === decimal && fractionDigits > 0) {
@@ -383,7 +386,7 @@ export function formatCurrencyLive(
   let foundDecimal = false
 
   for (let i = 0; i < input.length; i++) {
-    const char = input[i]
+    const char = input[i]!
     if (char === "-") {
       isNegative = true
     } else if (char === decimal && fractionDigits > 0) {
@@ -459,7 +462,7 @@ export function deleteCurrencyDigitPastFormatting(
 
   if (isForward) {
     for (let i = caret; i < text.length; i++) {
-      if (isDigit(text[i])) {
+      if (isDigit(text[i]!)) {
         return {
           text: text.slice(0, i) + text.slice(i + 1),
           caret,
@@ -468,7 +471,7 @@ export function deleteCurrencyDigitPastFormatting(
     }
   } else {
     for (let i = caret - 1; i >= 0; i--) {
-      if (isDigit(text[i])) {
+      if (isDigit(text[i]!)) {
         return {
           text: text.slice(0, i) + text.slice(i + 1),
           caret: i,
@@ -501,7 +504,7 @@ export function calculateCurrencyCaretPosition({
 
   let digitsBefore = 0
   for (let i = 0; i < Math.min(rawCursorPos, rawInput.length); i++) {
-    if (isDigit(rawInput[i])) {
+    if (isDigit(rawInput[i]!)) {
       digitsBefore++
     }
   }
@@ -512,7 +515,7 @@ export function calculateCurrencyCaretPosition({
       return nextDec !== -1 ? nextDec + 1 : nextFormatted.length
     }
     let idx = 0
-    while (idx < nextFormatted.length && !isDigit(nextFormatted[idx])) {
+    while (idx < nextFormatted.length && !isDigit(nextFormatted[idx]!)) {
       idx++
     }
     return idx
@@ -522,7 +525,7 @@ export function calculateCurrencyCaretPosition({
   let caretIndex = nextFormatted.length
 
   for (let i = 0; i < nextFormatted.length; i++) {
-    if (isDigit(nextFormatted[i])) {
+    if (isDigit(nextFormatted[i]!)) {
       count++
       if (count === digitsBefore) {
         caretIndex = i + 1

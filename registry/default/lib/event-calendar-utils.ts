@@ -338,8 +338,8 @@ export function layoutWeekSpanEvents(
     }
   }
 
-  const weekStartKey = weekDays[0].key
-  const weekEndKey = weekDays[6].key
+  const weekStartKey = weekDays[0]!.key
+  const weekEndKey = weekDays[6]!.key
   const dayIndexByKey = new Map(weekDays.map((d, index) => [d.key, index]))
 
   type PendingSegment = {
@@ -375,7 +375,7 @@ export function layoutWeekSpanEvents(
     })
 
     for (let col = startCol; col <= clampedEnd; col++) {
-      eventsByDay[col].push(event)
+      eventsByDay[col]!.push(event)
     }
   }
 
@@ -406,7 +406,7 @@ export function layoutWeekSpanEvents(
     while (laneIndex < lanes.length) {
       let conflict = false
       for (let col = seg.startCol; col <= seg.endCol; col++) {
-        if (lanes[laneIndex][col]) {
+        if (lanes[laneIndex]![col]) {
           conflict = true
           break
         }
@@ -419,7 +419,7 @@ export function layoutWeekSpanEvents(
       lanes.push(Array(7).fill(false))
     }
     for (let col = seg.startCol; col <= seg.endCol; col++) {
-      lanes[laneIndex][col] = true
+      lanes[laneIndex]![col] = true
     }
 
     if (laneIndex < maxVisibleRows) {
@@ -555,7 +555,7 @@ function packClusterColumns<
   return cluster.map((item) => {
     let assigned = -1
     for (let col = 0; col < columnEnds.length; col++) {
-      if (columnEnds[col] <= item.startMinute) {
+      if (columnEnds[col]! <= item.startMinute) {
         assigned = col
         break
       }
@@ -595,7 +595,7 @@ export function layoutWeekEvents(
     const endParts = getZonedDateTimeParts(bounds.effectiveEnd, timeZone)
 
     for (let dayIdx = 0; dayIdx < days.length; dayIdx++) {
-      const day = days[dayIdx]
+      const day = days[dayIdx]!
       if (bounds.endKey < day.key || bounds.startKey > day.key) continue
 
       const startMinute =
@@ -609,7 +609,7 @@ export function layoutWeekEvents(
             ? endParts.hour * 60 + endParts.minute
             : MINUTES_PER_DAY
 
-      timedBuckets[dayIdx].push({ event, startMinute, endMinute })
+      timedBuckets[dayIdx]!.push({ event, startMinute, endMinute })
     }
   }
 
@@ -688,7 +688,7 @@ export function formatPeriodLabel(
       day: "numeric",
       year: "numeric",
       timeZone: tz,
-    }).formatRange(weekDays[0].date, weekDays[6].date)
+    }).formatRange(weekDays[0]!.date, weekDays[6]!.date)
   )
 }
 

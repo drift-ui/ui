@@ -55,7 +55,7 @@ function rgbToHsv({ r, g, b }: Rgb) {
 export function parseHex(value: string): Hsva | null {
   const match = HEX_PATTERN.exec(value.trim())
   if (!match) return null
-  const digits = match[1]
+  const digits = match[1]!
   const expanded =
     digits.length <= 4
       ? [...digits].map((digit) => digit + digit).join("")

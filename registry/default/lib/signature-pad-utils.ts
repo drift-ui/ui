@@ -29,15 +29,18 @@ export function nameFontSize(name: string) {
 }
 
 export function strokeToPath(stroke: SignatureStroke) {
-  const [[startX, startY], ...rest] = stroke
+  const [[startX, startY], ...rest] = stroke as [
+    SignaturePoint,
+    ...SignaturePoint[],
+  ]
   const start = `M${round(startX)} ${round(startY)}`
   if (rest.length === 0) return `${start}l.01 0`
 
   const curves = rest.slice(0, -1).map(([x, y], index) => {
-    const [nextX, nextY] = rest[index + 1]
+    const [nextX, nextY] = rest[index + 1]!
     return `Q${round(x)} ${round(y)} ${round((x + nextX) / 2)} ${round((y + nextY) / 2)}`
   })
-  const [endX, endY] = rest[rest.length - 1]
+  const [endX, endY] = rest[rest.length - 1]!
 
   return `${start}${curves.join("")}L${round(endX)} ${round(endY)}`
 }

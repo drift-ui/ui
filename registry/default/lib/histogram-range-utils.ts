@@ -123,11 +123,11 @@ export function buildHistogramBuckets({
     }
 
     if (val === max) {
-      counts[bins - 1]++
+      counts[bins - 1]!++
     } else {
       const idx = Math.floor((val - min) / stepSize)
       const clampedIdx = Math.max(0, Math.min(bins - 1, idx))
-      counts[clampedIdx]++
+      counts[clampedIdx]!++
     }
   }
 
@@ -142,7 +142,7 @@ export function buildHistogramBuckets({
   for (let i = 0; i < bins; i++) {
     const bucketStart = min + i * stepSize
     const bucketEnd = i === bins - 1 ? max : min + (i + 1) * stepSize
-    const count = counts[i]
+    const count = counts[i]!
 
     let heightPercent = 0
     if (maxBucketCount > 0 && count > 0) {

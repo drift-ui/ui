@@ -166,7 +166,7 @@ export function parseAnsi(rawText: string): AnsiSegment[] {
       : [0]
 
     for (let i = 0; i < params.length; i++) {
-      const code = params[i]
+      const code = params[i]!
       if (Number.isNaN(code)) {
         continue
       }
@@ -210,7 +210,7 @@ export function parseAnsi(rawText: string): AnsiSegment[] {
       } else if (code === 38 || code === 48) {
         const isFg = code === 38
         if (params[i + 1] === 5 && params[i + 2] !== undefined) {
-          const mapped = map256ToAnsiColor(params[i + 2])
+          const mapped = map256ToAnsiColor(params[i + 2]!)
           if (isFg) currentStyle.color = mapped
           else currentStyle.backgroundColor = mapped
           i += 2

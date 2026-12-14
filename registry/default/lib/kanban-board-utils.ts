@@ -89,7 +89,7 @@ export function reorderCardInColumn<T>(
   }
   const result = [...cards]
   const [removed] = result.splice(fromIndex, 1)
-  result.splice(toIndex, 0, removed)
+  result.splice(toIndex, 0, removed!)
   return result
 }
 
@@ -145,7 +145,7 @@ export function moveCard<T>(
     }
   }
 
-  nextBoard[fromColumnId].splice(fromIndex, 1)
+  nextBoard[fromColumnId]!.splice(fromIndex, 1)
   const targetIndex = Math.max(
     0,
     Math.min(toIndex, nextBoard[toColumnId].length)
@@ -221,14 +221,14 @@ export function getKeyboardMoveTarget(
     }
     case "ArrowLeft": {
       if (colIndex <= 0) return null
-      const targetCol = columns[colIndex - 1]
+      const targetCol = columns[colIndex - 1]!
       const targetCards = board[targetCol.id] ?? []
       const targetIndex = Math.min(currentIndex, targetCards.length)
       return { targetColumnId: targetCol.id, targetIndex }
     }
     case "ArrowRight": {
       if (colIndex >= columns.length - 1) return null
-      const targetCol = columns[colIndex + 1]
+      const targetCol = columns[colIndex + 1]!
       const targetCards = board[targetCol.id] ?? []
       const targetIndex = Math.min(currentIndex, targetCards.length)
       return { targetColumnId: targetCol.id, targetIndex }

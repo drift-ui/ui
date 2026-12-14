@@ -45,13 +45,13 @@ export function tokenizeQuery(query: string): QueryToken[] {
   const tokens: QueryToken[] = []
   let index = 0
   while (index < query.length) {
-    if (/\s/.test(query[index])) {
+    if (/\s/.test(query[index]!)) {
       index++
       continue
     }
     const start = index
     let quoted = false
-    while (index < query.length && (quoted || !/\s/.test(query[index]))) {
+    while (index < query.length && (quoted || !/\s/.test(query[index]!))) {
       if (quoted && query[index] === "\\") index++
       else if (query[index] === '"') quoted = !quoted
       index++
@@ -94,7 +94,7 @@ export function parseQueryTerm(
 ): Omit<Filter, "id"> | null {
   const match = TERM.exec(term)
   if (!match) return null
-  const [, minus, key, raw] = match
+  const [, minus = "", key = "", raw = ""] = match
   const field = findField(fields, key)
   if (!field) return null
   const negated = minus === "-"
@@ -112,8 +112,8 @@ export function parseQueryTerm(
 
   if (ordered) {
     if (/^[<>]=/.test(raw)) return null
-    const comparator = /^[<>=]/.test(raw) ? raw[0] : ""
-    const [value] = readValues(raw.slice(comparator.length), false)
+    const comparator = /^[<>=]/.test(raw) ? raw[0]! : ""
+    const value = readValues(raw.slice(comparator.length), false)[0]!
     if (field.type === "number") {
       const operator =
         comparator === ">" ? "gt" : comparator === "<" ? "lt" : "eq"
@@ -121,7 +121,7 @@ export function parseQueryTerm(
     }
     if (comparator === ">") return { fieldId, operator: "after", value }
     if (comparator === "<") return { fieldId, operator: "before", value }
-    const [from, to = from] = value.split("..")
+    const [from = "", to = from] = value.split("..")
     return { fieldId, operator: "between", value: [from, to] }
   }
 
@@ -134,7 +134,7 @@ export function parseQueryTerm(
     return {
       fieldId,
       operator: negated ? "not-contains" : "contains",
-      value: readValues(raw.slice(1, -1), false)[0],
+      value: readValues(raw.slice(1, -1), false)[0]!,
     }
   }
   const values = readValues(raw, true)
@@ -145,7 +145,7 @@ export function parseQueryTerm(
       value: values.filter(Boolean),
     }
   }
-  return { fieldId, operator: negated ? "is-not" : "is", value: values[0] }
+  return { fieldId, operator: negated ? "is-not" : "is", value: values[0]! }
 }
 
 export function parseQuery(query: string, fields: FilterField[]) {
@@ -231,14 +231,14 @@ export function suggestQuery(
       }))
   }
 
-  const [, minus, key, raw] = match
+  const [, minus = "", key = "", raw = ""] = match
   const field = findField(fields, key)
   if (!field?.options || field.type === "date" || field.type === "number") {
     return []
   }
   const listStart = raw.lastIndexOf(",") + 1
   const chosen = new Set(readValues(raw.slice(0, listStart), true))
-  const typed = readValues(raw.slice(listStart), false)[0]
+  const typed = readValues(raw.slice(listStart), false)[0]!
   const before = `${minus}${field.id}:${raw.slice(0, listStart)}`
   const spacer = /\s/.test(query[end] ?? "") ? "" : " "
   return field.options

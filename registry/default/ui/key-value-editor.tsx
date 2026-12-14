@@ -108,7 +108,7 @@ function KeyValueEditor({
     if (event.key !== "Enter" || event.nativeEvent.isComposing) return
     event.preventDefault()
     if (index === rows.length - 1) addRow()
-    else focusTarget(rows[index + 1].id)
+    else focusTarget(rows[index + 1]!.id)
   }
 
   function handlePaste(

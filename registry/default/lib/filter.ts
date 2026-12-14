@@ -116,7 +116,7 @@ export function createFilter(field: FilterField): Filter {
   return {
     id: generateId(),
     fieldId: field.id,
-    operator: OPERATORS_BY_TYPE[field.type][0],
+    operator: OPERATORS_BY_TYPE[field.type][0]!,
     value: "",
   }
 }
@@ -505,7 +505,7 @@ function parseItem(itemStr: string, depth = 0): FilterItem | null {
   if (groupMatch) {
     if (depth >= MAX_PARSE_DEPTH) return null
     const conjunction = groupMatch[1] as FilterConjunction
-    const inner = groupMatch[2]
+    const inner = groupMatch[2]!
     const children = splitTopLevel(inner)
       .map((child) => parseItem(child, depth + 1))
       .filter((item): item is FilterItem => item !== null)

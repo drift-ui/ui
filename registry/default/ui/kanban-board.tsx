@@ -114,7 +114,7 @@ export function KanbanBoard<T = Record<string, unknown>>({
     for (const col of columns) {
       const cards = board[col.id] ?? []
       if (cards.length > 0) {
-        activeTabStopId = getCardId(cards[0], 0)
+        activeTabStopId = getCardId(cards[0]!, 0)
         break
       }
     }
@@ -295,21 +295,21 @@ export function KanbanBoard<T = Record<string, unknown>>({
         }
       } else if (event.key === "ArrowLeft" && colIdx > 0) {
         event.preventDefault()
-        const prevCol = columns[colIdx - 1]
+        const prevCol = columns[colIdx - 1]!
         const prevCards = board[prevCol.id] ?? []
         if (prevCards.length > 0) {
           const targetIdx = Math.min(index, prevCards.length - 1)
-          const id = getCardId(prevCards[targetIdx], targetIdx)
+          const id = getCardId(prevCards[targetIdx]!, targetIdx)
           setFocusedCardId(id)
           cardElementsRef.current.get(id)?.focus()
         }
       } else if (event.key === "ArrowRight" && colIdx < columns.length - 1) {
         event.preventDefault()
-        const nextCol = columns[colIdx + 1]
+        const nextCol = columns[colIdx + 1]!
         const nextCards = board[nextCol.id] ?? []
         if (nextCards.length > 0) {
           const targetIdx = Math.min(index, nextCards.length - 1)
-          const id = getCardId(nextCards[targetIdx], targetIdx)
+          const id = getCardId(nextCards[targetIdx]!, targetIdx)
           setFocusedCardId(id)
           cardElementsRef.current.get(id)?.focus()
         }

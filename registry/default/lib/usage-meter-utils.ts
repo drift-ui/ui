@@ -98,7 +98,7 @@ export function calculateSegments(
     const percentage =
       range > 0 ? calculatePercentage(val, safeMax, 2, safeMin) : 0
     const share = total > 0 ? calculatePercentage(val, total, 2, 0) : 0
-    const color = seg.color ?? palette[idx % palette.length]
+    const color = seg.color ?? palette[idx % palette.length]!
 
     return {
       ...seg,

@@ -120,7 +120,7 @@ export function getRangeError(
   dayRanges: TimeRange[],
   index: number
 ): string | null {
-  const range = dayRanges[index]
+  const range = dayRanges[index]!
   const start = toMinutes(range.start)
   const end = toMinutes(range.end)
   if (start === null || end === null) return "Enter a start and end time"

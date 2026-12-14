@@ -95,7 +95,7 @@ function getDisplayValue(field: FilterField, filter: Filter): string {
       .filter(Boolean)
 
     if (labels.length === 0) return ""
-    if (labels.length === 1) return labels[0]
+    if (labels.length === 1) return labels[0]!
     if (labels.length === 2) return `${labels[0]}, ${labels[1]}`
     return `${labels[0]} + ${labels.length - 1} more`
   }
