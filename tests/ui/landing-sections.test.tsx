@@ -7,6 +7,7 @@ import { CatalogBand } from "@/components/landing/catalog-band"
 import { ClosingCta } from "@/components/landing/closing-cta"
 import { CommunitySection } from "@/components/landing/community-section"
 import { CopyCommand } from "@/components/landing/copy-command"
+import { FlagshipSection } from "@/components/landing/flagship-section"
 import { Hero } from "@/components/landing/hero"
 import { InstallSection } from "@/components/landing/install-section"
 import { buildAgentPrompt } from "@/lib/agent-docs/build-docs"
@@ -90,6 +91,30 @@ describe("CatalogBand", () => {
     expect(tile).toHaveTextContent(
       new RegExp(`${flagship?.name}.*and ${inputs.length - 5} more`)
     )
+  })
+})
+
+describe("FlagshipSection", () => {
+  it("gives every flagship a tab and links the selected one", async () => {
+    const user = userEvent.setup()
+    const flagships = CATALOG.filter((entry) => entry.isFlagship)
+    const last = flagships.at(-1)
+    render(<FlagshipSection />)
+
+    expect(screen.getAllByRole("tab")).toHaveLength(flagships.length)
+    expect(
+      screen.getByRole("link", {
+        name: `Docs and source for ${flagships[0]?.name}`,
+      })
+    ).toHaveAttribute("href", `/components/${flagships[0]?.slug}`)
+
+    await user.click(
+      screen.getByRole("tab", { name: new RegExp(last?.name ?? "") })
+    )
+
+    expect(
+      screen.getByRole("link", { name: `Docs and source for ${last?.name}` })
+    ).toHaveAttribute("href", `/components/${last?.slug}`)
   })
 })
 
