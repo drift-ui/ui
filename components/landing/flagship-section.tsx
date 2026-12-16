@@ -20,8 +20,6 @@ export function FlagshipSection() {
   const groupId = useId()
   const [active, setActive] = useState(FLAGSHIPS[0]?.slug ?? "")
 
-  if (FLAGSHIPS.length === 0) return null
-
   return (
     <section
       id="flagships"
@@ -41,7 +39,7 @@ export function FlagshipSection() {
         <LayoutGroup id={groupId}>
           <TabsPrimitive.List
             aria-label="Flagship components"
-            className="-mx-1 flex scrollbar-none gap-1 overflow-x-auto px-1 lg:mx-0 lg:flex-col lg:overflow-visible lg:px-0"
+            className="flex flex-col gap-1"
           >
             {FLAGSHIPS.map((entry) => (
               <TabsPrimitive.Trigger
@@ -49,7 +47,7 @@ export function FlagshipSection() {
                 value={entry.slug}
                 aria-label={entry.name}
                 aria-describedby={`${groupId}-${entry.slug}`}
-                className="group relative isolate flex shrink-0 flex-col items-start gap-1 rounded-xl px-4 py-3 text-left outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 lg:shrink"
+                className="group relative isolate flex flex-col items-start gap-1 rounded-xl px-4 py-3 text-left outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
               >
                 {entry.slug === active && (
                   <ActivePill
@@ -57,7 +55,7 @@ export function FlagshipSection() {
                     className="rounded-xl border bg-card"
                   />
                 )}
-                <span className="font-display text-lg font-medium tracking-tight whitespace-nowrap text-muted-foreground transition-colors group-hover:text-foreground group-data-[state=active]:text-foreground">
+                <span className="font-display text-lg font-medium tracking-tight text-muted-foreground transition-colors group-hover:text-foreground group-data-[state=active]:text-foreground">
                   {entry.name}
                 </span>
                 <span

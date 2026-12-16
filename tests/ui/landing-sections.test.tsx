@@ -95,26 +95,64 @@ describe("CatalogBand", () => {
 })
 
 describe("FlagshipSection", () => {
+  const flagships = CATALOG.filter((entry) => entry.isFlagship)
+
+  function docsLink(name = "") {
+    return screen.getByRole("link", { name: `Docs and source for ${name}` })
+  }
+
   it("gives every flagship a tab and links the selected one", async () => {
     const user = userEvent.setup()
-    const flagships = CATALOG.filter((entry) => entry.isFlagship)
     const last = flagships.at(-1)
     render(<FlagshipSection />)
 
-    expect(screen.getAllByRole("tab")).toHaveLength(flagships.length)
     expect(
-      screen.getByRole("link", {
-        name: `Docs and source for ${flagships[0]?.name}`,
-      })
-    ).toHaveAttribute("href", `/components/${flagships[0]?.slug}`)
-
-    await user.click(
-      screen.getByRole("tab", { name: new RegExp(last?.name ?? "") })
+      screen.getAllByRole("tab").map((tab) => tab.getAttribute("aria-label"))
+    ).toEqual(flagships.map((entry) => entry.name))
+    expect(docsLink(flagships[0]?.name)).toHaveAttribute(
+      "href",
+      `/components/${flagships[0]?.slug}`
     )
 
+    await user.click(screen.getByRole("tab", { name: last?.name }))
+
+    expect(screen.getByRole("tab", { name: last?.name })).toHaveAttribute(
+      "aria-selected",
+      "true"
+    )
+    expect(docsLink(last?.name)).toHaveAttribute(
+      "href",
+      `/components/${last?.slug}`
+    )
     expect(
-      screen.getByRole("link", { name: `Docs and source for ${last?.name}` })
-    ).toHaveAttribute("href", `/components/${last?.slug}`)
+      screen.getAllByRole("link", { name: /^Docs and source/ })
+    ).toHaveLength(1)
+  })
+
+  it("moves between flagships with the arrow keys", async () => {
+    const user = userEvent.setup()
+    const [first, second] = flagships
+    render(<FlagshipSection />)
+
+    await user.click(screen.getByRole("tab", { name: first?.name }))
+    await user.keyboard("{ArrowDown}")
+
+    expect(screen.getByRole("tab", { name: second?.name })).toHaveFocus()
+    expect(screen.getByRole("tab", { name: second?.name })).toHaveAttribute(
+      "aria-selected",
+      "true"
+    )
+    expect(docsLink(second?.name)).toBeInTheDocument()
+  })
+
+  it("describes each tab with its catalog description", () => {
+    render(<FlagshipSection />)
+
+    for (const entry of flagships) {
+      expect(
+        screen.getByRole("tab", { name: entry.name })
+      ).toHaveAccessibleDescription(entry.description)
+    }
   })
 })
 
