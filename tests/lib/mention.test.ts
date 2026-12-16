@@ -118,6 +118,7 @@ describe("deleteMention", () => {
     expect(deleteMention(text, ranges, 7, "backward")).toEqual({
       text: "cc  ok",
       caret: 3,
+      removed: "@ana",
     })
   })
 
@@ -125,6 +126,7 @@ describe("deleteMention", () => {
     expect(deleteMention(text, ranges, 3, "forward")).toEqual({
       text: "cc  ok",
       caret: 3,
+      removed: "@ana",
     })
   })
 

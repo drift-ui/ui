@@ -54,7 +54,6 @@ function MentionTextarea({
 }) {
   const listId = React.useId()
   const textareaRef = React.useRef<HTMLTextAreaElement>(null)
-  const isComposingRef = React.useRef(false)
   const steppedRef = React.useRef(false)
   const triggersRef = React.useRef(triggers)
   React.useLayoutEffect(() => {
@@ -74,6 +73,13 @@ function MentionTextarea({
     () => new Set()
   )
   const [result, setResult] = React.useState<SearchResult | null>(null)
+  const [composition, setComposition] = React.useState<{
+    keepOpen: boolean
+  } | null>(null)
+  const [announcement, setAnnouncement] = React.useState({ id: 0, text: "" })
+  const announce = (text: string) =>
+    setAnnouncement((previous) => ({ id: previous.id + 1, text }))
+  const [listAnnouncement, setListAnnouncement] = React.useState("")
 
   // Static options and anything picked from a search count as mentions. Keyed
   // on content, so an inline triggers object doesn't redo the scan each render.
@@ -110,7 +116,8 @@ function MentionTextarea({
   const isOpen =
     mention !== null &&
     mention.start !== dismissedStart &&
-    (isSearch || options.length > 0)
+    (isSearch || options.length > 0) &&
+    (composition === null || composition.keepOpen)
   const activeIndex = Math.min(
     highlightedIndex,
     Math.max(0, options.length - 1)
@@ -200,6 +207,8 @@ function MentionTextarea({
       )
       if (next) {
         event.preventDefault()
+        announce(`Removed ${next.removed}`)
+        setListAnnouncement("")
         commit(next)
         return
       }
@@ -239,7 +248,7 @@ function MentionTextarea({
     if (selectionStart === selectionEnd && selectionStart === caret) return
     const stepped = steppedRef.current
     steppedRef.current = false
-    if (isComposingRef.current) {
+    if (composition) {
       setCaret(selectionStart)
       return
     }
@@ -275,6 +284,16 @@ function MentionTextarea({
         : isSearch && options.length === 0
           ? "No results"
           : ""
+  const nextListAnnouncement = !isOpen
+    ? ""
+    : status === "loading"
+      ? listAnnouncement
+      : statusMessage ||
+        `${options.length} suggestion${options.length === 1 ? "" : "s"}`
+  if (nextListAnnouncement !== listAnnouncement) {
+    setListAnnouncement(nextListAnnouncement)
+    announce(nextListAnnouncement)
+  }
 
   const textareaProps = {
     ref: textareaRef,
@@ -294,11 +313,11 @@ function MentionTextarea({
     onCompositionStart: (
       event: React.CompositionEvent<HTMLTextAreaElement>
     ) => {
-      isComposingRef.current = true
+      setComposition({ keepOpen: isOpen })
       onCompositionStart?.(event)
     },
     onCompositionEnd: (event: React.CompositionEvent<HTMLTextAreaElement>) => {
-      isComposingRef.current = false
+      setComposition(null)
       // The caret wasn't snapped during the composition, so snap it now.
       normalizeSelection(event.currentTarget)
       onCompositionEnd?.(event)
@@ -308,7 +327,7 @@ function MentionTextarea({
       onPointerDown?.(event)
     },
     onBlur: (event: React.FocusEvent<HTMLTextAreaElement>) => {
-      isComposingRef.current = false
+      setComposition(null)
       onBlur?.(event)
     },
     className: cn(
@@ -323,7 +342,7 @@ function MentionTextarea({
   // announcements aren't lost when the popup mounts or closes.
   const announcer = (
     <span role="status" className="sr-only">
-      {isOpen ? statusMessage : ""}
+      <span key={announcement.id}>{announcement.text}</span>
     </span>
   )
 
