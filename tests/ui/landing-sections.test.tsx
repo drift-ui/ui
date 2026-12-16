@@ -145,6 +145,14 @@ describe("FlagshipSection", () => {
     expect(docsLink(second?.name)).toBeInTheDocument()
   })
 
+  it("puts each preview inside the showcase theme scope", () => {
+    const { container } = render(<FlagshipSection />)
+
+    expect(
+      container.querySelectorAll('[role="tabpanel"] [data-theme-scope]')
+    ).toHaveLength(1)
+  })
+
   it("describes each tab with its catalog description", () => {
     render(<FlagshipSection />)
 

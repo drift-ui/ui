@@ -83,18 +83,23 @@ export function FlagshipSection() {
               </span>
               <IntentLink
                 href={`/components/${entry.slug}`}
+                aria-label={`Docs and source for ${entry.name}`}
                 className="group flex items-center gap-1.5 rounded-md text-sm font-medium text-brand outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
               >
                 Docs and source
-                <span className="sr-only"> for {entry.name}</span>
                 <ArrowRightIcon className="size-3.5 transition-transform group-hover:translate-x-0.5" />
               </IntentLink>
             </div>
-            <LazyMount className="flex min-h-80 w-full items-center-safe p-4 sm:min-h-[28rem] sm:p-8">
-              <PreviewStage entry={entry}>
-                <Demo demo={{ slug: entry.slug, library: "radix" }} />
-              </PreviewStage>
-            </LazyMount>
+            <div
+              data-theme-scope
+              className="flex min-h-80 items-center-safe bg-background p-4 font-sans text-foreground sm:min-h-[28rem] sm:p-8"
+            >
+              <LazyMount className="w-full">
+                <PreviewStage entry={entry}>
+                  <Demo demo={{ slug: entry.slug, library: "radix" }} />
+                </PreviewStage>
+              </LazyMount>
+            </div>
           </TabsPrimitive.Content>
         ))}
       </TabsPrimitive.Root>
