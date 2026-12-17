@@ -2351,6 +2351,19 @@ export const COMPONENT_API: Record<string, ApiPart[]> = {
           description:
             "Milliseconds to wait after typing stops before calling a MentionSearch.",
         },
+        {
+          name: "mentionClassName",
+          type: "string",
+          default: '"rounded-sm bg-primary/10 text-primary"',
+          description:
+            "Classes for each mention, drawn in an aria-hidden mirror behind the transparent textarea. Use colors and backgrounds only: padding, borders or a different font weight would move the text away from the caret.",
+        },
+        {
+          name: "className",
+          type: "string",
+          description:
+            "Applied to both the textarea and the mirror so padding, font size and max height match. Both sit in a full-width grid wrapper, so put width and layout classes such as max-w-md or flex-1 on a parent.",
+        },
       ],
       rest: "<textarea>",
     },

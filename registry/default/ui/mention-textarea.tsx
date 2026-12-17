@@ -23,6 +23,9 @@ import {
   PopoverContent,
 } from "@/registry/default/ui/popover"
 
+const FIELD_CLASS_NAME =
+  "col-start-1 row-start-1 min-h-16 w-full rounded-box border px-3 py-2 text-base break-words whitespace-pre-wrap [scrollbar-gutter:stable] md:text-sm"
+
 type SearchResult = {
   key: string
   status: "done" | "error"
@@ -40,7 +43,9 @@ function MentionTextarea({
   onCompositionEnd,
   onBlur,
   onPointerDown,
+  onScroll,
   className,
+  mentionClassName,
   ...props
 }: Omit<
   React.ComponentProps<"textarea">,
@@ -51,9 +56,11 @@ function MentionTextarea({
   onValueChange?: (value: string) => void
   triggers: Record<string, MentionSource>
   searchDelay?: number
+  mentionClassName?: string
 }) {
   const listId = React.useId()
   const textareaRef = React.useRef<HTMLTextAreaElement>(null)
+  const mirrorRef = React.useRef<HTMLDivElement>(null)
   const steppedRef = React.useRef(false)
   const triggersRef = React.useRef(triggers)
   React.useLayoutEffect(() => {
@@ -331,13 +338,60 @@ function MentionTextarea({
       setComposition(null)
       onBlur?.(event)
     },
+    onScroll: (event: React.UIEvent<HTMLTextAreaElement>) => {
+      if (mirrorRef.current) {
+        mirrorRef.current.scrollTop = event.currentTarget.scrollTop
+        mirrorRef.current.scrollLeft = event.currentTarget.scrollLeft
+      }
+      onScroll?.(event)
+    },
     className: cn(
-      "flex field-sizing-content min-h-16 w-full rounded-box border border-input bg-transparent px-3 py-2 text-base shadow-control transition-[color,box-shadow] outline-none placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50 md:text-sm dark:bg-input/30",
+      FIELD_CLASS_NAME,
+      "flex field-sizing-content border-input shadow-control transition-[color,box-shadow] outline-none placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50",
       "focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50",
-      className
+      className,
+      "bg-transparent caret-foreground selection:bg-primary/20 dark:bg-transparent",
+      composition === null && "text-transparent selection:text-transparent"
     ),
     ...props,
   } as const
+
+  const segments: React.ReactNode[] = []
+  let segmentStart = 0
+  for (const range of ranges) {
+    segments.push(
+      text.slice(segmentStart, range.start),
+      <span
+        key={range.start}
+        data-slot="mention-textarea-mention"
+        className={cn(
+          "rounded-sm bg-primary/10 text-primary",
+          mentionClassName
+        )}
+      >
+        {text.slice(range.start, range.end)}
+      </span>
+    )
+    segmentStart = range.end
+  }
+  segments.push(`${text.slice(segmentStart)}\u200b`)
+
+  const mirror = (
+    <div
+      ref={mirrorRef}
+      aria-hidden
+      data-slot="mention-textarea-mirror"
+      className={cn(
+        FIELD_CLASS_NAME,
+        "pointer-events-none overflow-hidden bg-transparent dark:bg-input/30",
+        className,
+        "border-transparent shadow-none",
+        props.disabled && "opacity-50"
+      )}
+    >
+      {segments}
+    </div>
+  )
 
   // Lives outside the popup so it exists before the first message and
   // announcements aren't lost when the popup mounts or closes.
@@ -393,9 +447,12 @@ function MentionTextarea({
         if (!open && mention) setDismissedStart(mention.start)
       }}
     >
-      <PopoverAnchor asChild>
-        <textarea {...textareaProps} />
-      </PopoverAnchor>
+      <div data-slot="mention-textarea-field" className="grid w-full">
+        {mirror}
+        <PopoverAnchor asChild>
+          <textarea {...textareaProps} />
+        </PopoverAnchor>
+      </div>
       {announcer}
       <PopoverContent
         align="start"
