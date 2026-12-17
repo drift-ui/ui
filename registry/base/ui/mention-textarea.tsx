@@ -42,6 +42,7 @@ function MentionTextarea({
   onScroll,
   className,
   mentionClassName,
+  style,
   ...props
 }: Omit<
   React.ComponentProps<"textarea">,
@@ -347,8 +348,9 @@ function MentionTextarea({
       "focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50",
       className,
       "bg-transparent caret-foreground selection:bg-primary/20 dark:bg-transparent",
-      composition === null && "text-transparent selection:text-transparent"
+      composition === null && "selection:text-transparent"
     ),
+    style: composition === null ? { ...style, color: "transparent" } : style,
     ...props,
   } as const
 
@@ -377,6 +379,7 @@ function MentionTextarea({
       ref={mirrorRef}
       aria-hidden
       data-slot="mention-textarea-mirror"
+      style={style}
       className={cn(
         FIELD_CLASS_NAME,
         "pointer-events-none overflow-hidden bg-transparent dark:bg-input/30",

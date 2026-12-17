@@ -461,7 +461,8 @@ describe("MentionTextarea", () => {
       "#ops",
     ])
     expect(mentions[0]).toHaveClass("text-chart-2")
-    expect(textarea()).toHaveClass("text-transparent", "caret-foreground")
+    expect(textarea()).toHaveClass("caret-foreground")
+    expect(textarea()).toHaveStyle({ color: "rgba(0, 0, 0, 0)" })
 
     await user.type(textarea(), " cc @tom{Enter}")
     expect(mirror.textContent).toBe("hi @noor and #ops cc @tomasz \u200b")
@@ -520,10 +521,10 @@ describe("MentionTextarea", () => {
     render(<MentionTextarea aria-label="Comment" triggers={TRIGGERS} />)
 
     fireEvent.compositionStart(textarea())
-    expect(textarea()).not.toHaveClass("text-transparent")
+    expect(textarea().style.color).toBe("")
 
     fireEvent.compositionEnd(textarea())
-    expect(textarea()).toHaveClass("text-transparent")
+    expect(textarea().style.color).toBe("transparent")
   })
 
   it("dims the mirror when disabled", () => {
@@ -537,5 +538,22 @@ describe("MentionTextarea", () => {
     )
 
     expect(textarea().previousElementSibling).toHaveClass("opacity-50")
+  })
+
+  it("gives the mirror the same inline style and keeps the textarea text hidden", () => {
+    render(
+      <MentionTextarea
+        aria-label="Comment"
+        triggers={TRIGGERS}
+        defaultValue="hi @noor"
+        style={{ padding: "20px", color: "rgb(255, 0, 0)" }}
+      />
+    )
+    const mirror = textarea().previousElementSibling as HTMLElement
+
+    expect(mirror.style.padding).toBe("20px")
+    expect(mirror.style.color).toBe("rgb(255, 0, 0)")
+    expect(textarea().style.padding).toBe("20px")
+    expect(textarea().style.color).toBe("transparent")
   })
 })
