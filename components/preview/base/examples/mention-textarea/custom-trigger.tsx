@@ -10,11 +10,12 @@ const TRIGGERS = {
 
 export function MentionTextareaCustomTriggerPreview() {
   return (
-    <MentionTextarea
-      aria-label="Issue comment"
-      placeholder="Type / for commands"
-      triggers={TRIGGERS}
-      className="max-w-md"
-    />
+    <div className="w-full max-w-md">
+      <MentionTextarea
+        aria-label="Issue comment"
+        placeholder="Type / for commands"
+        triggers={TRIGGERS}
+      />
+    </div>
   )
 }

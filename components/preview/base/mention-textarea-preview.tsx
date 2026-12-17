@@ -17,12 +17,13 @@ const MENTION_TRIGGERS = {
 export function MentionTextareaPreview() {
   return (
     <>
-      <MentionTextarea
-        aria-label="Comment"
-        placeholder="Type @ to mention someone or # for a channel"
-        triggers={MENTION_TRIGGERS}
-        className="max-w-md"
-      />
+      <div className="w-full max-w-md">
+        <MentionTextarea
+          aria-label="Comment"
+          placeholder="Type @ to mention someone or # for a channel"
+          triggers={MENTION_TRIGGERS}
+        />
+      </div>
     </>
   )
 }

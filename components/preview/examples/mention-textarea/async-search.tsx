@@ -34,11 +34,12 @@ function searchPeople(query: string, { signal }: { signal: AbortSignal }) {
 
 export function MentionTextareaAsyncSearchPreview() {
   return (
-    <MentionTextarea
-      aria-label="Comment"
-      placeholder="Type @ to search people, or @fail"
-      triggers={{ "@": searchPeople }}
-      className="max-w-md"
-    />
+    <div className="w-full max-w-md">
+      <MentionTextarea
+        aria-label="Comment"
+        placeholder="Type @ to search people, or @fail"
+        triggers={{ "@": searchPeople }}
+      />
+    </div>
   )
 }

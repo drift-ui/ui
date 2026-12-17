@@ -438,4 +438,140 @@ describe("MentionTextarea", () => {
     fireEvent.compositionEnd(textarea())
     expect(screen.queryByRole("listbox")).not.toBeInTheDocument()
   })
+
+  it("draws mentions in a mirror behind the textarea", async () => {
+    const user = userEvent.setup()
+    render(
+      <MentionTextarea
+        aria-label="Comment"
+        triggers={TRIGGERS}
+        defaultValue="hi @noor and #ops"
+        mentionClassName="text-chart-2"
+      />
+    )
+    const mirror = textarea().previousElementSibling!
+
+    expect(mirror).toHaveAttribute("aria-hidden", "true")
+    expect(mirror.textContent).toBe("hi @noor and #ops\u200b")
+    const mentions = mirror.querySelectorAll(
+      '[data-slot="mention-textarea-mention"]'
+    )
+    expect([...mentions].map((mention) => mention.textContent)).toEqual([
+      "@noor",
+      "#ops",
+    ])
+    expect(mentions[0]).toHaveClass("text-chart-2")
+    expect(textarea()).toHaveClass("caret-foreground")
+    expect(textarea()).toHaveStyle({ color: "rgba(0, 0, 0, 0)" })
+
+    await user.type(textarea(), " cc @tom{Enter}")
+    expect(mirror.textContent).toBe("hi @noor and #ops cc @tomasz \u200b")
+    expect(
+      mirror.querySelectorAll('[data-slot="mention-textarea-mention"]')
+    ).toHaveLength(3)
+  })
+
+  it("wraps and sizes the mirror with the same classes as the textarea", () => {
+    render(
+      <MentionTextarea
+        aria-label="Comment"
+        triggers={TRIGGERS}
+        defaultValue={`${"long words that wrap ".repeat(40)}@noor`}
+        className="max-h-24 px-4"
+      />
+    )
+    const mirror = textarea().previousElementSibling!
+
+    for (const element of [mirror, textarea()]) {
+      expect(element).toHaveClass(
+        "max-h-24",
+        "px-4",
+        "whitespace-pre-wrap",
+        "break-words",
+        "[scrollbar-gutter:stable]"
+      )
+    }
+    expect(mirror).toHaveClass("border-transparent", "overflow-hidden")
+    expect(textarea().parentElement).toHaveClass("grid", "w-full")
+  })
+
+  it("scrolls the mirror with the textarea in a long value", () => {
+    const onScroll = vi.fn()
+    render(
+      <MentionTextarea
+        aria-label="Comment"
+        triggers={TRIGGERS}
+        defaultValue={`${"line\n".repeat(60)}@noor`}
+        className="max-h-24"
+        onScroll={onScroll}
+      />
+    )
+    const mirror = textarea().previousElementSibling!
+
+    textarea().scrollTop = 480
+    textarea().scrollLeft = 3
+    fireEvent.scroll(textarea())
+
+    expect(mirror.scrollTop).toBe(480)
+    expect(mirror.scrollLeft).toBe(3)
+    expect(onScroll).toHaveBeenCalledTimes(1)
+  })
+
+  it("shows the textarea text while an IME composes", () => {
+    render(<MentionTextarea aria-label="Comment" triggers={TRIGGERS} />)
+
+    fireEvent.compositionStart(textarea())
+    expect(textarea().style.color).toBe("")
+
+    fireEvent.compositionEnd(textarea())
+    expect(textarea().style.color).toBe("transparent")
+  })
+
+  it("dims the mirror when disabled", () => {
+    render(
+      <MentionTextarea
+        aria-label="Comment"
+        triggers={TRIGGERS}
+        defaultValue="hi @noor"
+        disabled
+      />
+    )
+
+    expect(textarea().previousElementSibling).toHaveClass("opacity-50")
+  })
+
+  it("gives the mirror the same inline style and keeps the textarea text hidden", () => {
+    render(
+      <MentionTextarea
+        aria-label="Comment"
+        triggers={TRIGGERS}
+        defaultValue="hi @noor"
+        style={{ padding: "20px", color: "rgb(255, 0, 0)" }}
+      />
+    )
+    const mirror = textarea().previousElementSibling as HTMLElement
+
+    expect(mirror.style.padding).toBe("20px")
+    expect(mirror.style.color).toBe("rgb(255, 0, 0)")
+    expect(textarea().style.padding).toBe("20px")
+    expect(textarea().style.color).toBe("transparent")
+  })
+
+  it("gives the mirror the textarea's direction, language and wrapping", () => {
+    render(
+      <MentionTextarea
+        aria-label="Comment"
+        triggers={TRIGGERS}
+        dir="rtl"
+        lang="ja"
+        wrap="off"
+      />
+    )
+    const mirror = textarea().previousElementSibling!
+
+    expect(mirror).toHaveAttribute("dir", "rtl")
+    expect(mirror).toHaveAttribute("lang", "ja")
+    expect(mirror).toHaveClass("whitespace-pre")
+    expect(mirror).not.toHaveClass("whitespace-pre-wrap")
+  })
 })
