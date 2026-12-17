@@ -379,13 +379,16 @@ function MentionTextarea({
       ref={mirrorRef}
       aria-hidden
       data-slot="mention-textarea-mirror"
+      dir={props.dir}
+      lang={props.lang}
       style={style}
       className={cn(
         FIELD_CLASS_NAME,
         "pointer-events-none overflow-hidden bg-transparent dark:bg-input/30",
         className,
         "border-transparent shadow-none",
-        props.disabled && "opacity-50"
+        props.disabled && "opacity-50",
+        props.wrap === "off" && "whitespace-pre"
       )}
     >
       {segments}

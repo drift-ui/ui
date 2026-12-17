@@ -556,4 +556,22 @@ describe("MentionTextarea", () => {
     expect(textarea().style.padding).toBe("20px")
     expect(textarea().style.color).toBe("transparent")
   })
+
+  it("gives the mirror the textarea's direction, language and wrapping", () => {
+    render(
+      <MentionTextarea
+        aria-label="Comment"
+        triggers={TRIGGERS}
+        dir="rtl"
+        lang="ja"
+        wrap="off"
+      />
+    )
+    const mirror = textarea().previousElementSibling!
+
+    expect(mirror).toHaveAttribute("dir", "rtl")
+    expect(mirror).toHaveAttribute("lang", "ja")
+    expect(mirror).toHaveClass("whitespace-pre")
+    expect(mirror).not.toHaveClass("whitespace-pre-wrap")
+  })
 })
