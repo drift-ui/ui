@@ -3,6 +3,7 @@ import { CatalogBand } from "@/components/landing/catalog-band"
 import { ClosingCta } from "@/components/landing/closing-cta"
 import { CommunitySection } from "@/components/landing/community-section"
 import { FitSection } from "@/components/landing/fit-section"
+import { FlagshipSection } from "@/components/landing/flagship-section"
 import { Hero } from "@/components/landing/hero"
 import { MotionProvider } from "@/components/landing/motion-provider"
 import { InstallSection } from "@/components/landing/install-section"
@@ -39,6 +40,7 @@ export default function LandingPage() {
         <SiteNav floating />
         <main>
           <Hero />
+          <FlagshipSection />
           <FitSection />
           <CatalogBand />
           <InstallSection />
