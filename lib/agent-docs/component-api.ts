@@ -2329,7 +2329,7 @@ export const COMPONENT_API: Record<string, ApiPart[]> = {
     {
       name: "MentionTextarea",
       description:
-        "Opens a suggestion list when the caret follows a trigger character. Arrow keys move through it, Enter or Tab inserts the trigger, the option's value and a space, and Escape closes it. Inserted mentions act as one unit: Backspace or Delete next to one removes it whole and the caret cannot land inside it. Enter and Tab are ignored while an IME composition is active.",
+        "Opens a suggestion list when the caret follows a trigger character. Arrow keys move through it, Enter or Tab inserts the trigger, the option's value and a space, and Escape closes it. Inserted mentions act as one unit: Backspace or Delete next to one removes it whole and the caret cannot land inside it. Enter and Tab are ignored while an IME composition is active, and a composition cannot open the list until it ends.",
       props: [
         STATE_PROPS.value("string", "text"),
         STATE_PROPS.defaultValue("string", '""'),

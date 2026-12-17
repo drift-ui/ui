@@ -171,5 +171,6 @@ export function deleteMention(
   return {
     text: text.slice(0, range.start) + text.slice(range.end),
     caret: range.start,
+    removed: text.slice(range.start, range.end),
   }
 }

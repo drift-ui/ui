@@ -209,11 +209,8 @@ describe("MentionTextarea", () => {
     )
 
     await user.type(textarea(), "@a")
-    await waitFor(() =>
-      expect(screen.getByRole("status")).toHaveTextContent(
-        "Loading suggestions"
-      )
-    )
+    expect(await screen.findByText("Loading suggestions")).toBeVisible()
+    expect(screen.getByRole("listbox")).toHaveAttribute("aria-busy", "true")
     await waitFor(() => expect(pending.has("a")).toBe(true))
 
     await user.type(textarea(), "b")
@@ -222,6 +219,7 @@ describe("MentionTextarea", () => {
     pending.get("a")!([{ value: "ana", label: "Ana" }])
 
     expect(await screen.findByRole("option", { name: "Abby" })).toBeVisible()
+    expect(screen.getByRole("status")).toHaveTextContent("1 suggestion")
     expect(
       screen.queryByRole("option", { name: "Ana" })
     ).not.toBeInTheDocument()
@@ -310,5 +308,134 @@ describe("MentionTextarea", () => {
         "Couldn't load suggestions"
       )
     )
+  })
+
+  it("announces how many suggestions match", async () => {
+    const user = userEvent.setup()
+    render(<MentionTextarea aria-label="Comment" triggers={TRIGGERS} />)
+
+    await user.type(textarea(), "@")
+    expect(screen.getByRole("status")).toHaveTextContent("2 suggestions")
+
+    await user.type(textarea(), "n")
+    expect(screen.getByRole("status")).toHaveTextContent("1 suggestion")
+
+    await user.keyboard("{Escape}")
+    expect(screen.getByRole("status").textContent).toBe("")
+  })
+
+  it("keeps a search error in the live region while the next query loads", async () => {
+    const user = userEvent.setup()
+    const pending = new Map<string, (error: Error) => void>()
+    const search = vi.fn<MentionSearch>(
+      (query) => new Promise((_, reject) => pending.set(query, reject))
+    )
+    render(
+      <MentionTextarea
+        aria-label="Comment"
+        triggers={{ "@": search }}
+        searchDelay={0}
+      />
+    )
+
+    await user.type(textarea(), "@a")
+    await waitFor(() => expect(pending.has("a")).toBe(true))
+    pending.get("a")!(new Error("offline"))
+    await waitFor(() =>
+      expect(screen.getByRole("status")).toHaveTextContent(
+        "Couldn't load suggestions"
+      )
+    )
+
+    await user.type(textarea(), "b")
+    await waitFor(() => expect(pending.has("ab")).toBe(true))
+    expect(screen.getByText("Loading suggestions")).toBeVisible()
+    expect(screen.getByRole("status")).toHaveTextContent(
+      "Couldn't load suggestions"
+    )
+
+    pending.get("ab")!(new Error("offline"))
+    await waitFor(() =>
+      expect(screen.queryByText("Loading suggestions")).not.toBeInTheDocument()
+    )
+    expect(screen.getByRole("status")).toHaveTextContent(
+      "Couldn't load suggestions"
+    )
+  })
+
+  it("announces a mention removed with Backspace", async () => {
+    const user = userEvent.setup()
+    render(<MentionTextarea aria-label="Comment" triggers={TRIGGERS} />)
+
+    await user.type(textarea(), "hi @no{Enter}{Backspace}{Backspace}")
+
+    expect(textarea()).toHaveValue("hi ")
+    expect(screen.getByRole("status")).toHaveTextContent("Removed @noor")
+  })
+
+  it("announces a second removal of the same mention", async () => {
+    const user = userEvent.setup()
+    render(
+      <MentionTextarea
+        aria-label="Comment"
+        triggers={TRIGGERS}
+        defaultValue="@noor @noor"
+      />
+    )
+
+    await user.click(textarea())
+    textarea().setSelectionRange(6, 6)
+    fireEvent.select(textarea())
+    await user.keyboard("{Delete}")
+    expect(textarea()).toHaveValue("@noor ")
+    const first = screen.getByRole("status").firstChild
+
+    textarea().setSelectionRange(5, 5)
+    fireEvent.select(textarea())
+    await user.keyboard("{Backspace}")
+
+    expect(textarea()).toHaveValue(" ")
+    expect(screen.getByRole("status")).toHaveTextContent("Removed @noor")
+    expect(screen.getByRole("status").firstChild).not.toBe(first)
+  })
+
+  it("waits for a composition to end before opening suggestions", () => {
+    render(<MentionTextarea aria-label="Comment" triggers={TRIGGERS} />)
+
+    fireEvent.compositionStart(textarea())
+    fireEvent.change(textarea(), { target: { value: "@n" } })
+    expect(screen.queryByRole("listbox")).not.toBeInTheDocument()
+
+    fireEvent.compositionEnd(textarea())
+    expect(
+      screen.getByRole("option", { name: /Noor Haddad/ })
+    ).toBeInTheDocument()
+  })
+
+  it("keeps open suggestions open while composing the query", async () => {
+    const user = userEvent.setup()
+    render(<MentionTextarea aria-label="Comment" triggers={TRIGGERS} />)
+
+    await user.type(textarea(), "@")
+    fireEvent.compositionStart(textarea())
+    fireEvent.change(textarea(), { target: { value: "@n" } })
+
+    expect(
+      screen.getByRole("option", { name: /Noor Haddad/ })
+    ).toBeInTheDocument()
+  })
+
+  it("keeps an open list through a composition step that matches nothing", async () => {
+    const user = userEvent.setup()
+    render(<MentionTextarea aria-label="Comment" triggers={TRIGGERS} />)
+
+    await user.type(textarea(), "@")
+    fireEvent.compositionStart(textarea())
+    fireEvent.change(textarea(), { target: { value: "@ㄱ" } })
+    expect(screen.getByRole("listbox")).toBeInTheDocument()
+    expect(screen.queryByRole("option")).not.toBeInTheDocument()
+
+    fireEvent.compositionEnd(textarea())
+    expect(screen.queryByRole("listbox")).not.toBeInTheDocument()
   })
 })
