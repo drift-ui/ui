@@ -1,0 +1,108 @@
+"use client"
+
+import { useId, useState } from "react"
+import { ArrowRightIcon } from "lucide-react"
+import { LayoutGroup } from "motion/react"
+import { Tabs as TabsPrimitive } from "radix-ui"
+
+import { ActivePill } from "@/components/docs/active-pill"
+import { Demo } from "@/components/docs/demo"
+import { FlagshipSticker } from "@/components/docs/flagship-sticker"
+import { LazyMount } from "@/components/docs/lazy-mount"
+import { PreviewStage } from "@/components/docs/preview-stage"
+import { IntentLink } from "@/components/intent-link"
+import { SectionHeading } from "@/components/landing/section-heading"
+import { CATALOG } from "@/lib/catalog"
+
+const FLAGSHIPS = CATALOG.filter((entry) => entry.isFlagship)
+
+export function FlagshipSection() {
+  const groupId = useId()
+  const [active, setActive] = useState(FLAGSHIPS[0]?.slug ?? "")
+
+  return (
+    <section
+      id="flagships"
+      className="mx-auto max-w-7xl scroll-mt-24 px-4 py-24 md:px-10 md:py-32"
+    >
+      <SectionHeading
+        eyebrow="Flagships"
+        title="The ones that take a sprint to build yourself"
+        lead={`${FLAGSHIPS.length} components with the most behavior packed in: keyboard support, edge cases and state you would otherwise write by hand. Each one below is live, so try it.`}
+      />
+      <TabsPrimitive.Root
+        value={active}
+        onValueChange={setActive}
+        orientation="vertical"
+        className="mt-12 grid reveal gap-6 md:mt-16 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)] lg:gap-8"
+      >
+        <LayoutGroup id={groupId}>
+          <TabsPrimitive.List
+            aria-label="Flagship components"
+            className="flex flex-col gap-1"
+          >
+            {FLAGSHIPS.map((entry) => (
+              <TabsPrimitive.Trigger
+                key={entry.slug}
+                value={entry.slug}
+                aria-label={entry.name}
+                aria-describedby={`${groupId}-${entry.slug}`}
+                className="group relative isolate flex flex-col items-start gap-1 rounded-xl px-4 py-3 text-left outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+              >
+                {entry.slug === active && (
+                  <ActivePill
+                    layoutId="flagship"
+                    className="rounded-xl border bg-card"
+                  />
+                )}
+                <span className="font-display text-lg font-medium tracking-tight text-muted-foreground transition-colors group-hover:text-foreground group-data-[state=active]:text-foreground">
+                  {entry.name}
+                </span>
+                <span
+                  id={`${groupId}-${entry.slug}`}
+                  className="hidden text-sm leading-relaxed text-muted-foreground lg:line-clamp-2"
+                >
+                  {entry.description}
+                </span>
+              </TabsPrimitive.Trigger>
+            ))}
+          </TabsPrimitive.List>
+        </LayoutGroup>
+        {FLAGSHIPS.map((entry) => (
+          <TabsPrimitive.Content
+            key={entry.slug}
+            value={entry.slug}
+            className="flex min-w-0 flex-col overflow-hidden rounded-3xl border bg-background shadow-sm outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+          >
+            <div className="flex items-center justify-between gap-4 border-b px-5 py-3 md:px-6">
+              <span className="flex items-center gap-3">
+                <span className="hidden font-mono text-xs text-muted-foreground sm:inline">
+                  {entry.slug}
+                </span>
+                <FlagshipSticker className="text-[10px]" />
+              </span>
+              <IntentLink
+                href={`/components/${entry.slug}`}
+                aria-label={`Docs and source for ${entry.name}`}
+                className="group flex items-center gap-1.5 rounded-md text-sm font-medium text-brand outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+              >
+                Docs and source
+                <ArrowRightIcon className="size-3.5 transition-transform group-hover:translate-x-0.5" />
+              </IntentLink>
+            </div>
+            <div
+              data-theme-scope
+              className="flex min-h-80 items-center-safe bg-background p-4 font-sans text-foreground sm:min-h-[28rem] sm:p-8"
+            >
+              <LazyMount className="w-full">
+                <PreviewStage entry={entry}>
+                  <Demo demo={{ slug: entry.slug, library: "radix" }} />
+                </PreviewStage>
+              </LazyMount>
+            </div>
+          </TabsPrimitive.Content>
+        ))}
+      </TabsPrimitive.Root>
+    </section>
+  )
+}
