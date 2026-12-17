@@ -112,8 +112,9 @@ function MentionTextarea({
   const isOpen =
     mention !== null &&
     mention.start !== dismissedStart &&
-    (isSearch || options.length > 0) &&
-    (composition === null || composition.keepOpen)
+    (composition === null
+      ? isSearch || options.length > 0
+      : composition.keepOpen)
   const activeIndex = Math.min(
     highlightedIndex,
     Math.max(0, options.length - 1)

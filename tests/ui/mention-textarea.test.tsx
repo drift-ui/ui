@@ -424,4 +424,18 @@ describe("MentionTextarea", () => {
       screen.getByRole("option", { name: /Noor Haddad/ })
     ).toBeInTheDocument()
   })
+
+  it("keeps an open list through a composition step that matches nothing", async () => {
+    const user = userEvent.setup()
+    render(<MentionTextarea aria-label="Comment" triggers={TRIGGERS} />)
+
+    await user.type(textarea(), "@")
+    fireEvent.compositionStart(textarea())
+    fireEvent.change(textarea(), { target: { value: "@ㄱ" } })
+    expect(screen.getByRole("listbox")).toBeInTheDocument()
+    expect(screen.queryByRole("option")).not.toBeInTheDocument()
+
+    fireEvent.compositionEnd(textarea())
+    expect(screen.queryByRole("listbox")).not.toBeInTheDocument()
+  })
 })
