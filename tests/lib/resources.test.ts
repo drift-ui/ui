@@ -4,7 +4,11 @@ import { join } from "node:path"
 import { describe, expect, it } from "vitest"
 
 import { createPageMetadata } from "@/lib/page-metadata"
-import { resourceOutline, resourceSourcePath } from "@/lib/resource-outline"
+import {
+  outlineFromSource,
+  resourceOutline,
+  resourceSourcePath,
+} from "@/lib/resource-outline"
 import {
   findResource,
   headingId,
@@ -111,6 +115,35 @@ describe("resources", () => {
       const ids = resourceOutline(slug).map(({ id }) => id)
       expect(new Set(ids).size, slug).toBe(ids.length)
     }
+  })
+
+  it("ignores headings inside backtick, tilde and indented fences", () => {
+    const source = [
+      "## Kept",
+      "```md",
+      "## In backticks",
+      "````",
+      "~~~",
+      "## In tildes",
+      "~~~",
+      "   ```",
+      "## In an indented fence",
+      "   ```",
+      "## Also kept",
+    ].join("\n")
+
+    expect(outlineFromSource(source).map(({ label }) => label)).toEqual([
+      "Kept",
+      "Also kept",
+    ])
+  })
+
+  it("builds the same id the rendered heading gets", () => {
+    expect(
+      outlineFromSource("## Read [the **guide**](/docs) on `tags`")
+    ).toEqual([
+      { id: "read-the-guide-on-tags", label: "Read the guide on tags" },
+    ])
   })
 
   it("points every post at an existing cover image", () => {

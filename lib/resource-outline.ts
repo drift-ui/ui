@@ -3,18 +3,29 @@ import { join } from "node:path"
 
 import { headingId, type ResourceOutlineItem } from "@/lib/resources"
 
+const FENCED_BLOCK =
+  /^ {0,3}(`{3,}|~{3,})[^\n]*\n[\s\S]*?^ {0,3}\1[`~]*[ \t]*$/gm
+
 export function resourceSourcePath(slug: string) {
   return join(process.cwd(), "content/resources", `${slug}.mdx`)
 }
 
-export function resourceOutline(slug: string): ResourceOutlineItem[] {
-  const source = readFileSync(resourceSourcePath(slug), "utf8").replace(
-    /^(`{3,})[^\n]*\n[\s\S]*?^\1$/gm,
-    ""
-  )
+export function headingText(markdown: string) {
+  return markdown
+    .replace(/\[([^\]]*)\]\([^)]*\)/g, "$1")
+    .replace(/[`*]/g, "")
+    .trim()
+}
 
-  return [...source.matchAll(/^## (.+)$/gm)].map(([, heading]) => {
-    const label = heading.replaceAll("`", "")
-    return { id: headingId(label), label }
-  })
+export function outlineFromSource(source: string): ResourceOutlineItem[] {
+  return [...source.replace(FENCED_BLOCK, "").matchAll(/^## (.+)$/gm)].map(
+    ([, heading]) => {
+      const label = headingText(heading)
+      return { id: headingId(label), label }
+    }
+  )
+}
+
+export function resourceOutline(slug: string) {
+  return outlineFromSource(readFileSync(resourceSourcePath(slug), "utf8"))
 }
