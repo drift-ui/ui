@@ -1,12 +1,13 @@
 "use client"
 
 import * as React from "react"
-import { FolderPlusIcon, ListFilterIcon, XIcon } from "lucide-react"
+import { FolderPlusIcon, ListFilterIcon, Trash2Icon } from "lucide-react"
 
 import { cn } from "@/registry/default/lib/utils"
 import {
   createFilter,
   createFilterGroup,
+  flattenFilters,
   isFilterGroup,
   type Filter,
   type FilterField,
@@ -19,6 +20,12 @@ import { FilterChip } from "@/registry/default/ui/filter-chip"
 import { FilterMenu, FilterMenuItem } from "@/registry/default/ui/filter-menu"
 
 const MAX_NESTING_DEPTH = 2
+
+function groupRemoveLabel(group: FilterGroup): string {
+  const count = flattenFilters(group).length
+  if (count === 0) return "Delete filter group"
+  return `Delete filter group and its ${count} ${count === 1 ? "filter" : "filters"}`
+}
 
 type FilterBuilderBaseProps = Omit<
   React.ComponentProps<"div">,
@@ -263,17 +270,18 @@ function FilterBuilder({
                 data-slot="filter-group"
                 role="group"
                 aria-label={`Filter group (${item.conjunction.toUpperCase()})`}
-                className="flex flex-wrap items-center gap-2 rounded-md border border-dashed border-border/70 bg-muted/20 p-1.5"
+                className="flex flex-wrap items-center gap-2 rounded-md border border-dashed border-border/70 bg-muted/20 p-1.5 transition-colors has-[>[data-slot=filter-group-remove]:focus-visible]:border-destructive/60 has-[>[data-slot=filter-group-remove]:focus-visible]:bg-destructive/5 has-[>[data-slot=filter-group-remove]:hover]:border-destructive/60 has-[>[data-slot=filter-group-remove]:hover]:bg-destructive/5"
               >
                 {renderGroupContent(item, depth + 1)}
                 <Button
                   variant="ghost"
                   size="icon"
-                  className="size-7"
-                  aria-label="Remove filter group"
+                  data-slot="filter-group-remove"
+                  className="size-7 text-muted-foreground hover:bg-destructive/10 hover:text-destructive focus-visible:text-destructive dark:hover:bg-destructive/20"
+                  aria-label={groupRemoveLabel(item)}
                   onClick={() => removeItemFromGroup(item.id)}
                 >
-                  <XIcon className="size-3.5" />
+                  <Trash2Icon className="size-3.5" />
                 </Button>
               </div>
             )
