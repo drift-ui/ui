@@ -43,6 +43,9 @@ jobs:
       - name: Lint
         run: bun run lint
 
+      - name: Validate registry
+        run: bunx shadcn registry validate
+
       - name: Registry
         run: bun run registry:build
 
