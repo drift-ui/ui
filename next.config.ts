@@ -1,3 +1,4 @@
+import createMDX from "@next/mdx"
 import type { NextConfig } from "next"
 
 import { DEFAULT_STYLE, SHOWCASE_STYLES } from "./lib/style-tokens"
@@ -22,4 +23,8 @@ const nextConfig: NextConfig = {
   },
 }
 
-export default nextConfig
+const withMDX = createMDX({
+  options: { remarkPlugins: ["remark-gfm"] },
+})
+
+export default withMDX(nextConfig)
