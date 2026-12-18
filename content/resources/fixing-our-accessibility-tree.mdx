@@ -87,7 +87,7 @@ Our `reveal` scroll animation faded sections in. A section resting at the bottom
 
 The next audit flagged the inactive tabs in our Principles section at 3.66:1, which hadn’t shown up before, so we raised those too. Rerun the audit after every fix, because one failure can hide another.
 
-The footer wordmark was a different case. It’s decorative and already had `aria-hidden`, but the contrast check still measured it. We moved the text into a CSS `::before`, where it looks the same and isn’t page text anymore. That’s only fair for text that really is decoration.
+The footer wordmark was a different case. It’s a logotype, and WCAG 1.4.3 doesn’t set a contrast minimum for text that’s part of a logo. It already had `aria-hidden`, but the contrast check still measured it, so we moved the text into a CSS `::before`, where it looks the same and the check skips it. That move only silences the tool. The exemption is what makes it fine, and it doesn’t cover ordinary text that happens to be faint.
 
 ## What the scores did
 

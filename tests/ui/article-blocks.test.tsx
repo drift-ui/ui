@@ -27,10 +27,18 @@ describe("CodeSample", () => {
     expect(props.html).toContain("install")
   })
 
-  it("falls back to tsx for other fence languages", async () => {
-    const props = await renderSample("language-yaml", "key: value\n")
+  it("highlights a supported fence language", async () => {
+    const yaml = await renderSample("language-yaml", "key: value\n")
+    const tsx = await renderSample("language-tsx", "key: value\n")
+
+    expect(yaml.html).toContain("key")
+    expect(yaml.html).not.toBe(tsx.html)
+  })
+
+  it("falls back to tsx for an unsupported fence language", async () => {
+    const props = await renderSample("language-md", "# Title\n")
 
     expect(props.lines).toBe(1)
-    expect(props.html).toContain("value")
+    expect(props.html).toContain("Title")
   })
 })

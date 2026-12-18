@@ -89,21 +89,31 @@ The first one is the most interesting. The code already handled a span that name
 
 The fix walks up from each span and stops if it sees an ID twice:
 
-<CodeSample title="tests/lib/trace-waterfall.test.ts">
+<CodeSample title="registry/default/lib/trace-waterfall-utils.ts">
 
 ```tsx
-it("breaks multi-span parent cycles and promotes members to root level", () => {
-  const cycleSpans: Span[] = [
-    { id: "A", parentId: "B", name: "Span A", start: 0, duration: 10 },
-    { id: "B", parentId: "A", name: "Span B", start: 10, duration: 10 },
-  ]
-  const ids = buildSpanTree(cycleSpans).map((t) => t.span.id)
-  expect(ids).toContain("A")
-  expect(ids).toContain("B")
-})
+const validParents = new Map<string, string>()
+for (const [id, parentId] of parentMap.entries()) {
+  let curr: string | undefined = parentId
+  let hasCycle = false
+  const visited = new Set<string>([id])
+  while (curr && nodeMap.has(curr)) {
+    if (visited.has(curr)) {
+      hasCycle = true
+      break
+    }
+    visited.add(curr)
+    curr = parentMap.get(curr)
+  }
+  if (!hasCycle && nodeMap.has(parentId)) {
+    validParents.set(id, parentId)
+  }
+}
 ```
 
 </CodeSample>
+
+A span caught in a loop gets no parent, so it shows up at the root, and a test with spans A and B pointing at each other checks that both appear.
 
 The label bug came from the same shortcut in two places. The bars were positioned relative to the earliest span, but the accessible name used the raw start time. Sighted users and screen reader users were reading different numbers off the same chart.
 

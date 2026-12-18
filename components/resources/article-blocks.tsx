@@ -1,7 +1,9 @@
 import { InfoIcon } from "lucide-react"
 
 import { CodeFrame } from "@/components/docs/code-frame"
-import { highlightFile } from "@/lib/highlight"
+import { highlightFile, type HighlightLang } from "@/lib/highlight"
+
+const FENCE_LANGS: HighlightLang[] = ["tsx", "bash", "css", "json", "yaml"]
 
 type FencedBlock = React.ReactElement<{
   children: React.ReactElement<{ className?: string; children: string }>
@@ -15,7 +17,8 @@ export async function CodeSample({
   children: FencedBlock
 }) {
   const { className = "", children: code } = children.props.children.props
-  const lang = className === "language-bash" ? "bash" : "tsx"
+  const fenced = className.replace("language-", "")
+  const lang = FENCE_LANGS.find((candidate) => candidate === fenced) ?? "tsx"
 
   return <CodeFrame {...await highlightFile(title, code.trimEnd(), lang)} />
 }

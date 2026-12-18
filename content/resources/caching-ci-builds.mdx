@@ -1,6 +1,6 @@
 drift-ui’s CI workflow is one job: install, format check, typecheck, lint, tests with coverage, then `next build`. On November 13 we merged [pull request #158](https://github.com/drift-ui/ui/pull/158), which adds a cache step so the build can reuse its work from earlier runs.
 
-Four days and 39 runs later, the build step was 10 seconds faster and the job as a whole was about 9 seconds slower. This post shows the numbers and where the extra time goes.
+Four days and 39 runs later, the build step was 10 seconds faster, but restoring and saving the cache cost more than that, so each run came out about 9 seconds slower. This post shows the numbers and where the extra time goes.
 
 ## The change
 
