@@ -12,7 +12,7 @@ import { Button } from "@/registry/default/ui/button"
 export function Hero() {
   return (
     <section className="relative isolate overflow-x-clip">
-      <SlotPattern className="absolute inset-0 -z-10 size-full [mask-image:radial-gradient(ellipse_60%_50%_at_50%_0%,black,transparent)] text-foreground/[0.05]" />
+      <SlotPattern className="absolute -top-18 left-0 -z-10 h-[calc(100%+--spacing(18))] w-full [mask-image:radial-gradient(ellipse_60%_50%_at_50%_0%,black,transparent)] text-foreground/[0.05]" />
       <div
         aria-hidden
         className="absolute top-[28rem] left-1/2 -z-10 h-[36rem] w-[72rem] -translate-x-1/2 rounded-full bg-[radial-gradient(closest-side,var(--color-brand-solid),transparent)] opacity-[0.12] dark:opacity-20"

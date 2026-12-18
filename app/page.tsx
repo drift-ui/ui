@@ -37,7 +37,7 @@ export default function LandingPage() {
     <div className="min-h-dvh bg-background text-foreground">
       <JsonLd schema={WEBSITE_SCHEMA} />
       <MotionProvider>
-        <SiteNav floating />
+        <SiteNav floating="on-scroll" />
         <main>
           <Hero />
           <FlagshipSection />

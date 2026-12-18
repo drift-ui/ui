@@ -4,6 +4,7 @@ import { siDiscord, siGithub } from "simple-icons"
 import { LogoMark } from "@/components/landing/logo-mark"
 import { MobileNav } from "@/components/landing/mobile-nav"
 import { NavIconLink } from "@/components/landing/nav-icon-link"
+import { ScrollAwareHeader } from "@/components/landing/scroll-aware-header"
 import { ThemeScopeBadge } from "@/components/landing/theme-scope-badge"
 import { ThemeToggle } from "@/components/landing/theme-toggle"
 import { siteConfig } from "@/lib/site-config"
@@ -24,15 +25,23 @@ const MOBILE_LINKS = [
   { href: "/contributors", label: "Contributors" },
 ]
 
+const FLOATING_PANEL =
+  "border-border/70 bg-background/70 shadow-lg shadow-foreground/[0.04] backdrop-blur-xl"
+
+const FLOATING_PANEL_ON_SCROLL =
+  "border-transparent shadow-none transition-[background-color,border-color,box-shadow,backdrop-filter] duration-300 ease-out motion-reduce:transition-none group-data-scrolled/header:border-border/70 group-data-scrolled/header:bg-background/70 group-data-scrolled/header:shadow-lg group-data-scrolled/header:shadow-foreground/[0.04] group-data-scrolled/header:backdrop-blur-xl"
+
 export function SiteNav({
   search,
   floating = false,
 }: {
   search?: React.ReactNode
-  floating?: boolean
+  floating?: boolean | "on-scroll"
 }) {
+  const Header = floating === "on-scroll" ? ScrollAwareHeader : "header"
+
   return (
-    <header
+    <Header
       className={cn(
         "sticky z-40",
         floating
@@ -44,8 +53,10 @@ export function SiteNav({
         className={cn(
           "relative mx-auto flex items-center justify-between",
           floating
-            ? "h-14 max-w-6xl rounded-2xl border border-border/70 bg-background/70 pr-2 pl-4 shadow-lg shadow-foreground/[0.04] backdrop-blur-xl md:pr-3 md:pl-5"
-            : "h-16 max-w-7xl px-4 md:px-10"
+            ? "h-14 max-w-6xl rounded-2xl border pr-2 pl-4 md:pr-3 md:pl-5"
+            : "h-16 max-w-7xl px-4 md:px-10",
+          floating === true && FLOATING_PANEL,
+          floating === "on-scroll" && FLOATING_PANEL_ON_SCROLL
         )}
       >
         <IntentLink
@@ -98,6 +109,6 @@ export function SiteNav({
           <MobileNav links={MOBILE_LINKS} className="lg:hidden" />
         </div>
       </nav>
-    </header>
+    </Header>
   )
 }
