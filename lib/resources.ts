@@ -5,6 +5,7 @@ import { CachingCiBuilds } from "@/components/resources/caching-ci-builds"
 import { CodingAgentGuide } from "@/components/resources/coding-agent-guide"
 import { CollegeGuide } from "@/components/resources/college-guide"
 import { FirstPrReview } from "@/components/resources/first-pr-review"
+import { MentionOverlay } from "@/components/resources/mention-overlay"
 import { OneComponentSixteenFiles } from "@/components/resources/one-component-sixteen-files"
 import { OpenSourceGuide } from "@/components/resources/open-source-guide"
 import { RadixAndBaseUi } from "@/components/resources/radix-and-base-ui"
@@ -49,6 +50,37 @@ export type Resource = {
 const [GAUTAM_ANAND] = MAINTAINERS
 
 export const RESOURCES: Resource[] = [
+  {
+    slug: "coloring-mentions-in-a-textarea",
+    title: "Coloring @mentions inside a plain textarea",
+    description:
+      "A textarea can’t style part of its text. How drift-ui colors mentions with a mirrored copy behind it, and what that meant for IME input and screen readers.",
+    publishedAt: "2026-12-18",
+    readMinutes: 5,
+    author: GAUTAM_ANAND,
+    tags: ["Accessibility", "drift-ui"],
+    tldr: [
+      "A copy of the text with each mention in a span sits behind the textarea, whose own text is transparent.",
+      "Both share one class list, including scrollbar-gutter: stable, and the copy follows the textarea’s scroll position.",
+      "mentionClassName should only set colors. Padding or a bolder font moves the text away from the caret.",
+      "During IME composition the textarea shows its own text, and screen readers now hear suggestion counts and removed mentions.",
+    ],
+    image: {
+      src: "/images/resources/coloring-mentions-in-a-textarea.png",
+      alt: "An empty dashed textarea with only a caret above a card showing the same text with colored @ and # mentions, labelled aria-hidden mirror, beside the headline Same text. Two layers.",
+    },
+    sections: [],
+    Content: MentionOverlay,
+    outline: [
+      { id: "two-options", label: "Two ways to color a mention" },
+      { id: "the-mirror", label: "A copy behind the textarea" },
+      { id: "lining-up", label: "Keeping the two lined up" },
+      { id: "styling", label: "What a mention can look like" },
+      { id: "ime", label: "Typing with an IME" },
+      { id: "screen-readers", label: "What a screen reader hears" },
+      { id: "not-checked", label: "What we haven’t checked" },
+    ],
+  },
   {
     slug: "caching-ci-builds",
     title: "What caching our CI build saved, and what it cost",
