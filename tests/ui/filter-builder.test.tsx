@@ -269,7 +269,7 @@ describe("FilterBuilder", () => {
 
     // Remove the nested group
     const removeGroupBtn = screen.getByRole("button", {
-      name: "Remove filter group",
+      name: "Delete filter group and its 1 filter",
     })
     await user.click(removeGroupBtn)
 
@@ -280,6 +280,64 @@ describe("FilterBuilder", () => {
         ],
       })
     )
+  })
+
+  it("labels group deletion apart from rule removal with the filter count", () => {
+    render(
+      <FilterBuilder
+        fields={FIELDS}
+        defaultValue={{
+          id: "root",
+          conjunction: "and",
+          filters: [
+            { id: "1", fieldId: "status", operator: "is", value: "open" },
+            {
+              id: "outer",
+              conjunction: "or",
+              filters: [
+                { id: "2", fieldId: "title", operator: "contains", value: "a" },
+                {
+                  id: "inner",
+                  conjunction: "and",
+                  filters: [
+                    {
+                      id: "3",
+                      fieldId: "title",
+                      operator: "contains",
+                      value: "b",
+                    },
+                    {
+                      id: "4",
+                      fieldId: "status",
+                      operator: "is",
+                      value: "closed",
+                    },
+                  ],
+                },
+              ],
+            },
+            { id: "empty", conjunction: "and", filters: [] },
+          ],
+        }}
+      />
+    )
+
+    expect(
+      screen.getByRole("button", {
+        name: "Delete filter group and its 3 filters",
+      })
+    ).toHaveAttribute("data-slot", "filter-group-remove")
+    expect(
+      screen.getByRole("button", {
+        name: "Delete filter group and its 2 filters",
+      })
+    ).toBeInTheDocument()
+    expect(
+      screen.getByRole("button", { name: "Delete filter group" })
+    ).toBeInTheDocument()
+    expect(
+      screen.getAllByRole("button", { name: /^Remove .* filter$/ })
+    ).toHaveLength(4)
   })
 
   it("adds a group from flat mode using the Add menu", async () => {
@@ -349,7 +407,9 @@ describe("FilterBuilder", () => {
       />
     )
 
-    screen.getByRole("button", { name: "Remove filter group" }).focus()
+    screen
+      .getByRole("button", { name: "Delete filter group and its 1 filter" })
+      .focus()
     await user.keyboard("{Enter}")
     await waitFor(() =>
       expect(screen.getByRole("button", { name: "Add filter" })).toHaveFocus()
