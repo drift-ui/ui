@@ -201,8 +201,9 @@ export function MentionOverlay() {
           editor. While you compose, the browser shows the unfinished text with
           an underline, and the mirror can’t draw that underline. So during a
           composition the textarea draws its own text again, with the underline,
-          on top of the mirror. When <code>compositionend</code> fires, the text
-          goes transparent again.
+          on top of the mirror. The mirror still renders underneath, so the
+          mention backgrounds stay in place. When <code>compositionend</code>{" "}
+          fires, the text goes transparent again.
         </p>
         <p>
           #219 also changed when the suggestion list opens during a composition:
@@ -213,11 +214,11 @@ export function MentionOverlay() {
         />
         <p>
           A composition that starts while the list is closed can’t open it until
-          it ends. If the list was already open, it stays open. Korean input
-          commits one syllable at a time, so closing the list for each
-          composition would make it flicker on every syllable. Enter and Tab
-          already went to the IME, so they confirm the composition and don’t
-          pick a suggestion.
+          it ends. If the list was already open, it stays open as long as the
+          caret is still inside the mention being typed. Korean input commits
+          one syllable at a time, so closing the list for each composition would
+          make it flicker on every syllable. Enter and Tab already went to the
+          IME, so they confirm the composition and don’t pick a suggestion.
         </p>
       </DocSection>
 
@@ -253,7 +254,9 @@ export function MentionOverlay() {
               </td>
             </tr>
             <tr>
-              <td>Backspace or Delete at the end of a mention</td>
+              <td>
+                Backspace right after a mention, or Delete right before one
+              </td>
               <td>The mention disappeared silently</td>
               <td>“Removed @noor”</td>
             </tr>
