@@ -1,23 +1,20 @@
 import { existsSync } from "node:fs"
 import { join } from "node:path"
 
-import {
-  Children,
-  isValidElement,
-  type ReactElement,
-  type ReactNode,
-} from "react"
 import { describe, expect, it } from "vitest"
 
-import { DocSection } from "@/components/docs/doc-section"
 import { createPageMetadata } from "@/lib/page-metadata"
+import {
+  outlineFromSource,
+  resourceOutline,
+  resourceSourcePath,
+} from "@/lib/resource-outline"
 import {
   findResource,
   headingId,
   nextResource,
   RESOURCE_TAGS,
   RESOURCES,
-  resourceOutline,
   resourceSearchText,
   resourceTagPath,
 } from "@/lib/resources"
@@ -30,10 +27,8 @@ describe("resources", () => {
     )
   })
 
-  it("derives an outline from section headings", () => {
-    const post = findResource("building-drift-ui-in-the-open")!
-
-    expect(resourceOutline(post)).toContainEqual({
+  it("derives an outline from the post's headings", () => {
+    expect(resourceOutline("building-drift-ui-in-the-open")).toContainEqual({
       id: "what-drift-ui-is",
       label: "What drift-ui is",
     })
@@ -109,32 +104,46 @@ describe("resources", () => {
     expect(twitter).toMatchObject({ images: [{ url: image?.src }] })
   })
 
-  it("keeps outline ids unique within a post", () => {
-    for (const resource of RESOURCES) {
-      const ids = resourceOutline(resource).map(({ id }) => id)
-      expect(new Set(ids).size).toBe(ids.length)
+  it("gives every post an MDX body", () => {
+    for (const { slug } of RESOURCES) {
+      expect(existsSync(resourceSourcePath(slug)), slug).toBe(true)
     }
   })
 
-  it("points every outline link at a section in the post", () => {
-    for (const resource of RESOURCES) {
-      if (!resource.Content) continue
-      const article = (
-        resource.Content as () => ReactElement<{
-          children: ReactNode
-        }>
-      )()
-      const sectionIds = Children.toArray(article.props.children).flatMap(
-        (child) =>
-          isValidElement<{ id?: string }>(child) && child.type === DocSection
-            ? [child.props.id]
-            : []
-      )
-
-      expect(sectionIds, resource.slug).toEqual(
-        resourceOutline(resource).map(({ id }) => id)
-      )
+  it("keeps outline ids unique within a post", () => {
+    for (const { slug } of RESOURCES) {
+      const ids = resourceOutline(slug).map(({ id }) => id)
+      expect(new Set(ids).size, slug).toBe(ids.length)
     }
+  })
+
+  it("ignores headings inside backtick, tilde and indented fences", () => {
+    const source = [
+      "## Kept",
+      "```md",
+      "## In backticks",
+      "````",
+      "~~~",
+      "## In tildes",
+      "~~~",
+      "   ```",
+      "## In an indented fence",
+      "   ```",
+      "## Also kept",
+    ].join("\n")
+
+    expect(outlineFromSource(source).map(({ label }) => label)).toEqual([
+      "Kept",
+      "Also kept",
+    ])
+  })
+
+  it("builds the same id the rendered heading gets", () => {
+    expect(
+      outlineFromSource("## Read [the **guide**](/docs) on `tags`")
+    ).toEqual([
+      { id: "read-the-guide-on-tags", label: "Read the guide on tags" },
+    ])
   })
 
   it("points every post at an existing cover image", () => {

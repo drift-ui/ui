@@ -1,0 +1,149 @@
+drift-ui’s mention textarea lets you type `@` or `#` and pick a person or a channel from a list. Since [#94](https://github.com/drift-ui/ui/pull/94) it has been a real `<textarea>` with a plain string `value`. That keeps forms, undo and paste working, but every character in a textarea is drawn in the same color, so `@amara` looked like the words around it.
+
+[#221](https://github.com/drift-ui/ui/pull/221) added colored mentions without giving up the textarea. This post covers how the overlay works, what has to match for the caret to stay in place, and what changed for IME and screen reader users in [#219](https://github.com/drift-ui/ui/pull/219).
+
+## Two ways to color a mention
+
+[Issue #187](https://github.com/drift-ui/ui/issues/187) asked for a decision before any code, because a textarea can’t style part of its text. There were two options:
+
+<Table label="Two approaches to colored mentions">
+
+| Approach                                         | What it costs                                                                                                    |
+| ------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------- |
+| A copy of the text behind a transparent textarea | The font, padding, wrapping and scroll position of both have to match exactly                                    |
+| A `contenteditable` editor                       | Styling is easy. Selection, IME input and paste get much harder, and the string `value` becomes a document model |
+
+</Table>
+
+We went with the overlay. Anyone already using the component keeps the same props and the same `value`.
+
+## A copy behind the textarea
+
+The component renders a `div` and the textarea in the same grid cell, so they stack. The `div` is the mirror: it holds the same text, with each mention wrapped in a `span`. The textarea’s text is transparent, so you see the mirror through it.
+
+<CodeSample title="mention-textarea.tsx, simplified">
+
+```tsx
+<div data-slot="mention-textarea-field" className="grid w-full">
+  <div aria-hidden data-slot="mention-textarea-mirror" className={field}>
+    Handing <span data-slot="mention-textarea-mention">#incident-482</span> to{" "}
+    <span data-slot="mention-textarea-mention">@amara</span> for the night.
+    {"\u200b"}
+  </div>
+  <textarea className={field} style={{ color: "transparent" }} />
+</div>
+```
+
+</CodeSample>
+
+The textarea still handles everything you do. It takes the focus, the keys, the clicks and the selection, and its caret is drawn with `caret-foreground` so it stays visible over the transparent text. The mirror has `aria-hidden` and `pointer-events-none`, so screen readers and the mouse never reach it.
+
+The `\u200b` at the end is a zero-width space. A `div` doesn’t give a trailing newline a line of its own, but a textarea does. Without that character, pressing Enter at the end would move the caret down a line while the mirror stayed put.
+
+## Keeping the two lined up
+
+If a word wraps one pixel earlier in the mirror than in the textarea, the colored text and the caret drift apart for the rest of the value. Both elements share one class list so they can’t disagree:
+
+<CodeSample title="mention-textarea.tsx">
+
+```tsx
+const FIELD_CLASS_NAME =
+  "col-start-1 row-start-1 min-h-16 w-full rounded-box border px-3 py-2 " +
+  "text-base break-words whitespace-pre-wrap [scrollbar-gutter:stable] md:text-sm"
+```
+
+</CodeSample>
+
+`scrollbar-gutter: stable` is the easy one to miss. A textarea shows a scrollbar once its text overflows, and the mirror, which clips its overflow, doesn’t. The scrollbar takes width from the textarea’s text area, so lines wrapped at different points. Reserving the gutter on both keeps the width the same whether a scrollbar shows or not.
+
+The mirror then follows the textarea’s scroll position:
+
+<CodeSample title="mention-textarea.tsx">
+
+```tsx
+onScroll: (event) => {
+  if (mirrorRef.current) {
+    mirrorRef.current.scrollTop = event.currentTarget.scrollTop
+    mirrorRef.current.scrollLeft = event.currentTarget.scrollLeft
+  }
+}
+```
+
+</CodeSample>
+
+We checked this in Chrome with a value that wraps, a blank line and a 90px max height. Both elements measured 448 by 118 pixels, with a client width of 434 and a scroll height of 116, and both scrolled to 28px.
+
+<Callout title="The field that shrank to one character">
+
+An early version collapsed to one character wide as soon as you typed `@`. The textarea uses `field-sizing-content`, and inside the new grid wrapper it resolved `w-full` against the wrapper instead of the page. It was caught before merge, and the field now stays full width.
+
+</Callout>
+
+## What a mention can look like
+
+The new `mentionClassName` prop goes on each mention `span`. Its default is `rounded-sm bg-primary/10 text-primary`, built from theme tokens like the rest of the registry.
+
+<CodeSample title="mention-color.tsx">
+
+```tsx
+<div className="w-full max-w-md">
+  <MentionTextarea
+    aria-label="Handoff note"
+    triggers={TRIGGERS}
+    mentionClassName="bg-chart-2/15 text-chart-2"
+  />
+</div>
+```
+
+</CodeSample>
+
+Keep it to colors and backgrounds. Padding, a border or a bolder font changes the width of the mention in the mirror but not in the textarea, and the caret ends up a few pixels from the letter it belongs to.
+
+`className` now goes on both elements, which sit inside a full-width grid. Width classes like `max-w-md` or `flex-1` belong on a parent, as in the example above.
+
+Selection needed one more rule. Browsers draw selected text in their own highlight color, which would paint the textarea’s hidden text on top of the mirror. The textarea sets `selection:text-transparent` and a light `selection:bg-primary/20`, so only the highlight shows over the mirror, and a selection that crosses a mention stays readable in light and dark mode.
+
+## Typing with an IME
+
+Japanese, Chinese and Korean are usually typed through an input method editor. While you compose, the browser shows the unfinished text with an underline, and the mirror can’t draw that underline. So during a composition the textarea draws its own text again, with the underline, on top of the mirror. The mirror still renders underneath, so the mention backgrounds stay in place. When `compositionend` fires, the text goes transparent again.
+
+#219 also changed when the suggestion list opens during a composition:
+
+<CodeSample title="mention-textarea.tsx, simplified">
+
+```tsx
+onCompositionStart: () => setComposition({ keepOpen: isOpen }),
+onCompositionEnd: () => setComposition(null),
+
+const isOpen =
+  mention !== null &&
+  (composition === null
+    ? isSearch || options.length > 0
+    : composition.keepOpen)
+```
+
+</CodeSample>
+
+A composition that starts while the list is closed can’t open it until it ends. If the list was already open, it stays open as long as the caret is still inside the mention being typed. Korean input commits one syllable at a time, so closing the list for each composition would make it flicker on every syllable. Enter and Tab already went to the IME, so they confirm the composition and don’t pick a suggestion.
+
+## What a screen reader hears
+
+The mirror is hidden from assistive technology, so a screen reader reads the textarea’s plain text, as before. #219 went through the checks listed on [#186](https://github.com/drift-ui/ui/issues/186) and found three that didn’t hold:
+
+<Table label="Screen reader announcements before and after #219">
+
+| When                                                        | Before                                     | Now                                                                     |
+| ----------------------------------------------------------- | ------------------------------------------ | ----------------------------------------------------------------------- |
+| Typing `@` and a name                                       | Nothing was announced                      | “2 suggestions” or “1 suggestion”                                       |
+| A slow search that then fails                               | The error was read again after every query | Loading shows in the popup with `aria-busy`, and the error is read once |
+| Backspace right after a mention, or Delete right before one | The mention disappeared silently           | “Removed @noor”                                                         |
+
+</Table>
+
+The announcements go to a `role="status"` region that lives outside the popup, so it exists before the first message and isn’t lost when the popup opens or closes. Each message gets its own text node, so removing the same mention twice is announced both times.
+
+## What we haven’t checked
+
+The IME handling is covered by tests only. We couldn’t drive a real Japanese, Chinese or Korean input method in the browser we tested with. The VoiceOver and NVDA passes are also still to do, and NVDA needs someone on Windows. All of these are open on [#186](https://github.com/drift-ui/ui/issues/186).
+
+If you type in one of those languages or use a screen reader every day, try the component and comment on that issue with what you hear or see. A short recording is enough.

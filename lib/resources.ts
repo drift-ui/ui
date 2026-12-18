@@ -1,14 +1,3 @@
-import type { ComponentType } from "react"
-
-import { AccessibilityTreeFix } from "@/components/resources/accessibility-tree-fix"
-import { CachingCiBuilds } from "@/components/resources/caching-ci-builds"
-import { CodingAgentGuide } from "@/components/resources/coding-agent-guide"
-import { CollegeGuide } from "@/components/resources/college-guide"
-import { FirstPrReview } from "@/components/resources/first-pr-review"
-import { MentionOverlay } from "@/components/resources/mention-overlay"
-import { OneComponentSixteenFiles } from "@/components/resources/one-component-sixteen-files"
-import { OpenSourceGuide } from "@/components/resources/open-source-guide"
-import { RadixAndBaseUi } from "@/components/resources/radix-and-base-ui"
 import { MAINTAINERS, type Maintainer } from "@/lib/contributors"
 
 export const RESOURCE_TAGS = [
@@ -21,11 +10,6 @@ export const RESOURCE_TAGS = [
 ] as const
 
 export type ResourceTag = (typeof RESOURCE_TAGS)[number]
-
-export type ResourceSection = {
-  heading?: string
-  paragraphs: string[]
-}
 
 export type ResourceOutlineItem = {
   id: string
@@ -42,9 +26,6 @@ export type Resource = {
   tags: ResourceTag[]
   tldr: string[]
   image?: { src: string; alt: string }
-  sections: ResourceSection[]
-  Content?: ComponentType
-  outline?: ResourceOutlineItem[]
 }
 
 const [GAUTAM_ANAND] = MAINTAINERS
@@ -69,17 +50,6 @@ export const RESOURCES: Resource[] = [
       src: "/images/resources/coloring-mentions-in-a-textarea.png",
       alt: "An empty dashed textarea with only a caret above a card showing the same text with colored @ and # mentions, labelled aria-hidden mirror, beside the headline Same text. Two layers.",
     },
-    sections: [],
-    Content: MentionOverlay,
-    outline: [
-      { id: "two-options", label: "Two ways to color a mention" },
-      { id: "the-mirror", label: "A copy behind the textarea" },
-      { id: "lining-up", label: "Keeping the two lined up" },
-      { id: "styling", label: "What a mention can look like" },
-      { id: "ime", label: "Typing with an IME" },
-      { id: "screen-readers", label: "What a screen reader hears" },
-      { id: "not-checked", label: "What we haven’t checked" },
-    ],
   },
   {
     slug: "caching-ci-builds",
@@ -100,17 +70,6 @@ export const RESOURCES: Resource[] = [
       src: "/images/resources/caching-ci-builds.png",
       alt: "A CI job's step times with the build at 28 seconds and a new 15 second cache save step, with a blue card labelled +9s per run, beside the headline Faster build. Slower run.",
     },
-    sections: [],
-    Content: CachingCiBuilds,
-    outline: [
-      { id: "the-change", label: "The change" },
-      { id: "the-key", label: "How the key works" },
-      { id: "the-numbers", label: "Before and after" },
-      { id: "misses", label: "The four misses" },
-      { id: "the-cost", label: "Where the time goes" },
-      { id: "next-change", label: "What the numbers point to" },
-      { id: "your-pr", label: "What this means for your PR" },
-    ],
   },
   {
     slug: "radix-and-base-ui",
@@ -131,19 +90,6 @@ export const RESOURCES: Resource[] = [
       src: "/images/resources/radix-and-base-ui.png",
       alt: "One shadcn add command resolving to the Base UI build for a base-nova project and the Radix build for radix-nova and new-york, with a blue card labelled Same command, beside the headline One command. Two libraries.",
     },
-    sections: [],
-    Content: RadixAndBaseUi,
-    outline: [
-      { id: "one-command", label: "One command, two builds" },
-      { id: "which-files", label: "Which files get a copy" },
-      { id: "derived", label: "A generated registry" },
-      { id: "shared-files", label: "Sharing a file" },
-      { id: "one-api", label: "One API on both" },
-      { id: "testing", label: "Testing both" },
-      { id: "docs-pages", label: "Two pages per component" },
-      { id: "gaps", label: "What’s still different" },
-      { id: "your-pr", label: "If your component imports Radix" },
-    ],
   },
   {
     slug: "what-goes-into-one-component",
@@ -164,17 +110,6 @@ export const RESOURCES: Resource[] = [
       src: "/images/resources/what-goes-into-one-component.png",
       alt: "A pull request listing trace waterfall files with their added lines, and a blue card labelled 16 files changed, beside the headline Two files to install. Sixteen to ship.",
     },
-    sections: [],
-    Content: OneComponentSixteenFiles,
-    outline: [
-      { id: "the-pr", label: "The pull request" },
-      { id: "the-files", label: "Where the 16 files go" },
-      { id: "split-logic", label: "Why the logic is separate" },
-      { id: "registry-entry", label: "The registry entry" },
-      { id: "keyboard", label: "The keyboard map" },
-      { id: "review", label: "What review caught" },
-      { id: "your-pr", label: "If you’re adding one" },
-    ],
   },
   {
     slug: "fixing-our-accessibility-tree",
@@ -195,20 +130,6 @@ export const RESOURCES: Resource[] = [
       src: "/images/resources/accessibility-tree-fix.png",
       alt: "An accessibility tree listing a tab, two buttons and a textbox, with a blue card labelled Well-formed drifting onto it, beside the headline Lighthouse said 88. The tree said why.",
     },
-    sections: [],
-    Content: AccessibilityTreeFix,
-    outline: [
-      { id: "what-the-tree-is", label: "What the tree is" },
-      { id: "every-page", label: "Audit every page" },
-      { id: "no-name", label: "A step with no name" },
-      { id: "missing-panel", label: "An ID that pointed nowhere" },
-      { id: "visible-text", label: "Hidden visible text" },
-      { id: "wrong-role", label: "The wrong role" },
-      { id: "contrast", label: "Contrast and scrolling" },
-      { id: "results", label: "What the scores did" },
-      { id: "what-didnt-change", label: "What didn’t improve" },
-      { id: "try-it", label: "Try it yourself" },
-    ],
   },
   {
     slug: "college-students-guide",
@@ -229,19 +150,6 @@ export const RESOURCES: Resource[] = [
       src: "/images/resources/college-students-guide.png",
       alt: "A fourteen-week semester grid with two free weeks and a blue card labelled Merged drifting into the final slot, beside the headline One semester, one merged PR.",
     },
-    sections: [],
-    Content: CollegeGuide,
-    outline: [
-      { id: "semester-plan", label: "A plan for one semester" },
-      { id: "student-benefits", label: "Student benefits" },
-      { id: "pick-a-project", label: "Pick a project" },
-      { id: "exams", label: "When exams get in the way" },
-      { id: "friends", label: "A friend or a club" },
-      { id: "coursework", label: "Keep coursework out of it" },
-      { id: "resume", label: "Put it on your resume" },
-      { id: "dates", label: "Dates for your calendar" },
-      { id: "start-here", label: "Where to start this week" },
-    ],
   },
   {
     slug: "using-a-coding-agent",
@@ -261,16 +169,6 @@ export const RESOURCES: Resource[] = [
       src: "/images/resources/using-a-coding-agent.png",
       alt: "A terminal running the work-on-issue command and stopping to ask for review, with a blue card labelled Your review, beside the headline The agent writes, you own the PR.",
     },
-    sections: [],
-    Content: CodingAgentGuide,
-    outline: [
-      { id: "check-the-rules", label: "Check the rules first" },
-      { id: "agents-md", label: "AGENTS.md" },
-      { id: "who-does-what", label: "Who does what" },
-      { id: "review-it", label: "Review it yourself" },
-      { id: "stays-human", label: "What stays with you" },
-      { id: "using-components", label: "Using drift-ui from an agent" },
-    ],
   },
   {
     slug: "what-a-maintainer-checks",
@@ -290,19 +188,6 @@ export const RESOURCES: Resource[] = [
       src: "/images/resources/what-a-maintainer-checks.png",
       alt: "A pull request checklist with every item ticked and a blue card labelled Ready to merge, beside the headline Answer the review before it starts.",
     },
-    sections: [],
-    Content: FirstPrReview,
-    outline: [
-      { id: "closes-an-issue", label: "It closes an issue" },
-      { id: "what-and-why", label: "What and why" },
-      { id: "scope", label: "It stays in scope" },
-      { id: "dependencies", label: "New dependencies" },
-      { id: "tests", label: "Keyboard tests" },
-      { id: "ci", label: "CI passes" },
-      { id: "known-gaps", label: "Known gaps" },
-      { id: "screenshots", label: "Screenshots" },
-      { id: "if-you-get-stuck", label: "If you get stuck" },
-    ],
   },
   {
     slug: "what-is-open-source",
@@ -323,18 +208,6 @@ export const RESOURCES: Resource[] = [
       src: "/images/resources/what-is-open-source.png",
       alt: "A one-line README fix shown as a diff, with a blue card labelled Merged drifting onto it, beside the headline Your first pull request can be one line.",
     },
-    sections: [],
-    Content: OpenSourceGuide,
-    outline: [
-      { id: "what-open-source-means", label: "What open source means" },
-      { id: "why-contribute", label: "Why contribute" },
-      { id: "non-code-contributions", label: "Non-code contributions" },
-      { id: "how-a-contribution-works", label: "How a contribution works" },
-      { id: "hacktoberfest", label: "Hacktoberfest" },
-      { id: "paid-programs", label: "Paid programs" },
-      { id: "closed-pull-requests", label: "Avoiding a closed PR" },
-      { id: "start-with-drift-ui", label: "Start with drift-ui" },
-    ],
   },
   {
     slug: "building-drift-ui-in-the-open",
@@ -354,28 +227,6 @@ export const RESOURCES: Resource[] = [
       src: "/images/resources/building-drift-ui-in-the-open.png",
       alt: "A grid of drift-ui components with one empty slot and a blue card labelled Your first PR drifting into it, beside the headline The next one is yours to build.",
     },
-    sections: [
-      {
-        paragraphs: [
-          "drift-ui started as an idea between two flatmates, Gautam Anand and Syed Fahad Junaid. We wanted to make a component library.",
-          "The first commit landed in August 2026, and the repo went public on October 31.",
-        ],
-      },
-      {
-        heading: "What drift-ui is",
-        paragraphs: [
-          "drift-ui is a registry of the components shadcn/ui doesn't have, like a tags input, stepper, tree view and phone input. Everything is MIT licensed and installs with the shadcn CLI, so the source ends up in your repo.",
-        ],
-      },
-      {
-        heading: "Why we're building it in the open",
-        paragraphs: [
-          "A lot of people already use coss ui and similar libraries, and that's fine. The point here is learning.",
-          "If you're an intern, a college student or an engineer at any level, come and contribute. We're looking for people who want to pick up their first open source issue.",
-          "You'd work on real component code, from keyboard handling to tests, and a maintainer reviews your pull request. Once it's merged, you're on the contributors page.",
-        ],
-      },
-    ],
   },
 ]
 
@@ -417,15 +268,6 @@ export function headingId(heading: string) {
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-|-$/g, "")
-}
-
-export function resourceOutline(resource: Resource): ResourceOutlineItem[] {
-  return (
-    resource.outline ??
-    resource.sections.flatMap(({ heading }) =>
-      heading ? [{ id: headingId(heading), label: heading }] : []
-    )
-  )
 }
 
 export function nextResource(slug: string) {

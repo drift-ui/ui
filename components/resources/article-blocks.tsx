@@ -1,20 +1,26 @@
 import { InfoIcon } from "lucide-react"
 
 import { CodeFrame } from "@/components/docs/code-frame"
-import { highlightFile } from "@/lib/highlight"
+import { highlightFile, type HighlightLang } from "@/lib/highlight"
 
-export async function Commands({ code }: { code: string }) {
-  return <CodeFrame {...await highlightFile("Terminal", code, "bash")} />
-}
+const FENCE_LANGS: HighlightLang[] = ["tsx", "bash", "css", "json", "yaml"]
+
+type FencedBlock = React.ReactElement<{
+  children: React.ReactElement<{ className?: string; children: string }>
+}>
 
 export async function CodeSample({
   title,
-  code,
+  children,
 }: {
   title: string
-  code: string
+  children: FencedBlock
 }) {
-  return <CodeFrame {...await highlightFile(title, code)} />
+  const { className = "", children: code } = children.props.children.props
+  const fenced = className.replace("language-", "")
+  const lang = FENCE_LANGS.find((candidate) => candidate === fenced) ?? "tsx"
+
+  return <CodeFrame {...await highlightFile(title, code.trimEnd(), lang)} />
 }
 
 export function StepList({ children }: { children: React.ReactNode }) {
@@ -48,11 +54,9 @@ export function Table({
       role="region"
       aria-label={label}
       tabIndex={0}
-      className="overflow-x-auto rounded-2xl border outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 [&_tbody_tr]:border-t [&_td]:px-4 [&_td]:py-3 [&_td]:align-top [&_th]:px-4 [&_th]:py-3 [&_th]:font-medium [&_th]:text-foreground"
+      className="overflow-x-auto rounded-2xl border outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 [&_table]:w-full [&_table]:min-w-xl [&_table]:text-left [&_table]:text-sm [&_table]:leading-6 [&_tbody_tr]:border-t [&_td]:px-4 [&_td]:py-3 [&_td]:align-top [&_th]:px-4 [&_th]:py-3 [&_th]:font-medium [&_th]:text-foreground"
     >
-      <table className="w-full min-w-xl text-left text-sm leading-6">
-        {children}
-      </table>
+      {children}
     </div>
   )
 }

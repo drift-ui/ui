@@ -20,7 +20,7 @@ let palette: Palette | undefined
 function getHighlighter() {
   highlighter ??= createHighlighter({
     themes: [LIGHT, DARK],
-    langs: ["tsx", "bash"],
+    langs: ["tsx", "bash", "css", "json", "yaml"],
   })
   return highlighter
 }
@@ -122,7 +122,9 @@ export async function codeTokenCss() {
   return (await getPalette()).palette.css
 }
 
-export async function highlight(code: string, lang: "tsx" | "bash" = "tsx") {
+export type HighlightLang = "tsx" | "bash" | "css" | "json" | "yaml"
+
+export async function highlight(code: string, lang: HighlightLang = "tsx") {
   const { instance, palette } = await getPalette()
 
   return instance.codeToHtml(code, {
@@ -135,7 +137,7 @@ export async function highlight(code: string, lang: "tsx" | "bash" = "tsx") {
 export async function highlightFile(
   title: string,
   code: string,
-  lang: "tsx" | "bash" = "tsx"
+  lang: HighlightLang = "tsx"
 ) {
   return {
     title,

@@ -6,7 +6,6 @@ import { ArrowLeftIcon, ArrowRightIcon } from "lucide-react"
 
 import { cn } from "@/registry/default/lib/utils"
 import { Button } from "@/registry/default/ui/button"
-import { DocSection } from "@/components/docs/doc-section"
 import {
   OnThisPage,
   OnThisPageDisclosure,
@@ -23,13 +22,12 @@ import { JsonLd } from "@/components/seo/json-ld"
 import { createPageMetadata } from "@/lib/page-metadata"
 import {
   findResource,
-  headingId,
   nextResource,
   RESOURCES,
-  resourceOutline,
   resourcePath,
   type Resource,
 } from "@/lib/resources"
+import { resourceOutline } from "@/lib/resource-outline"
 import { siteConfig } from "@/lib/site-config"
 
 const MIN_OUTLINE_ITEMS = 3
@@ -91,16 +89,13 @@ function buildArticleSchema(resource: Resource) {
   }
 }
 
-function Paragraphs({ paragraphs }: { paragraphs: string[] }) {
-  return paragraphs.map((paragraph) => <p key={paragraph}>{paragraph}</p>)
-}
-
 export default async function ResourcePage({ params }: ResourcePageProps) {
   const { slug } = await params
   const resource = findResource(slug)
   if (!resource) notFound()
 
-  const outline = resourceOutline(resource)
+  const { default: Post } = await import(`@/content/resources/${slug}.mdx`)
+  const outline = resourceOutline(slug)
   const hasOutline = outline.length >= MIN_OUTLINE_ITEMS
   const next = nextResource(slug)
 
@@ -177,23 +172,8 @@ export default async function ResourcePage({ params }: ResourcePageProps) {
                 />
               )}
 
-              <div className="flex flex-col gap-12 text-lg leading-[1.7] text-foreground/80 [&_:is(p,li,td)_a]:text-brand [&_:is(p,li,td)_a]:underline [&_:is(p,li,td)_a]:underline-offset-4 [&_:not(pre)>code]:rounded-md [&_:not(pre)>code]:bg-muted [&_:not(pre)>code]:box-decoration-clone [&_:not(pre)>code]:px-1.5 [&_:not(pre)>code]:py-0.5 [&_:not(pre)>code]:font-mono [&_:not(pre)>code]:text-[0.85em] [&_h2]:font-display [&_h2]:text-3xl [&_h2]:font-medium [&_h2]:text-foreground [&_ul]:flex [&_ul]:list-disc [&_ul]:flex-col [&_ul]:gap-3 [&_ul]:pl-5 [&_ul]:marker:text-muted-foreground">
-                {resource.sections.map(({ heading, paragraphs }, index) =>
-                  heading ? (
-                    <DocSection
-                      key={heading}
-                      id={headingId(heading)}
-                      title={heading}
-                    >
-                      <Paragraphs paragraphs={paragraphs} />
-                    </DocSection>
-                  ) : (
-                    <div key={index} className="flex flex-col gap-5">
-                      <Paragraphs paragraphs={paragraphs} />
-                    </div>
-                  )
-                )}
-                {resource.Content && <resource.Content />}
+              <div className="flex flex-col gap-5 text-lg leading-[1.7] text-foreground/80 [&_:is(p,li,td)_a]:text-brand [&_:is(p,li,td)_a]:underline [&_:is(p,li,td)_a]:underline-offset-4 [&_:not(pre)>code]:rounded-md [&_:not(pre)>code]:bg-muted [&_:not(pre)>code]:box-decoration-clone [&_:not(pre)>code]:px-1.5 [&_:not(pre)>code]:py-0.5 [&_:not(pre)>code]:font-mono [&_:not(pre)>code]:text-[0.85em] [&_h2]:font-display [&_h2]:text-3xl [&_h2]:font-medium [&_h2]:text-foreground [&_ul]:flex [&_ul]:list-disc [&_ul]:flex-col [&_ul]:gap-3 [&_ul]:pl-5 [&_ul]:marker:text-muted-foreground [&>h2]:mt-7">
+                <Post />
               </div>
             </article>
 
