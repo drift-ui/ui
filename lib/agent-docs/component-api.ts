@@ -1524,6 +1524,12 @@ export const COMPONENT_API: Record<string, ApiPart[]> = {
           description:
             "Applied to the bordered wrapper, which also sets the font for the text and its highlights.",
         },
+        {
+          name: "style",
+          type: "React.CSSProperties",
+          description:
+            "Applied to the textarea and its highlights together, so padding, font and max height stay aligned. Use className for the wrapper.",
+        },
       ],
       rest: "<textarea>",
     },

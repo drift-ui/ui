@@ -154,6 +154,33 @@ describe("parseFormula", () => {
     })
   })
 
+  it.each(["9007199254740993", "9007199254740993.0", "1e400"])(
+    "reports %s instead of rounding it",
+    (text) => {
+      expect(parseFormula(text)).toEqual({
+        ast: { kind: "error", parts: [], start: 0, end: text.length },
+        errors: [
+          {
+            start: 0,
+            end: text.length,
+            message: "This number is too large to store exactly",
+          },
+        ],
+      })
+    }
+  )
+
+  it.each([
+    ["9007199254740991", 9007199254740991],
+    ["1e20", 1e20],
+    ["0.1", 0.1],
+  ])("keeps %s as a number", (text, value) => {
+    expect(parseFormula(text)).toMatchObject({
+      ast: { kind: "number", value },
+      errors: [],
+    })
+  })
+
   it("gives nodes the range they cover", () => {
     expect(parseFormula(" (1 + 2) * MIN(3)").ast).toMatchObject({
       start: 1,
@@ -380,6 +407,15 @@ describe("suggestFormula", () => {
     ["seats|", "seats", "seats|"],
     ["(seats)|", "*", "(seats) * |"],
     ["seats | 2", "*", "seats * |2"],
+    ["seats |\n+ 2", "*", "seats * |\n+ 2"],
+    ["{Ren|ewal dat}", "Renews", "{Renewal date}|"],
+    ["{Ren|ewal (dat}", "Renews", "{Renewal date}|"],
+    ["{Ren| + {seats}", "Renews", "{Renewal date}| + {seats}"],
+    ['plan = "p|ro tier"', "pro", 'plan = "pro"|'],
+    ['plan = "p|ro, tier"', "pro", 'plan = "pro"|'],
+    ['plan = "p|ro, tier"\n& "x', "pro", 'plan = "pro"|\n& "x'],
+    ["ab| (1)", "ABS", "ABS (|1)"],
+    ["tod|  ()", "TODAY", "TODAY  (|)"],
   ])("turns %s into the right text and caret", (marked, label, expected) => {
     expect(accept(marked, label)).toBe(expected)
   })

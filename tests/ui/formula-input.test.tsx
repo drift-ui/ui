@@ -65,6 +65,7 @@ describe("FormulaInput suggestions", () => {
 
     await user.keyboard("{Enter}")
     expect(field()).toHaveValue("seats")
+    expect(onValueChange).toHaveBeenCalledTimes(3)
     expect(onValueChange).toHaveBeenLastCalledWith("seats")
     expect(options()).toEqual([])
     expect(field()).not.toHaveAttribute("aria-controls")
@@ -153,6 +154,27 @@ describe("FormulaInput suggestions", () => {
     expect(options()).toEqual([])
   })
 
+  it("highlights the first match again when the fields change", async () => {
+    const { user, rerender } = setup()
+
+    await user.type(field(), "m")
+    await user.keyboard("{ArrowDown}")
+    expect(screen.getByRole("option", { selected: true })).toHaveTextContent(
+      "MIN"
+    )
+    rerender(
+      <FormulaInput
+        aria-label="Price"
+        fields={[...FIELDS, { name: "margin", type: "number" }]}
+      />
+    )
+
+    expect(options()).toEqual(["margin", "MAX", "MIN", "SUM"])
+    expect(screen.getByRole("option", { selected: true })).toHaveTextContent(
+      "margin"
+    )
+  })
+
   it("lets Shift+Tab leave the field", async () => {
     const { user } = setup()
 
@@ -199,6 +221,18 @@ describe("FormulaInput signature help", () => {
     placeCaret(7)
     placeCaret(5)
     expect(slot("signature")).toBeInTheDocument()
+  })
+
+  it("returns when another function takes the dismissed one's place", async () => {
+    const { user, rerender } = setup({ value: "ABS(1)" })
+
+    placeCaret(4)
+    expect(slot("signature")).toHaveTextContent("ABS(")
+    await user.keyboard("{Escape}")
+    expect(slot("signature")).not.toBeInTheDocument()
+
+    rerender(<FormulaInput aria-label="Price" fields={FIELDS} value="MAX(1)" />)
+    expect(slot("signature")).toHaveTextContent("MAX(")
   })
 
   it("closes on a press outside but not inside the field", async () => {
@@ -465,9 +499,33 @@ describe("FormulaInput as a textarea", () => {
     setup({ onScroll })
 
     field().scrollTop = 40
+    field().scrollLeft = 25
     fireEvent.scroll(field())
-    expect(slot("highlights")!.scrollTop).toBe(40)
+    expect(slot("highlights")!.firstElementChild).toHaveStyle({
+      transform: "translate(-25px, -40px)",
+    })
     expect(onScroll).toHaveBeenCalledTimes(1)
+  })
+
+  it("lays out the highlights like the text", () => {
+    setup({
+      dir: "rtl",
+      lang: "ja",
+      wrap: "off",
+      style: { padding: 20, color: "red" },
+    })
+
+    for (const layer of [field(), slot("highlights")!]) {
+      expect(layer).toHaveAttribute("dir", "rtl")
+      expect(layer).toHaveAttribute("lang", "ja")
+      expect(layer).toHaveClass("whitespace-pre")
+      expect(layer).not.toHaveClass("whitespace-pre-wrap")
+      expect(layer).toHaveStyle({ padding: "20px" })
+    }
+    expect(slot("highlights")).toHaveStyle({ color: "rgb(255, 0, 0)" })
+    expect(field().style.color).toBe("transparent")
+    fireEvent.compositionStart(field())
+    expect(field().style.color).toBe("red")
   })
 
   it("passes the ref, className and form props through", () => {

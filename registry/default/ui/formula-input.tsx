@@ -112,6 +112,7 @@ function FormulaInput({
   const errorsId = React.useId()
   const rootRef = React.useRef<HTMLDivElement>(null)
   const overlayRef = React.useRef<HTMLDivElement>(null)
+  const highlightsRef = React.useRef<HTMLDivElement>(null)
   const textareaRef = React.useRef<HTMLTextAreaElement>(null)
   React.useImperativeHandle(
     ref,
@@ -137,6 +138,7 @@ function FormulaInput({
   )
   useParseCallback(text, analysis, onParse)
 
+  const isUnwrapped = props.wrap === "off"
   const isEditable = !props.readOnly && !props.disabled
   const assist = useFormulaAssist(
     text,
@@ -248,7 +250,6 @@ function FormulaInput({
       <div
         ref={rootRef}
         data-slot="formula-input"
-        style={style}
         className={cn(
           "relative flex w-full min-w-0 rounded-box border border-input bg-transparent font-mono shadow-control transition-[color,box-shadow] dark:bg-input/30",
           "not-focus-within:has-aria-invalid:border-destructive has-[textarea:disabled]:cursor-not-allowed has-[textarea:disabled]:opacity-50",
@@ -260,14 +261,20 @@ function FormulaInput({
           ref={overlayRef}
           aria-hidden
           data-slot="formula-input-highlights"
+          dir={props.dir}
+          lang={props.lang}
+          style={style}
           className={cn(
             TEXT_BOX,
+            isUnwrapped && "whitespace-pre",
             "pointer-events-none absolute inset-0 overflow-hidden select-none",
             isComposing && "invisible"
           )}
         >
-          <FormulaHighlights segments={segments} />
-          {"\u200b"}
+          <div ref={highlightsRef}>
+            <FormulaHighlights segments={segments} />
+            {"\u200b"}
+          </div>
         </div>
         <textarea
           autoCapitalize="off"
@@ -333,13 +340,16 @@ function FormulaInput({
             onPointerLeave?.(event)
           }}
           onScroll={(event) => {
-            overlayRef.current!.scrollTop = event.currentTarget.scrollTop
+            const { scrollLeft, scrollTop } = event.currentTarget
+            highlightsRef.current!.style.transform = `translate(${-scrollLeft}px, ${-scrollTop}px)`
             setHoveredError(null)
             onScroll?.(event)
           }}
+          style={isComposing ? style : { ...style, color: "transparent" }}
           className={cn(
             TEXT_BOX,
-            "relative field-sizing-content max-h-64 min-h-control w-full resize-none bg-transparent caret-foreground outline-none selection:bg-primary/20 placeholder:text-muted-foreground disabled:cursor-not-allowed",
+            isUnwrapped && "whitespace-pre",
+            "relative field-sizing-content max-h-64 min-h-control w-full resize-none caret-foreground outline-none [background:none]! selection:bg-primary/20 placeholder:text-muted-foreground disabled:cursor-not-allowed",
             !isComposing && "text-transparent selection:text-transparent"
           )}
         />

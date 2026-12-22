@@ -97,7 +97,7 @@ const MAX_SUGGESTIONS = 50
 const NUMBER = /(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?/y
 const NAME = /[\p{L}_$][\p{L}\p{M}\p{N}_$.]*/uy
 const WHOLE_NAME = /^[\p{L}_$][\p{L}\p{M}\p{N}_$.]*$/u
-const WORD_REST = /^[\p{L}\p{M}\p{N}_-]*$/u
+const WORDS_REST = /^[\p{L}\p{M}\p{N}_\s-]*$/u
 const OPERATOR = /==|<>|!=|<=|>=|[=<>&+\-*/%]/y
 const FOREIGN_OPERATOR = /&&|\|\||[!|^]/y
 export const BOOLEAN_NAME = /^(?:true|false)$/i
@@ -234,6 +234,13 @@ function readString(token: FormulaToken) {
   return innerText(token).replace(
     /\\([\s\S])/g,
     (_, escaped: string) => ESCAPES[escaped] ?? escaped
+  )
+}
+
+function losesPrecision(text: string, value: number) {
+  const isScientific = /e/i.test(text)
+  return (
+    value === Infinity || (!isScientific && value > Number.MAX_SAFE_INTEGER)
   )
 }
 
@@ -380,9 +387,15 @@ function parseTokens(tokens: FormulaToken[]) {
         nesting--
         return node
       }
-      case "number":
+      case "number": {
         position++
-        return { kind: "number", value: Number(token.text), start, end }
+        const value = Number(token.text)
+        if (losesPrecision(token.text, value)) {
+          report(token, "This number is too large to store exactly")
+          return errorNode([], token)
+        }
+        return { kind: "number", value, start, end }
+      }
       case "string":
         position++
         if (token.isUnterminated) report(token, "Missing closing quote")
@@ -816,19 +829,40 @@ function findComparedField(
   return fields.find((field) => field.name === name.trim())
 }
 
-function findReplacedEnd(
+function borrowsLaterDelimiter(
+  text: string,
   token: FormulaToken,
   caret: number,
+  tokens: FormulaToken[]
+) {
+  if (token.kind === "field") return text.slice(caret, token.end).includes("{")
+  return tokens.some(
+    ({ kind, isUnterminated, start }) =>
+      kind === "string" &&
+      isUnterminated &&
+      start >= token.end &&
+      !text.slice(token.end, start).includes("\n")
+  )
+}
+
+function findReplacedEnd(
+  text: string,
+  token: FormulaToken,
+  caret: number,
+  tokens: FormulaToken[],
   fields: FormulaField[]
 ) {
   if (token.kind === "name") return token.end
   if (token.isUnterminated) return caret
   const inner = innerText(token)
-  const isWholeWord = WORD_REST.test(token.text.slice(caret - token.start, -1))
+  const hasOnlyWords = WORDS_REST.test(
+    token.text.slice(caret - token.start, -1)
+  )
   const isKnown = fields.some(
     ({ name, values }) => name === inner || values?.includes(inner)
   )
-  return isWholeWord || isKnown ? token.end : caret
+  if (hasOnlyWords || isKnown) return token.end
+  return borrowsLaterDelimiter(text, token, caret, tokens) ? caret : token.end
 }
 
 function suggestOperators(
@@ -841,7 +875,7 @@ function suggestOperators(
   const name = operand?.kind === "field" ? innerText(operand) : operand?.text
   const type = fields.find((field) => field.name === name?.trim())?.type
   const prefix = /\s/.test(text.charAt(caret - 1)) ? "" : " "
-  const suffix = /\s/.test(text.charAt(caret)) ? "" : " "
+  const suffix = /[^\S\n]/.test(text.charAt(caret)) ? "" : " "
   return OPERATORS_BY_TYPE[type ?? "unknown"].map((operator) => {
     const insert = `${prefix}${operator}${suffix}`
     return {
@@ -880,7 +914,9 @@ export function suggestFormula(
   }
 
   const start = current?.start ?? caret
-  const end = current ? findReplacedEnd(current, caret, schema.fields) : caret
+  const end = current
+    ? findReplacedEnd(text, current, caret, tokens, schema.fields)
+    : caret
   const isDelimited = current !== undefined && current.kind !== "name"
   const query = text.slice(start + (isDelimited ? 1 : 0), caret)
   const range = { start, end }
@@ -919,7 +955,8 @@ export function suggestFormula(
     }
   })
 
-  const hasParentheses = text.charAt(end) === "("
+  const gapBeforeParenthesis = /^(\s*)\(/.exec(text.slice(end))?.[1]
+  const hasParentheses = gapBeforeParenthesis !== undefined
   const functionSuggestions =
     current?.kind === "field"
       ? []
@@ -933,6 +970,7 @@ export function suggestFormula(
             caret:
               start +
               name.length +
+              (gapBeforeParenthesis?.length ?? 0) +
               (params.length === 0 && !hasParentheses ? 2 : 1),
           })
         )

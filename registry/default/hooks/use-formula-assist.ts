@@ -45,7 +45,7 @@ export function useFormulaAssist(
     mode: SuggestMode
   }>({ caret: 0, mode: "closed" })
   const [dismissedSignature, setDismissedSignature] = React.useState<
-    number | null
+    string | null
   >(null)
   const [highlightedIndex, setHighlightedIndex] = React.useState(-1)
   const caret = Math.min(cursor.caret, text.length)
@@ -60,12 +60,18 @@ export function useFormulaAssist(
     () => (isEnabled ? findSignature(text, caret, schema.functions) : null),
     [text, caret, schema, isEnabled]
   )
-  const signature = found?.start === dismissedSignature ? null : found
+  const signatureKey = found && `${found.start}:${found.definition.name}`
+  const signature = signatureKey === dismissedSignature ? null : found
 
   const [first] = suggestions
   const isListOpen = first !== undefined
   const listKey = first
-    ? `${mode}:${first.start}:${text.slice(first.start, caret)}`
+    ? JSON.stringify([
+        mode,
+        first.start,
+        text.slice(first.start, caret),
+        suggestions.map(({ kind, insert }) => [kind, insert]),
+      ])
     : ""
   const [previousListKey, setPreviousListKey] = React.useState(listKey)
   if (listKey !== previousListKey) {
@@ -93,7 +99,7 @@ export function useFormulaAssist(
 
   function dismiss() {
     if (isListOpen) setCursor({ caret, mode: "closed" })
-    else if (signature) setDismissedSignature(signature.start)
+    else if (signature) setDismissedSignature(signatureKey)
   }
 
   return {
