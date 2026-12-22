@@ -71,6 +71,7 @@ const ENTRY_LAYOUT: {
   { slug: "duration-input", category: "inputs", added: "2026-10-31" },
   { slug: "emoji-picker", category: "inputs", added: "2026-10-30" },
   { slug: "file-dropzone", category: "inputs", added: "2026-09-17" },
+  { slug: "formula-input", category: "inputs", added: "2026-12-22" },
   { slug: "histogram-range", category: "inputs", added: "2026-11-13" },
   { slug: "icon-picker", category: "inputs", added: "2026-11-25" },
   { slug: "image-cropper", category: "inputs", added: "2026-11-01" },

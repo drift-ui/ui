@@ -55,6 +55,15 @@ export const COMPONENT_KEYBOARD: Record<string, KeyBinding[]> = {
     { keys: PAGE, action: "Previous or next month or week" },
     { keys: ["Enter", "Space"], action: "Select the focused day or time slot" },
   ],
+  "formula-input": [
+    { keys: ["Alt+ArrowDown", "Ctrl+Space"], action: "Open suggestions" },
+    { keys: UP_DOWN, action: "Move through open suggestions" },
+    { keys: ["Enter", "Tab"], action: "Insert the highlighted suggestion" },
+    { keys: ["Escape"], action: "Close suggestions, then the argument hint" },
+    { keys: ["("], action: "Insert a pair, or wrap the selection" },
+    { keys: [")"], action: "Step over a closing bracket" },
+    { keys: ["Backspace"], action: "Remove an empty pair of brackets" },
+  ],
   "histogram-range": [
     { keys: LEFT_RIGHT, action: "Adjust the focused thumb by step" },
     { keys: UP_DOWN, action: "Adjust the focused thumb by step" },
