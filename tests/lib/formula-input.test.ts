@@ -74,7 +74,7 @@ function typeOf(text: string) {
 
 function at(marked: string) {
   const caret = marked.indexOf("|")
-  return { text: marked.replace("|", ""), caret }
+  return { text: marked.slice(0, caret) + marked.slice(caret + 1), caret }
 }
 
 function suggest(marked: string) {
