@@ -1051,6 +1051,24 @@
       ]
     },
     {
+      "name": "relative-time",
+      "type": "registry:ui",
+      "title": "Relative Time",
+      "description": "Hydration-safe <time> element displaying live-updating relative timestamps with full-date hover tooltips via Intl.",
+      "dependencies": [],
+      "registryDependencies": ["utils"],
+      "files": [
+        {
+          "path": "registry/default/ui/relative-time.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/default/lib/relative-time-utils.ts",
+          "type": "registry:lib"
+        }
+      ]
+    },
+    {
       "name": "request-inspector",
       "type": "registry:ui",
       "title": "Request Inspector",
