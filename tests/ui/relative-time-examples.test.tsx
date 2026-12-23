@@ -1,6 +1,7 @@
 import { render, screen } from "@testing-library/react"
 import { afterEach, describe, expect, it, vi } from "vitest"
 
+import { examples } from "@/components/preview/examples/relative-time"
 import { RelativeTimeLocalesPreview } from "@/components/preview/examples/relative-time/locales"
 import { RelativeTimePreview } from "@/components/preview/relative-time-preview"
 
@@ -29,5 +30,6 @@ describe("RelativeTime previews", () => {
     expect(screen.getByText("hier")).toBeInTheDocument()
     expect(screen.getByText("昨日")).toBeInTheDocument()
     expect(document.querySelectorAll("time[datetime]")).toHaveLength(5)
+    expect(examples).toHaveLength(1)
   })
 })

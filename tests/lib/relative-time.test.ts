@@ -24,6 +24,11 @@ describe("relative-time-utils", () => {
     expect(toRelativeDate("2026-12-22T11:57:00")?.toISOString()).toBe(
       "2026-12-22T11:57:00.000Z"
     )
+    expect(toRelativeDate("2024-02-29T11:57:00")?.toISOString()).toBe(
+      "2024-02-29T11:57:00.000Z"
+    )
+    expect(toRelativeDate("2026-02-29T11:57:00")).toBeNull()
+    expect(toRelativeDate("2026-04-31")).toBeNull()
     expect(toRelativeDate("not-a-date")).toBeNull()
   })
 
@@ -67,6 +72,13 @@ describe("relative-time-utils", () => {
     expect(
       formatRelativeTime(new Date("2026-12-22T11:55:00Z"), NOW, "de")
     ).toBe("vor 5 Minuten")
+    expect(
+      formatRelativeTime(
+        new Date("2026-12-22T11:55:00Z"),
+        NOW,
+        "invalid_locale!!"
+      )
+    ).toBe("5 minutes ago")
   })
 
   it("formats absolute times and preserves valid options on fallback", () => {
@@ -83,6 +95,13 @@ describe("relative-time-utils", () => {
     expect(
       formatAbsoluteTime(new Date("2026-12-22T09:30:00Z"), "de", "Invalid/Zone")
     ).toBe("22.12.2026, 09:30")
+    expect(
+      formatAbsoluteTime(
+        new Date("2026-12-22T09:30:00Z"),
+        "invalid_locale!!",
+        "UTC"
+      )
+    ).toBe("Dec 22, 2026, 9:30 AM")
   })
 
   it("selects adaptive or explicit update intervals", () => {

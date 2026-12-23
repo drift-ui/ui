@@ -15,6 +15,22 @@ const RELATIVE_UNITS: [Intl.RelativeTimeFormatUnit, number][] = [
 
 const OFFSETLESS_ISO_DATETIME_RE =
   /^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?$/
+const CALENDAR_DATE_PREFIX_RE = /^(\d{4})-(\d{2})-(\d{2})(?:$|[T ])/
+
+function isValidCalendarDate(
+  year: number,
+  month: number,
+  day: number
+): boolean {
+  if (month < 1 || month > 12 || day < 1) return false
+  let maxDay = 31
+  if (month === 2) {
+    maxDay = year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0) ? 29 : 28
+  } else if (month === 4 || month === 6 || month === 9 || month === 11) {
+    maxDay = 30
+  }
+  return day <= maxDay
+}
 
 function normalizeIntlSpaces(value: string): string {
   return value.replace(/[\u00a0\u2009\u202f]/g, " ")
@@ -23,6 +39,13 @@ function normalizeIntlSpaces(value: string): string {
 export function toRelativeDate(value: RelativeTimeInput): Date | null {
   if (typeof value === "string") {
     const trimmed = value.trim()
+    const calendarMatch = CALENDAR_DATE_PREFIX_RE.exec(trimmed)
+    if (calendarMatch) {
+      const year = Number(calendarMatch[1])
+      const month = Number(calendarMatch[2])
+      const day = Number(calendarMatch[3])
+      if (!isValidCalendarDate(year, month, day)) return null
+    }
     const normalized = OFFSETLESS_ISO_DATETIME_RE.test(trimmed)
       ? `${trimmed.replace(" ", "T")}Z`
       : trimmed

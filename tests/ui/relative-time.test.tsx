@@ -1,5 +1,6 @@
 import { act, render, screen } from "@testing-library/react"
 import axe from "axe-core"
+import { renderToString } from "react-dom/server"
 import { afterEach, describe, expect, it, vi } from "vitest"
 
 import { RelativeTime } from "@/registry/default/ui/relative-time"
@@ -113,8 +114,23 @@ describe("RelativeTime", () => {
       expect.any(Function),
       2_147_483_647
     )
+
+    act(() => {
+      vi.advanceTimersByTime(2_147_483_647)
+    })
+
+    expect(setTimeoutSpy).toHaveBeenCalledWith(
+      expect.any(Function),
+      3_000_000_000 - 2_147_483_647
+    )
     unmount()
     setTimeoutSpy.mockRestore()
+  })
+
+  it("renders deterministic UTC absolute time during SSR", () => {
+    const html = renderToString(<RelativeTime date="2026-12-22T09:30:00Z" />)
+    expect(html).toContain('dateTime="2026-12-22T09:30:00.000Z"')
+    expect(html).toContain("Dec 22, 2026, 9:30 AM")
   })
 
   it("passes axe accessibility checks", async () => {
