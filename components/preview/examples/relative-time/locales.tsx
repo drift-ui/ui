@@ -2,7 +2,7 @@
 
 import { RelativeTime } from "@/registry/default/ui/relative-time"
 
-const SAMPLE_DATE = "2026-12-20T09:30:00Z"
+const SAMPLE_DATE = "2026-12-21T09:30:00Z"
 
 const LOCALES = [
   { label: "English (auto)", locale: "en-US", numeric: "auto" as const },

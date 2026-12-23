@@ -1,10 +1,14 @@
 import { render, screen } from "@testing-library/react"
-import { describe, expect, it } from "vitest"
+import { afterEach, describe, expect, it, vi } from "vitest"
 
 import { RelativeTimeLocalesPreview } from "@/components/preview/examples/relative-time/locales"
 import { RelativeTimePreview } from "@/components/preview/relative-time-preview"
 
 describe("RelativeTime previews", () => {
+  afterEach(() => {
+    vi.useRealTimers()
+  })
+
   it("renders activity timestamps in RelativeTimePreview", () => {
     render(<RelativeTimePreview />)
     expect(screen.getByText("Production deploy")).toBeInTheDocument()
@@ -13,9 +17,17 @@ describe("RelativeTime previews", () => {
   })
 
   it("renders multiple locales in RelativeTimeLocalesPreview", () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true })
+    vi.setSystemTime(new Date("2026-12-22T12:00:00Z"))
+
     render(<RelativeTimeLocalesPreview />)
     expect(screen.getByText("English (auto)")).toBeInTheDocument()
+    expect(screen.getByText("yesterday")).toBeInTheDocument()
+    expect(screen.getByText("1 day ago")).toBeInTheDocument()
     expect(screen.getByText("Deutsch")).toBeInTheDocument()
+    expect(screen.getByText("gestern")).toBeInTheDocument()
+    expect(screen.getByText("hier")).toBeInTheDocument()
+    expect(screen.getByText("昨日")).toBeInTheDocument()
     expect(document.querySelectorAll("time[datetime]")).toHaveLength(5)
   })
 })

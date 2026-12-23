@@ -149,7 +149,6 @@ export const COMPONENT_KEYBOARD: Record<string, KeyBinding[]> = {
       action: "Move focus between pattern input and flag buttons",
     },
   ],
-  "relative-time": [],
   "request-inspector": [
     { keys: LEFT_RIGHT, action: "Switch between tabs" },
     { keys: HOME_END, action: "First or last tab" },

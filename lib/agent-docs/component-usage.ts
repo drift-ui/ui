@@ -1067,7 +1067,7 @@ export function LogPatternFilter() {
   },
   "relative-time": {
     notes:
-      "Hydration-safe <time dateTime='...'> element that formats a Date, ISO string, or timestamp using Intl.RelativeTimeFormat and shows the full date and time on hover via title. Renders the absolute date on the server and switches to relative text after mount to prevent hydration mismatches. Automatically refreshes on an interval (1 minute by default, 1 hour for dates more than a day old, or custom updateInterval in ms; pass 0 to disable) and clears the timer on unmount. Pure formatting helpers live in @/lib/relative-time-utils.",
+      "Hydration-safe <time dateTime='...'> element that formats a Date, ISO string, or Unix-millisecond timestamp using Intl.RelativeTimeFormat and shows the full date and time on hover via title. Renders the absolute date on the server and switches to relative text after mount to prevent hydration mismatches. Automatically refreshes on an interval (1 minute by default, 1 hour for dates more than a day old, or custom updateInterval in ms; pass 0 to disable) and clears the timer on unmount. Pure formatting helpers live in @/lib/relative-time-utils.",
     example: `import { RelativeTime } from "@/components/ui/relative-time"
 
 export function DeploymentRow({ createdAt }: { createdAt: string }) {

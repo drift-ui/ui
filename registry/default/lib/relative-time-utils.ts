@@ -13,11 +13,22 @@ const RELATIVE_UNITS: [Intl.RelativeTimeFormatUnit, number][] = [
   ["minute", 60],
 ]
 
+const OFFSETLESS_ISO_DATETIME_RE =
+  /^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?$/
+
 function normalizeIntlSpaces(value: string): string {
   return value.replace(/[\u00a0\u2009\u202f]/g, " ")
 }
 
 export function toRelativeDate(value: RelativeTimeInput): Date | null {
+  if (typeof value === "string") {
+    const trimmed = value.trim()
+    const normalized = OFFSETLESS_ISO_DATETIME_RE.test(trimmed)
+      ? `${trimmed.replace(" ", "T")}Z`
+      : trimmed
+    const date = new Date(normalized)
+    return Number.isNaN(date.getTime()) ? null : date
+  }
   const date =
     value instanceof Date ? new Date(value.getTime()) : new Date(value)
   return Number.isNaN(date.getTime()) ? null : date
@@ -42,7 +53,10 @@ export function formatRelativeTime(
       return formatter.format(Math.trunc(seconds / size), unit)
     }
   }
-  return formatter.format(0, "second")
+  return formatter.format(
+    numeric === "auto" ? 0 : Math.trunc(seconds),
+    "second"
+  )
 }
 
 export function formatAbsoluteTime(
@@ -50,23 +64,30 @@ export function formatAbsoluteTime(
   locale?: string,
   timeZone?: string
 ): string {
-  try {
-    return normalizeIntlSpaces(
-      new Intl.DateTimeFormat(locale, {
-        dateStyle: "medium",
-        timeStyle: "short",
-        timeZone,
-      }).format(date)
-    )
-  } catch {
-    return normalizeIntlSpaces(
-      new Intl.DateTimeFormat("en-US", {
-        dateStyle: "medium",
-        timeStyle: "short",
-        timeZone: "UTC",
-      }).format(date)
-    )
+  const baseOptions: Intl.DateTimeFormatOptions = {
+    dateStyle: "medium",
+    timeStyle: "short",
   }
+  const attempts: [string | undefined, string | undefined][] = [
+    [locale, timeZone],
+    [locale, "UTC"],
+    ["en-US", timeZone],
+    ["en-US", "UTC"],
+  ]
+
+  for (const [loc, tz] of attempts) {
+    try {
+      return normalizeIntlSpaces(
+        new Intl.DateTimeFormat(loc, { ...baseOptions, timeZone: tz }).format(
+          date
+        )
+      )
+    } catch {
+      // Try next fallback preserving whichever option is valid.
+    }
+  }
+
+  return date.toISOString()
 }
 
 export function resolveUpdateInterval(

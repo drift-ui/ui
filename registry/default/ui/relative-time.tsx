@@ -13,6 +13,8 @@ import { cn } from "@/registry/default/lib/utils"
 
 export type { RelativeTimeInput }
 
+const MAX_TIMER_DELAY_MS = 2_147_483_647
+
 function subscribeToNothing() {
   return () => {}
 }
@@ -60,10 +62,27 @@ function RelativeTime({
 
   React.useEffect(() => {
     if (!isHydrated || intervalMs === null) return
-    const id = window.setInterval(() => {
-      setNowMs(Date.now())
-    }, intervalMs)
-    return () => window.clearInterval(id)
+
+    let timeoutId: number | undefined
+    const schedule = (remaining: number) => {
+      const delay = Math.min(remaining, MAX_TIMER_DELAY_MS)
+      timeoutId = window.setTimeout(() => {
+        const nextRemaining = remaining - delay
+        if (nextRemaining > 0) {
+          schedule(nextRemaining)
+          return
+        }
+        setNowMs(Date.now())
+        schedule(intervalMs)
+      }, delay)
+    }
+
+    schedule(intervalMs)
+    return () => {
+      if (timeoutId !== undefined) {
+        window.clearTimeout(timeoutId)
+      }
+    }
   }, [isHydrated, intervalMs])
 
   if (parsed === null) {

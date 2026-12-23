@@ -50,7 +50,7 @@ describe("RelativeTime", () => {
     vi.useFakeTimers({ shouldAdvanceTime: true })
     vi.setSystemTime(new Date("2026-12-22T12:00:00Z"))
 
-    const clearIntervalSpy = vi.spyOn(window, "clearInterval")
+    const clearTimeoutSpy = vi.spyOn(window, "clearTimeout")
 
     const { unmount } = render(
       <RelativeTime
@@ -73,24 +73,48 @@ describe("RelativeTime", () => {
     expect(screen.getByText("2 minutes ago")).toBeInTheDocument()
 
     unmount()
-    expect(clearIntervalSpy).toHaveBeenCalled()
-    clearIntervalSpy.mockRestore()
+    expect(clearTimeoutSpy).toHaveBeenCalled()
+    clearTimeoutSpy.mockRestore()
   })
 
   it("supports custom locale, numeric='always', and disabled interval", () => {
     vi.useFakeTimers({ shouldAdvanceTime: true })
     vi.setSystemTime(new Date("2026-12-22T12:00:00Z"))
+    const setTimeoutSpy = vi.spyOn(window, "setTimeout")
 
     render(
       <RelativeTime
         date="2026-12-21T12:00:00Z"
-        locale="en-US"
+        locale="de"
         numeric="always"
         updateInterval={0}
       />
     )
 
-    expect(screen.getByText("1 day ago")).toBeInTheDocument()
+    expect(screen.getByText("vor 1 Tag")).toBeInTheDocument()
+    expect(setTimeoutSpy).not.toHaveBeenCalled()
+    setTimeoutSpy.mockRestore()
+  })
+
+  it("caps individual setTimeout delays for very large updateInterval values", () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true })
+    vi.setSystemTime(new Date("2026-12-22T12:00:00Z"))
+    const setTimeoutSpy = vi.spyOn(window, "setTimeout")
+
+    const { unmount } = render(
+      <RelativeTime
+        date="2026-12-22T12:00:00Z"
+        locale="en-US"
+        updateInterval={3_000_000_000}
+      />
+    )
+
+    expect(setTimeoutSpy).toHaveBeenCalledWith(
+      expect.any(Function),
+      2_147_483_647
+    )
+    unmount()
+    setTimeoutSpy.mockRestore()
   })
 
   it("passes axe accessibility checks", async () => {
