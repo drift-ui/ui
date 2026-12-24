@@ -114,6 +114,12 @@ const ENTRY_LAYOUT: {
   { slug: "weekly-hours", category: "inputs", added: "2026-11-16" },
   { slug: "activity-heatmap", category: "structure", added: "2026-11-10" },
   { slug: "avatar-group", category: "structure", added: "2026-10-30" },
+  {
+    slug: "data-grid",
+    category: "structure",
+    added: "2026-12-24",
+    stageClassName: "flex-col flex-nowrap items-stretch",
+  },
   { slug: "description-list", category: "structure", added: "2026-10-30" },
   { slug: "diff-viewer", category: "structure", added: "2026-10-30" },
   {

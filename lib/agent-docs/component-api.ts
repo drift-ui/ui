@@ -940,6 +940,69 @@ export const COMPONENT_API: Record<string, ApiPart[]> = {
       ],
     },
   ],
+  "data-grid": [
+    {
+      name: "DataGrid",
+      description:
+        "Editable spreadsheet-style data grid with 2D virtualization across rows and columns (measured at 100,000 rows × 50 columns / 5,000,000 cells, rendering only visible rows and non-frozen columns), frozen columns, sticky header, range selection, TSV/HTML clipboard copy & paste, fill-handle series continuation, typed cell editors, per-column validation, column resize/reorder, and undo/redo.",
+      rest: "<div>",
+      props: [
+        {
+          name: "columns",
+          type: "DataGridColumn<TRow>[]",
+          required: true,
+          description:
+            "Column definitions with key, header, type ('text' | 'number' | 'select' | 'date' | 'boolean'), width, frozen, editable, options, format, parse, and validate.",
+        },
+        {
+          name: "rows",
+          type: "TRow[]",
+          description: "Controlled row array.",
+        },
+        {
+          name: "defaultRows",
+          type: "TRow[]",
+          default: "[]",
+          description: "Initial rows when uncontrolled.",
+        },
+        {
+          name: "onRowsChange",
+          type: "(rows: TRow[], change: DataGridChange<TRow>) => void",
+          description:
+            "Called with the updated rows and a change descriptor ({ type, range, before, after }).",
+        },
+        {
+          name: "getRowId",
+          type: "(row: TRow, index: number) => string | number",
+          description: "Returns a stable key for each row.",
+        },
+        {
+          name: "createRow",
+          type: "(index: number) => TRow",
+          description:
+            "Factory for new rows appended when pasting past the end of the grid.",
+        },
+        {
+          name: "rowHeight",
+          type: "number",
+          default: "36",
+          description: "Fixed row height in pixels.",
+        },
+        {
+          name: "headerHeight",
+          type: "number",
+          default: "38",
+          description: "Sticky header height in pixels.",
+        },
+        {
+          name: "height",
+          type: "number | string",
+          default: "420",
+          description: "Scrollable viewport height.",
+        },
+      ],
+    },
+  ],
   "date-time-range": [
     {
       name: "DateTimeRangePicker",
