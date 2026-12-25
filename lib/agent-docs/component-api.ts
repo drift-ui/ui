@@ -3527,6 +3527,55 @@ export const COMPONENT_API: Record<string, ApiPart[]> = {
         "Pure logic functions for validating patterns, length- and match-capped regex execution (with interruptible Web Worker support via findRegexMatchesAsync), sample text segmenting, and flag manipulation. Import from @/lib/regex-input-utils.",
     },
   ],
+  "relative-time": [
+    {
+      name: "RelativeTime",
+      description:
+        "Hydration-safe <time> element displaying live-updating relative timestamps with full-date hover tooltips.",
+      props: [
+        {
+          name: "date",
+          type: "Date | string | number",
+          required: true,
+          description:
+            "Target timestamp as a Date, ISO string, or Unix ms number.",
+        },
+        {
+          name: "locale",
+          type: "string",
+          description:
+            "BCP 47 locale tag passed to Intl.RelativeTimeFormat and Intl.DateTimeFormat.",
+        },
+        {
+          name: "timeZone",
+          type: "string",
+          description:
+            "IANA time zone identifier for the full-date title tooltip.",
+        },
+        {
+          name: "updateInterval",
+          type: "number",
+          description:
+            "Refresh interval in milliseconds (defaults to 60000, or 3600000 when older than 1 day; 0 disables updates).",
+        },
+        {
+          name: "numeric",
+          type: '"always" | "auto"',
+          default: '"auto"',
+          description:
+            "Controls whether Intl.RelativeTimeFormat uses words like 'yesterday' or '1 day ago'.",
+        },
+      ],
+      rest: "<time>",
+    },
+    {
+      name: "relative-time-utils",
+      signature:
+        "toRelativeDate(value: RelativeTimeInput): Date | null; formatRelativeTime(date: Date, now: Date, locale?: string, numeric?: Intl.RelativeTimeFormatNumeric): string; formatAbsoluteTime(date: Date, locale?: string, timeZone?: string): string; resolveUpdateInterval(date: Date, now: Date, updateInterval?: number): number | null",
+      description:
+        "Pure Intl date parsing, relative/absolute formatting, and adaptive refresh interval helpers. Import from @/lib/relative-time-utils.",
+    },
+  ],
   "request-inspector": [
     {
       name: "RequestInspector",
