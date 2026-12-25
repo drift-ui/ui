@@ -520,25 +520,24 @@ function ImageCropper({
           style={{
             width: cropSize.width,
             height: cropSize.height,
-            boxShadow:
-              "0 0 0 9999px color-mix(in oklab, var(--background) 70%, transparent)",
+            boxShadow: "0 0 0 9999px rgb(0 0 0 / 0.6)",
           }}
           className={cn(
-            "pointer-events-none absolute border border-foreground/80 transition-all",
+            "pointer-events-none absolute border border-white/90 transition-all",
             cropShape === "round" ? "rounded-full" : "rounded-xs",
             imageStatus !== "loaded" && "invisible"
           )}
         >
           {showGrid && cropShape === "rect" && (
             <div className="absolute inset-0 grid grid-cols-3 grid-rows-3">
-              <div className="border-r border-b border-foreground/30" />
-              <div className="border-r border-b border-foreground/30" />
-              <div className="border-b border-foreground/30" />
-              <div className="border-r border-b border-foreground/30" />
-              <div className="border-r border-b border-foreground/30" />
-              <div className="border-b border-foreground/30" />
-              <div className="border-r border-b border-foreground/30" />
-              <div className="border-r border-b border-foreground/30" />
+              <div className="border-r border-b border-white/40" />
+              <div className="border-r border-b border-white/40" />
+              <div className="border-b border-white/40" />
+              <div className="border-r border-b border-white/40" />
+              <div className="border-r border-b border-white/40" />
+              <div className="border-b border-white/40" />
+              <div className="border-r border-b border-white/40" />
+              <div className="border-r border-b border-white/40" />
               <div />
             </div>
           )}

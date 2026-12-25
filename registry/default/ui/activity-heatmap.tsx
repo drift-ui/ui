@@ -43,7 +43,7 @@ export interface ActivityHeatmapProps extends Omit<
 }
 
 const DEFAULT_LEVEL_CLASSES: Record<number, string> = {
-  0: "bg-muted/40 border border-border/30",
+  0: "bg-muted/40 border border-border",
   1: "bg-primary/20",
   2: "bg-primary/45",
   3: "bg-primary/70",
@@ -183,6 +183,11 @@ export function ActivityHeatmap({
     window.addEventListener("resize", handleResize)
     return () => window.removeEventListener("resize", handleResize)
   }, [isTooltipActive, updateTooltipPosition])
+
+  React.useLayoutEffect(() => {
+    const scroller = scrollContainerRef.current
+    if (scroller) scroller.scrollLeft = scroller.scrollWidth
+  }, [layout.startDate, layout.endDate])
 
   const cellRefs = React.useRef<Map<string, HTMLTableCellElement>>(new Map())
 
@@ -343,12 +348,12 @@ export function ActivityHeatmap({
         >
           {showMonthLabels && (
             <thead>
-              <tr role="row" className="text-[10px] text-muted-foreground">
+              <tr role="row" className="text-xs text-muted-foreground">
                 {showWeekdayLabels && (
                   <th
                     role="presentation"
                     aria-hidden="true"
-                    className="w-7 min-w-7 font-normal"
+                    className="w-8 min-w-8 font-normal"
                   />
                 )}
                 {layout.weeks.map((_, weekIdx) => {
@@ -389,7 +394,7 @@ export function ActivityHeatmap({
                     <th
                       role="rowheader"
                       aria-colindex={1}
-                      className="w-7 min-w-7 pr-1.5 text-right text-[10px] leading-none font-normal text-muted-foreground"
+                      className="w-8 min-w-8 pr-1.5 text-right text-xs leading-none font-normal text-muted-foreground"
                     >
                       {showThisLabel ? (
                         weekday
@@ -486,7 +491,7 @@ export function ActivityHeatmap({
       {/* Legend & Range */}
       {showLegend && (
         <div className="flex flex-wrap items-center justify-between gap-3 pt-1 text-xs text-muted-foreground">
-          <span className="text-[11px]">
+          <span className="text-xs">
             {formatDateLabel(layout.startDate, false)} &ndash;{" "}
             {formatDateLabel(layout.endDate, true)}
           </span>
@@ -495,7 +500,7 @@ export function ActivityHeatmap({
             className="flex items-center gap-1.5"
             aria-label="Activity intensity scale"
           >
-            <span className="text-[11px]">Less</span>
+            <span className="text-xs">Less</span>
             {[0, 1, 2, 3, 4].map((lvl) => (
               <span
                 key={lvl}
@@ -507,7 +512,7 @@ export function ActivityHeatmap({
                 )}
               />
             ))}
-            <span className="text-[11px]">More</span>
+            <span className="text-xs">More</span>
           </div>
         </div>
       )}
@@ -538,7 +543,7 @@ export function ActivityHeatmap({
                         : unit
                     }`}
               </span>
-              <span className="text-[10px] text-muted-foreground">
+              <span className="text-xs text-muted-foreground">
                 {formatDateLabel(activeCell.cell.date, true)}
               </span>
             </div>
