@@ -471,6 +471,7 @@ function VersionHistory({
               >
                 <TimelineIndicator
                   variant={isCurrent ? "current" : "default"}
+                  className="after:top-7 after:-bottom-3.5 after:left-[12.5px] after:z-10"
                 />
                 <TimelineContent className="gap-1">
                   <TimelineHeader>
