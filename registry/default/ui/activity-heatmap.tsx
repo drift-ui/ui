@@ -186,7 +186,16 @@ export function ActivityHeatmap({
 
   React.useLayoutEffect(() => {
     const scroller = scrollContainerRef.current
-    if (scroller) scroller.scrollLeft = scroller.scrollWidth
+    const table = scroller?.firstElementChild
+    if (!scroller || !table) return
+    const scrollToNewest = () => {
+      scroller.scrollLeft = scroller.scrollWidth
+    }
+    scrollToNewest()
+    const observer = new ResizeObserver(scrollToNewest)
+    observer.observe(scroller)
+    observer.observe(table)
+    return () => observer.disconnect()
   }, [layout.startDate, layout.endDate])
 
   const cellRefs = React.useRef<Map<string, HTMLTableCellElement>>(new Map())
