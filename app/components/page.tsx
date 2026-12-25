@@ -1,5 +1,5 @@
 import type { Metadata } from "next"
-import Link from "next/link"
+import { IntentLink } from "@/components/intent-link"
 import { ArrowRightIcon } from "lucide-react"
 
 import type { CatalogCard } from "@/components/docs/component-card"
@@ -57,13 +57,13 @@ export default function ComponentsPage() {
             {CATALOG.length} components you install with the shadcn CLI and own
             as source. Every preview is the real component.
           </p>
-          <Link
+          <IntentLink
             href="/docs/installation"
             className="group flex w-fit shrink-0 rise items-center gap-1.5 text-sm text-muted-foreground transition-colors [--rise-delay:160ms] hover:text-foreground"
           >
             First time? See how to install
             <ArrowRightIcon className="size-3.5 transition-transform group-hover:translate-x-0.5" />
-          </Link>
+          </IntentLink>
         </div>
       </header>
       <ComponentsBrowser categories={CATEGORIES} cards={CARDS} />

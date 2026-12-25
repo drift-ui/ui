@@ -1,6 +1,6 @@
 "use client"
 
-import Link from "next/link"
+import { IntentLink } from "@/components/intent-link"
 import { XIcon } from "lucide-react"
 
 import { cn } from "@/registry/default/lib/utils"
@@ -19,7 +19,7 @@ export function ThemeScopeBadge({ className }: { className?: string }) {
         className
       )}
     >
-      <Link
+      <IntentLink
         href="/themes"
         className="flex h-full items-center gap-2 rounded-l-full pr-1.5 pl-2.5 text-muted-foreground transition-colors outline-none hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50"
       >
@@ -28,7 +28,7 @@ export function ThemeScopeBadge({ className }: { className?: string }) {
           className="size-2.5 rounded-full bg-primary ring-1 ring-border"
         />
         {findActivePreset(theme)?.label ?? "Your theme"}
-      </Link>
+      </IntentLink>
       <button
         type="button"
         aria-label="Stop previewing in your theme"

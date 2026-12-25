@@ -1,7 +1,7 @@
 import { isValidElement, type ReactNode } from "react"
 import type { MDXComponents } from "mdx/types"
 import Image from "next/image"
-import Link from "next/link"
+import { IntentLink } from "@/components/intent-link"
 
 import {
   Callout,
@@ -41,7 +41,7 @@ const components: MDXComponents = {
   },
   a: ({ href = "", ...props }) =>
     href.startsWith("/") ? (
-      <Link href={href} {...props} />
+      <IntentLink href={href} {...props} />
     ) : (
       <a href={href} {...props} />
     ),

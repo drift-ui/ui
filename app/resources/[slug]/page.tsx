@@ -1,6 +1,6 @@
 import type { Metadata } from "next"
 import Image from "next/image"
-import Link from "next/link"
+import { IntentLink } from "@/components/intent-link"
 import { notFound } from "next/navigation"
 import { ArrowLeftIcon, ArrowRightIcon } from "lucide-react"
 
@@ -107,13 +107,13 @@ export default async function ResourcePage({ params }: ResourcePageProps) {
         <header className="dark bg-background text-foreground">
           <div className="mx-auto grid max-w-6xl grid-cols-[minmax(0,44rem)] justify-center gap-x-12 gap-y-2 px-4 pt-6 md:px-10 xl:h-[clamp(28rem,100dvh-12rem,38rem)] xl:grid-cols-[minmax(0,1fr)_auto] xl:items-center xl:pt-0">
             <div className="flex min-w-0 flex-col gap-5">
-              <Link
+              <IntentLink
                 href="/resources"
                 className="flex h-11 w-fit items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"
               >
                 <ArrowLeftIcon className="size-3.5" />
                 Resources
-              </Link>
+              </IntentLink>
               <ResourceMeta
                 resource={resource}
                 author={
@@ -196,7 +196,7 @@ export default async function ResourcePage({ params }: ResourcePageProps) {
               </div>
 
               {next && (
-                <Link
+                <IntentLink
                   href={resourcePath(next.slug)}
                   rel="next"
                   className="group flex items-center justify-between gap-6 rounded-2xl border p-6 transition-colors outline-none hover:bg-muted/50 focus-visible:ring-[3px] focus-visible:ring-ring/50"
@@ -210,7 +210,7 @@ export default async function ResourcePage({ params }: ResourcePageProps) {
                     </span>
                   </span>
                   <ArrowRightIcon className="size-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5" />
-                </Link>
+                </IntentLink>
               )}
             </footer>
           </div>
