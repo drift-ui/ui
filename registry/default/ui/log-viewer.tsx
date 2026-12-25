@@ -60,6 +60,7 @@ const ANSI_BG_CLASSES: Record<AnsiColor, string> = {
 }
 
 const LEVEL_BADGE_CLASSES: Record<string, string> = {
+  fatal: "bg-destructive/15 text-destructive border-destructive/60 font-bold",
   error: "bg-destructive/15 text-destructive border-destructive/20",
   warn: "bg-amber-500/15 text-amber-600 dark:text-amber-400 border-amber-500/20",
   info: "bg-blue-500/15 text-blue-600 dark:text-blue-400 border-blue-500/20",
@@ -195,8 +196,9 @@ function LogViewer({
     [indexedLines]
   )
   const filteredLines = React.useMemo(
-    () => filterLogs(indexedLines, { search, level }),
-    [indexedLines, search, level]
+    () =>
+      filterLogs(indexedLines, { search, level, matchTimestamps: isClient }),
+    [indexedLines, search, level, isClient]
   )
 
   React.useEffect(() => {

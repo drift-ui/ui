@@ -290,9 +290,9 @@ export function stripAnsi(text: string): string {
 
 export function filterLogs(
   lines: readonly LogLine[],
-  options: { search?: string; level?: string } = {}
+  options: { search?: string; level?: string; matchTimestamps?: boolean } = {}
 ): LogLine[] {
-  const { search, level } = options
+  const { search, level, matchTimestamps = true } = options
   const hasSearch = Boolean(search && search.trim())
   const searchLower = hasSearch ? search!.trim().toLowerCase() : ""
   const hasLevel = Boolean(level && level !== "all")
@@ -313,9 +313,10 @@ export function filterLogs(
     if (hasSearch) {
       const plainMessage = stripAnsi(line.message).toLowerCase()
       const levelText = (line.level ?? "").toLowerCase()
-      const timeText = line.timestamp
-        ? formatTimestamp(line.timestamp).toLowerCase()
-        : ""
+      const timeText =
+        matchTimestamps && line.timestamp
+          ? formatTimestamp(line.timestamp).toLowerCase()
+          : ""
       if (
         !plainMessage.includes(searchLower) &&
         !levelText.includes(searchLower) &&
@@ -344,7 +345,7 @@ export function getLogLevels(lines: readonly LogLine[]): string[] {
     }
   }
   return Array.from(levels).sort(
-    (a, b) => getSeverity(a) - getSeverity(b) || a.localeCompare(b)
+    (a, b) => getSeverity(a) - getSeverity(b) || (a < b ? -1 : 1)
   )
 }
 
