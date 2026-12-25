@@ -79,6 +79,18 @@ function formatBytes(bytes: number): string {
   return `${parseFloat((bytes / Math.pow(k, i)).toFixed(1))} ${sizes[i]}`
 }
 
+function suggestColumnKeys(headers: string[], fields: CsvField[]) {
+  return Object.fromEntries(
+    Object.entries(suggestColumnMapping(headers, fields)).map(
+      ([fieldId, header]) => [fieldId, `col-${headers.indexOf(header)}`]
+    )
+  )
+}
+
+function getColumnIndex(columnKey: string | undefined) {
+  return columnKey ? Number(columnKey.slice(4)) : -1
+}
+
 const STEP_TITLES = ["Upload", "Map Columns", "Review Data", "Import"]
 
 export function CsvImporter({
@@ -156,8 +168,7 @@ export function CsvImporter({
         setReviewFilter("all")
 
         if (autoMap) {
-          const suggested = suggestColumnMapping(result.headers, fields)
-          setMapping(suggested)
+          setMapping(suggestColumnKeys(result.headers, fields))
         } else {
           setMapping({})
         }
@@ -208,7 +219,7 @@ export function CsvImporter({
           setLastBuiltMappingKey(null)
           setReviewFilter("all")
           if (autoMap) {
-            setMapping(suggestColumnMapping(result.headers, fields))
+            setMapping(suggestColumnKeys(result.headers, fields))
           } else {
             setMapping({})
           }
@@ -344,10 +355,7 @@ export function CsvImporter({
   )
 
   function getMappedHeader(fieldId: string) {
-    const mapped = mapping[fieldId] ?? ""
-    return mapped.startsWith("col-")
-      ? (headers[Number(mapped.slice(4))] ?? mapped)
-      : mapped
+    return headers[getColumnIndex(mapping[fieldId])]
   }
 
   // Final Complete Import
@@ -494,16 +502,7 @@ export function CsvImporter({
 
               <div className="divide-y rounded-lg border bg-card p-4">
                 {fields.map((field) => {
-                  const mappedVal = mapping[field.id] ?? ""
-                  let colIdx = -1
-                  if (
-                    typeof mappedVal === "string" &&
-                    mappedVal.startsWith("col-")
-                  ) {
-                    colIdx = parseInt(mappedVal.slice(4), 10)
-                  } else if (mappedVal) {
-                    colIdx = headers.indexOf(mappedVal)
-                  }
+                  const colIdx = getColumnIndex(mapping[field.id])
 
                   const selectedSelectValue =
                     colIdx >= 0 && colIdx < headers.length
