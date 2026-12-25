@@ -529,15 +529,15 @@ function ImageCropper({
           )}
         >
           {showGrid && cropShape === "rect" && (
-            <div className="absolute inset-0 grid grid-cols-3 grid-rows-3">
-              <div className="border-r border-b border-white/40" />
-              <div className="border-r border-b border-white/40" />
-              <div className="border-b border-white/40" />
-              <div className="border-r border-b border-white/40" />
-              <div className="border-r border-b border-white/40" />
-              <div className="border-b border-white/40" />
-              <div className="border-r border-b border-white/40" />
-              <div className="border-r border-b border-white/40" />
+            <div className="absolute inset-0 grid grid-cols-3 grid-rows-3 drop-shadow-[1px_1px_0_rgb(0_0_0/0.6)]">
+              <div className="border-r border-b border-white/70" />
+              <div className="border-r border-b border-white/70" />
+              <div className="border-b border-white/70" />
+              <div className="border-r border-b border-white/70" />
+              <div className="border-r border-b border-white/70" />
+              <div className="border-b border-white/70" />
+              <div className="border-r border-white/70" />
+              <div className="border-r border-white/70" />
               <div />
             </div>
           )}
