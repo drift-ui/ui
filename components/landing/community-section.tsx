@@ -1,4 +1,3 @@
-import Link from "next/link"
 import { ArrowRightIcon } from "lucide-react"
 import { siDiscord } from "simple-icons"
 
@@ -87,12 +86,12 @@ export async function CommunitySection() {
           <FirstIssues issues={issues} />
           <p className="text-sm text-muted-foreground">
             New to open source?{" "}
-            <Link
+            <IntentLink
               href="/resources"
               className="text-foreground underline underline-offset-4"
             >
               Read the guides
-            </Link>{" "}
+            </IntentLink>{" "}
             before you claim one.
           </p>
         </div>

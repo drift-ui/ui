@@ -1,4 +1,4 @@
-import Link from "next/link"
+import { IntentLink } from "@/components/intent-link"
 import { ArrowUpRightIcon, ChevronRightIcon } from "lucide-react"
 
 import { FlagshipSticker } from "@/components/docs/flagship-sticker"
@@ -28,12 +28,12 @@ export function ComponentHeader({
         aria-label="Breadcrumb"
         className="flex items-center gap-1.5 font-mono text-xs text-muted-foreground"
       >
-        <Link
+        <IntentLink
           href="/components"
           className="transition-colors hover:text-foreground"
         >
           Components
-        </Link>
+        </IntentLink>
         <ChevronRightIcon className="size-3 opacity-60" />
         <span>{category?.label}</span>
       </nav>

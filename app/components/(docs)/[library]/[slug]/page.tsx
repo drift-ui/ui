@@ -117,7 +117,7 @@ export async function generateMetadata({
     title: `${entry.name} for shadcn/ui`,
     description: `${entry.description} Install with npx shadcn@latest add @drift-ui/${entry.slug}.`,
     path: componentPath(entry.slug, DEFAULT_PRIMITIVE_LIBRARY),
-    imageBasePath: componentPath(entry.slug, library),
+    imageBasePath: componentPath(entry.slug, DEFAULT_PRIMITIVE_LIBRARY),
     imageAlt: `${entry.name}, a ${siteConfig.name} component for shadcn/ui`,
   })
 }
