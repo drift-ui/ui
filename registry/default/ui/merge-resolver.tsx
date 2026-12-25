@@ -26,6 +26,9 @@ import { Input } from "@/registry/default/ui/input"
 
 const EMPTY_RESOLUTIONS: MergeResolutions = {}
 
+const RADIO_CLASS_NAME =
+  "size-4 shrink-0 cursor-pointer appearance-none rounded-full border border-input bg-background shadow-xs transition-[border] outline-none checked:border-[5px] checked:border-primary focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50"
+
 function renderOursSegments(segments: DiffSegment[]) {
   if (segments.length === 0) {
     return <span className="text-muted-foreground italic">&lt;empty&gt;</span>
@@ -176,14 +179,6 @@ function MergeResolver({
           >
             {announcement}
           </span>
-          <Badge
-            variant={unresolvedCount === 0 ? "secondary" : "destructive"}
-            className="text-xs"
-          >
-            {unresolvedCount === 0
-              ? "Resolved"
-              : `${unresolvedCount} remaining`}
-          </Badge>
         </div>
         <div className="flex items-center gap-2">
           <Button
@@ -222,12 +217,10 @@ function MergeResolver({
                 data-slot="merge-resolver-field"
                 data-field-name={field.name}
                 data-state="identical"
-                className="rounded-md border bg-muted/20 p-3"
+                className="rounded-md border bg-muted/20 p-3.5"
               >
                 <div className="flex items-center justify-between">
-                  <span className="font-mono text-sm font-semibold">
-                    {fieldLabel}
-                  </span>
+                  <span className="text-sm font-semibold">{fieldLabel}</span>
                   <Badge variant="outline" className="text-xs">
                     No conflict
                   </Badge>
@@ -251,26 +244,29 @@ function MergeResolver({
                 "rounded-md border p-3.5 transition-colors",
                 isResolved
                   ? "border-border bg-card"
-                  : "border-destructive/40 bg-destructive/5"
+                  : "border-warning/50 bg-warning/5"
               )}
             >
-              <div className="flex items-center justify-between pb-2">
-                <div className="flex items-center gap-2">
+              <div className="flex items-start justify-between gap-3 pb-2">
+                <div className="flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-0.5">
                   <span
                     id={`${fieldId}-label`}
-                    className="font-mono text-sm font-semibold"
+                    className="text-sm font-semibold"
                   >
                     {fieldLabel}
                   </span>
                   {field.base !== undefined && (
                     <span className="text-xs text-muted-foreground">
-                      (Base: {field.base})
+                      Base: {field.base}
                     </span>
                   )}
                 </div>
                 <Badge
-                  variant={isResolved ? "secondary" : "destructive"}
-                  className="text-xs"
+                  variant={isResolved ? "secondary" : "outline"}
+                  className={cn(
+                    "text-xs",
+                    !isResolved && "border-warning/50 text-warning"
+                  )}
                 >
                   {isResolved ? "Resolved" : "Conflict"}
                 </Badge>
@@ -283,7 +279,7 @@ function MergeResolver({
               >
                 <label
                   className={cn(
-                    "flex cursor-pointer items-start gap-3 rounded-md border p-2.5 text-xs transition-colors",
+                    "flex cursor-pointer items-start gap-3 rounded-md border bg-card p-3 text-xs transition-colors",
                     fieldRes?.choice === "ours"
                       ? "border-primary bg-primary/5 ring-1 ring-primary"
                       : "border-border hover:bg-muted/50"
@@ -298,18 +294,15 @@ function MergeResolver({
                     onChange={() => handleChoiceChange(field, "ours")}
                     aria-label={`${oursLabel} for ${fieldLabel}`}
                     aria-describedby={`${fieldId}-ours-value`}
-                    className="mt-0.5 size-4 shrink-0 text-primary accent-primary"
+                    className={cn(RADIO_CLASS_NAME, "mt-0.5")}
                   />
                   <div className="min-w-0 flex-1">
-                    <div className="flex items-center justify-between pb-1 font-medium">
-                      <span>{oursLabel}</span>
-                      <span className="text-[10px] text-muted-foreground">
-                        Local
-                      </span>
+                    <div className="pb-1.5 text-sm font-medium">
+                      {oursLabel}
                     </div>
                     <div
                       id={`${fieldId}-ours-value`}
-                      className="rounded bg-muted/40 p-2 font-mono text-xs break-all whitespace-pre-wrap"
+                      className="rounded bg-muted/40 p-2 font-mono text-xs wrap-anywhere whitespace-pre-wrap"
                     >
                       {renderOursSegments(diff.oursSegments)}
                     </div>
@@ -318,7 +311,7 @@ function MergeResolver({
 
                 <label
                   className={cn(
-                    "flex cursor-pointer items-start gap-3 rounded-md border p-2.5 text-xs transition-colors",
+                    "flex cursor-pointer items-start gap-3 rounded-md border bg-card p-3 text-xs transition-colors",
                     fieldRes?.choice === "theirs"
                       ? "border-primary bg-primary/5 ring-1 ring-primary"
                       : "border-border hover:bg-muted/50"
@@ -333,18 +326,15 @@ function MergeResolver({
                     onChange={() => handleChoiceChange(field, "theirs")}
                     aria-label={`${theirsLabel} for ${fieldLabel}`}
                     aria-describedby={`${fieldId}-theirs-value`}
-                    className="mt-0.5 size-4 shrink-0 text-primary accent-primary"
+                    className={cn(RADIO_CLASS_NAME, "mt-0.5")}
                   />
                   <div className="min-w-0 flex-1">
-                    <div className="flex items-center justify-between pb-1 font-medium">
-                      <span>{theirsLabel}</span>
-                      <span className="text-[10px] text-muted-foreground">
-                        Remote
-                      </span>
+                    <div className="pb-1.5 text-sm font-medium">
+                      {theirsLabel}
                     </div>
                     <div
                       id={`${fieldId}-theirs-value`}
-                      className="rounded bg-muted/40 p-2 font-mono text-xs break-all whitespace-pre-wrap"
+                      className="rounded bg-muted/40 p-2 font-mono text-xs wrap-anywhere whitespace-pre-wrap"
                     >
                       {renderTheirsSegments(diff.theirsSegments)}
                     </div>
@@ -353,13 +343,13 @@ function MergeResolver({
 
                 <div
                   className={cn(
-                    "flex flex-col gap-2 rounded-md border p-2.5 text-xs transition-colors",
+                    "flex flex-col gap-2 rounded-md border bg-card p-3 text-xs transition-colors",
                     fieldRes?.choice === "custom"
                       ? "border-primary bg-primary/5 ring-1 ring-primary"
                       : "border-border hover:bg-muted/50"
                   )}
                 >
-                  <label className="flex cursor-pointer items-center gap-3 font-medium">
+                  <label className="flex cursor-pointer items-center gap-3 text-sm font-medium">
                     <input
                       type="radio"
                       name={`${fieldId}-choice`}
@@ -368,7 +358,7 @@ function MergeResolver({
                       disabled={disabled}
                       onChange={() => handleChoiceChange(field, "custom")}
                       aria-label={`${customLabel} for ${fieldLabel}`}
-                      className="size-4 shrink-0 text-primary accent-primary"
+                      className={RADIO_CLASS_NAME}
                     />
                     <span>{customLabel}</span>
                   </label>

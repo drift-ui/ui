@@ -62,7 +62,7 @@ const INITIAL_ITEMS: OnboardingChecklistItem[] = [
 
 export function OnboardingChecklistPreview() {
   return (
-    <div className="w-full max-w-xl">
+    <div className="mx-auto w-full max-w-xl">
       <OnboardingChecklist
         title="Workspace setup"
         description="Complete these steps to get your team ready for production."

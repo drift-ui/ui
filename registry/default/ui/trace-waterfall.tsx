@@ -114,7 +114,7 @@ function SpanDetails({
           type="button"
           onClick={onClose}
           aria-label="Close span details"
-          className="rounded-sm p-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+          className="flex size-6 items-center justify-center rounded-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
         >
           <XIcon className="size-3.5" />
         </button>
@@ -306,7 +306,7 @@ export function TraceWaterfall({
       aria-label="Trace waterfall"
       data-slot="trace-waterfall"
       className={cn(
-        "flex w-full flex-col overflow-hidden rounded-lg border border-border bg-card text-sm text-card-foreground",
+        "@container flex w-full flex-col overflow-hidden rounded-lg border border-border bg-card text-sm text-card-foreground",
         className
       )}
       {...props}
@@ -361,8 +361,8 @@ export function TraceWaterfall({
       )}
 
       {showTimeAxis && (
-        <div className="flex border-b border-border bg-muted/40 text-[11px] text-muted-foreground select-none">
-          <div className="w-2/5 shrink-0 border-r border-border px-3 py-1.5 font-medium">
+        <div className="flex border-b border-border bg-muted/40 text-xs text-muted-foreground select-none">
+          <div className="w-2/5 min-w-44 shrink-0 border-r border-border px-3 py-1.5 font-medium @max-xs:min-w-0">
             Span
           </div>
           <div className="min-w-0 flex-1 px-4 py-1.5">
@@ -372,7 +372,7 @@ export function TraceWaterfall({
                   key={tick.time}
                   style={{ left: `${tick.percent}%` }}
                   className={cn(
-                    "absolute top-0 font-mono whitespace-nowrap tabular-nums",
+                    "absolute top-0 font-mono whitespace-nowrap tabular-nums @max-lg:nth-[even]:hidden",
                     tickAlignment(tick)
                   )}
                 >
@@ -418,10 +418,10 @@ export function TraceWaterfall({
                 className={cn(
                   "group flex min-h-10 cursor-pointer transition-colors outline-none hover:bg-muted/40 focus-visible:bg-muted/40 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset",
                   isSelected &&
-                    "bg-accent shadow-[inset_2px_0_0_var(--color-primary)] hover:bg-accent"
+                    "bg-accent/60 shadow-[inset_2px_0_0_var(--color-primary)] hover:bg-accent/60"
                 )}
               >
-                <div className="flex w-2/5 min-w-0 shrink-0 items-start border-r border-border pr-3 pl-2">
+                <div className="flex w-2/5 min-w-44 shrink-0 items-start border-r border-border pr-3 pl-2 @max-xs:min-w-0">
                   {Array.from({ length: row.depth }, (_, level) => (
                     <span
                       key={level}
@@ -472,7 +472,7 @@ export function TraceWaterfall({
                         {breakableName(row.span.name)}
                       </span>
                     </span>
-                    <span className="flex min-w-0 items-center gap-1.5 text-[11px] text-muted-foreground">
+                    <span className="flex min-w-0 items-center gap-1.5 text-xs text-muted-foreground">
                       {row.span.service && (
                         <>
                           <span

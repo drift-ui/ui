@@ -90,6 +90,21 @@ describe("CsvImporter", () => {
     expect(roleSelect.value).toBe("col-2")
   })
 
+  it("maps a header that is literally named like a column key", async () => {
+    render(
+      <CsvImporter
+        fields={[{ id: "code", label: "col-1", required: true }]}
+        defaultFile={makeCsvFile("codes.csv", "col-1,Other\nA7,zzz")}
+        onComplete={vi.fn()}
+      />
+    )
+
+    expect(await screen.findByLabelText("Map col-1")).toHaveValue("col-0")
+    fireEvent.click(screen.getByRole("button", { name: /continue to review/i }))
+    expect(await screen.findByDisplayValue("A7")).toBeInTheDocument()
+    expect(screen.queryByDisplayValue("zzz")).not.toBeInTheDocument()
+  })
+
   it("prevents proceeding to review when required fields are unmapped", async () => {
     const file = makeCsvFile("team.csv", "Unknown1,Unknown2\nVal1,Val2")
     render(

@@ -623,4 +623,32 @@ describe("ActivityHeatmap", () => {
     fireEvent.mouseEnter(single!)
     expect(screen.getByRole("tooltip")).toHaveTextContent("1 activity")
   })
+
+  it("scrolls back to the newest weeks when the grid is resized", () => {
+    let notifyResize = () => {}
+    vi.stubGlobal(
+      "ResizeObserver",
+      class {
+        constructor(callback: () => void) {
+          notifyResize = callback
+        }
+        observe() {}
+        disconnect() {}
+      }
+    )
+    render(
+      <ActivityHeatmap
+        data={SAMPLE_DATA}
+        startDate="2026-10-25"
+        endDate="2026-10-31"
+      />
+    )
+    const scroller = screen.getByRole("grid").parentElement!
+    Object.defineProperty(scroller, "scrollWidth", { value: 640 })
+
+    notifyResize()
+
+    expect(scroller.scrollLeft).toBe(640)
+    vi.unstubAllGlobals()
+  })
 })
