@@ -65,8 +65,7 @@ export const COMPONENT_KEYBOARD: Record<string, KeyBinding[]> = {
     { keys: ["Backspace"], action: "Remove an empty pair of brackets" },
   ],
   "histogram-range": [
-    { keys: LEFT_RIGHT, action: "Adjust the focused thumb by step" },
-    { keys: UP_DOWN, action: "Adjust the focused thumb by step" },
+    { keys: ARROWS, action: "Adjust the focused thumb by step" },
     { keys: PAGE, action: "Adjust the focused thumb by larger step" },
     { keys: HOME_END, action: "Set the focused thumb to min or max" },
   ],
