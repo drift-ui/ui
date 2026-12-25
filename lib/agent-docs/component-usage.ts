@@ -484,6 +484,40 @@ export function IssueFilters({ issues }: { issues: { status: string; title: stri
   )
 }`,
   },
+  "formula-input": {
+    notes:
+      'A textarea for expressions such as IF(plan = "pro", seats * 12, 0), with syntax colors, autocomplete, argument hints, bracket matching and type checking. It parses and checks but does not evaluate: walk the ast from onParse yourself. fields: FormulaField[] ({ name, type: number | string | boolean | date, label?, values? }); values are suggested in = and != comparisons but not enforced. functions defaults to defaultFunctions (ABS, AND, CONTAINS, DATE, IF, LEN, LOWER, MAX, MIN, NOT, OR, ROUND, SUM, TEXT, TODAY, UPPER) from @/lib/formula-functions; spread it to add your own. Syntax: + - * / %, & joins two strings, = != < <= > >= compare, TRUE and FALSE, strings in double or single quotes with backslash escapes, and logic through AND(), OR() and NOT(). Function names ignore case, field names do not. A field name with spaces is written {Created at}, and field names cannot contain a closing brace. Nothing converts implicitly: seats + plan reports "Cannot add number and string", and joining a number to text takes TEXT(seats) & " seats". date - date is a number of days, date + number and date - number give a date, and a date literal is DATE("2026-12-22"). expectedType reports a formula of another type. onParse({ ast, errors, type }) fires on mount and whenever the text, errors or type change; type is unknown when it cannot be worked out, and ast is null only for an empty formula. Errors never block typing, so check errors.length before saving. Messages show on hover and in a description for screen readers; render errors yourself if you need them always visible. Alt+ArrowDown or Ctrl+Space opens suggestions. Edits it makes use document.execCommand, which keeps native undo working; where a browser lacks it, the text still updates but native undo may not cover that edit. A 2,000-character formula reparses in a few milliseconds; nesting stops at 200 levels with an error. A number too large to store exactly is an error too. analyzeFormula, parseFormula and checkFormula in @/lib/formula-input-utils run without React, for validating on a server. className goes on the bordered wrapper, style on the text and its highlights, and other props on the textarea. Pass aria-label.',
+    example: `"use client"
+
+import { useState } from "react"
+import type { FormulaError, FormulaField } from "@/lib/formula-input-utils"
+import { FormulaInput } from "@/components/ui/formula-input"
+
+const fields: FormulaField[] = [
+  { name: "seats", type: "number" },
+  { name: "plan", type: "string", values: ["free", "pro", "enterprise"] },
+  { name: "created_at", type: "date" },
+]
+
+export function PriceRule({ onSave }: { onSave: (formula: string) => void }) {
+  const [formula, setFormula] = useState('IF(plan = "pro", seats * 12, 0)')
+  const [errors, setErrors] = useState<FormulaError[]>([])
+
+  return (
+    <form onSubmit={(event) => { event.preventDefault(); onSave(formula) }}>
+      <FormulaInput
+        aria-label="Price"
+        fields={fields}
+        expectedType="number"
+        value={formula}
+        onValueChange={setFormula}
+        onParse={(result) => setErrors(result.errors)}
+      />
+      <button disabled={formula.trim() === "" || errors.length > 0}>Save</button>
+    </form>
+  )
+}`,
+  },
   "histogram-range": {
     notes:
       "A dual-thumb range slider sitting below a distribution histogram bar chart, designed for filtering datasets where distribution matters such as price, file size, or duration. Values inside the active range default to bg-primary (customizable via barColor, e.g., bg-chart-1) while values outside default to bg-muted-foreground/20 (customizable via mutedBarColor). Bucketing logic in @/lib/histogram-range ensures values equal to max land strictly in the last bucket. Accessible thumb labeling (minThumbLabel, maxThumbLabel), aria-valuetext generated via formatValue, and decorative bars (aria-hidden) with screen-reader result announcements via an aria-live region. Supports controlled and uncontrolled states via use-controllable-state.",

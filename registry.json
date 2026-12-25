@@ -482,6 +482,49 @@
       ]
     },
     {
+      "name": "formula-input",
+      "type": "registry:ui",
+      "title": "Formula Input",
+      "description": "A formula field with highlighting, autocomplete, argument hints and type checking that parses to an AST.",
+      "dependencies": ["radix-ui"],
+      "registryDependencies": [
+        "utils",
+        "popover",
+        "@drift-ui/use-controllable-state",
+        "@drift-ui/shape"
+      ],
+      "files": [
+        {
+          "path": "registry/default/ui/formula-input.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/default/ui/formula-input-parts.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/default/ui/formula-input-popover.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/default/hooks/use-formula-assist.ts",
+          "type": "registry:hook"
+        },
+        {
+          "path": "registry/default/lib/formula-input-utils.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "registry/default/lib/formula-functions.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "registry/default/lib/formula-editing.ts",
+          "type": "registry:lib"
+        }
+      ]
+    },
+    {
       "name": "histogram-range",
       "type": "registry:ui",
       "title": "Histogram Range",
