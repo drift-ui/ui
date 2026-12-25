@@ -1065,6 +1065,22 @@ export function LogPatternFilter() {
   )
 }`,
   },
+  "relative-time": {
+    notes:
+      "Hydration-safe <time dateTime='...'> element that formats a Date, ISO string, or Unix-millisecond timestamp using Intl.RelativeTimeFormat and shows the full date and time on hover via title. Renders the absolute date on the server and switches to relative text after mount to prevent hydration mismatches. Automatically refreshes on an interval (1 minute by default, 1 hour for dates more than a day old, or custom updateInterval in ms; pass 0 to disable) and clears the timer on unmount. Pure formatting helpers live in @/lib/relative-time-utils.",
+    example: `import { RelativeTime } from "@/components/ui/relative-time"
+
+export function DeploymentRow({ createdAt }: { createdAt: string }) {
+  return (
+    <RelativeTime
+      date={createdAt}
+      locale="en-US"
+      updateInterval={30_000}
+      className="text-muted-foreground"
+    />
+  )
+}`,
+  },
   "request-inspector": {
     notes:
       "RequestInspector displays HTTP request and response details with tabs for Request, Response, Headers, and Timing. Object and array JSON request and response bodies render automatically with json-viewer (including search and collapsible trees); non-JSON bodies render with a wrap toggle like log-viewer. The summary bar shows the HTTP method badge, URL with copy button, response status badge with theme token color classes (2xx chart-2, 3xx chart-4, 4xx warning, 5xx destructive), duration, and a 'Copy as cURL' button (which includes raw secrets by default for terminal replay). In the Headers tab, sensitive headers (Authorization, Cookie, Set-Cookie, X-Api-Key, Api-Key, Proxy-Authorization, X-Auth-Token, X-Access-Token) are masked by default and revealable via secret-field. Passing sensitiveHeaders replaces the default list; spread DEFAULT_SENSITIVE_HEADERS from @/lib/request-inspector-utils to keep defaults when adding custom names. Pure utilities including shell-quoted cURL generation live in @/lib/request-inspector-utils. Installs badge, button, json-viewer, and secret-field.",
