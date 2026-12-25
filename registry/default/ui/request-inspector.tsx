@@ -283,7 +283,7 @@ function RequestInspector({
           >
             <span>Request</span>
             {requestBodyParsed.text ? (
-              <span className="py-0.2 rounded bg-muted px-1 text-[10px] text-muted-foreground">
+              <span className="py-0.2 rounded bg-muted px-1 text-[11px] text-muted-foreground">
                 {requestBodyParsed.isJson ? "JSON" : "Body"}
               </span>
             ) : null}
@@ -297,7 +297,7 @@ function RequestInspector({
             {response ? (
               <span
                 className={cn(
-                  "py-0.2 rounded border px-1 font-mono text-[10px]",
+                  "py-0.2 rounded border px-1 font-mono text-[11px]",
                   statusVariant.className
                 )}
               >
@@ -312,7 +312,7 @@ function RequestInspector({
           >
             <span>Headers</span>
             {totalHeadersCount > 0 && (
-              <span className="py-0.2 rounded bg-muted px-1.5 text-[10px] text-muted-foreground">
+              <span className="py-0.2 rounded bg-muted px-1.5 text-[11px] text-muted-foreground">
                 {totalHeadersCount}
               </span>
             )}
@@ -324,7 +324,7 @@ function RequestInspector({
           >
             <span>Timing</span>
             {response?.durationMs !== undefined && (
-              <span className="font-mono text-[10px] text-muted-foreground">
+              <span className="font-mono text-[11px] text-muted-foreground">
                 {formatDuration(response.durationMs)}
               </span>
             )}
@@ -412,7 +412,7 @@ function RequestInspector({
                 className={cn(
                   "max-h-80 overflow-auto rounded-md border bg-muted/20 p-3 font-mono text-xs",
                   wrapRequest
-                    ? "break-all whitespace-pre-wrap"
+                    ? "wrap-anywhere whitespace-pre-wrap"
                     : "whitespace-pre"
                 )}
               >
@@ -512,7 +512,7 @@ function RequestInspector({
                     className={cn(
                       "max-h-80 overflow-auto rounded-md border bg-muted/20 p-3 font-mono text-xs",
                       wrapResponse
-                        ? "break-all whitespace-pre-wrap"
+                        ? "wrap-anywhere whitespace-pre-wrap"
                         : "whitespace-pre"
                     )}
                   >
@@ -579,9 +579,9 @@ function RequestInspector({
                   className={cn(
                     "font-medium",
                     response.durationMs < 200
-                      ? "text-chart-2"
+                      ? "text-[color-mix(in_oklab,var(--chart-2)_65%,var(--foreground))]"
                       : response.durationMs < 1000
-                        ? "text-chart-4"
+                        ? "text-[color-mix(in_oklab,var(--chart-4)_45%,var(--foreground))]"
                         : "text-warning"
                   )}
                 >

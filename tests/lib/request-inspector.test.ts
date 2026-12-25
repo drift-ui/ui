@@ -373,12 +373,12 @@ describe("getStatusBadgeClass & getStatusText", () => {
     const success = getStatusBadgeClass(200)
     expect(success.label).toBe("Success")
     expect(success.className).toContain("bg-chart-2/15")
-    expect(success.className).toContain("text-chart-2")
+    expect(success.className).toContain("var(--chart-2)")
 
     const redirect = getStatusBadgeClass(301)
     expect(redirect.label).toBe("Redirection")
     expect(redirect.className).toContain("bg-chart-4/15")
-    expect(redirect.className).toContain("text-chart-4")
+    expect(redirect.className).toContain("var(--chart-4)")
 
     const clientErr = getStatusBadgeClass(404)
     expect(clientErr.label).toBe("Client error")
