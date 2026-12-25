@@ -27,8 +27,8 @@ import { Badge } from "@/registry/default/ui/badge"
 import { Button } from "@/registry/default/ui/button"
 import {
   Card,
+  CardContent,
   CardDescription,
-  CardHeader,
   CardTitle,
 } from "@/registry/default/ui/card"
 import { FileDropzone } from "@/registry/default/ui/file-dropzone"
@@ -343,6 +343,13 @@ export function CsvImporter({
     [activeStep, handleReset, onKeyDown]
   )
 
+  function getMappedHeader(fieldId: string) {
+    const mapped = mapping[fieldId] ?? ""
+    return mapped.startsWith("col-")
+      ? (headers[Number(mapped.slice(4))] ?? mapped)
+      : mapped
+  }
+
   // Final Complete Import
   const handleCompleteImport = React.useCallback(() => {
     const cleanData = cleanImportRows(rowRecords, fields)
@@ -356,7 +363,7 @@ export function CsvImporter({
       onKeyDown={handleKeyDown}
       {...props}
     >
-      <CardHeader className="border-b pb-4">
+      <CardContent className="min-w-0">
         <Stepper
           value={activeStep}
           onValueChange={setActiveStep}
@@ -378,9 +385,13 @@ export function CsvImporter({
                   }
                 >
                   <StepperIndicator />
-                  <StepperTitle>{title}</StepperTitle>
+                  <StepperTitle className="max-sm:group-data-[state=completed]/step:sr-only max-sm:group-data-[state=upcoming]/step:sr-only">
+                    {title}
+                  </StepperTitle>
                 </StepperTrigger>
-                {idx < STEP_TITLES.length - 1 && <StepperSeparator />}
+                {idx < STEP_TITLES.length - 1 && (
+                  <StepperSeparator className="max-sm:group-data-[orientation=horizontal]/stepper:min-w-2" />
+                )}
               </StepperItem>
             ))}
           </StepperList>
@@ -462,7 +473,7 @@ export function CsvImporter({
                 {isTruncated && (
                   <Badge
                     variant="outline"
-                    className="border-amber-500/50 text-amber-600 dark:text-amber-400"
+                    className="border-warning/50 text-warning"
                   >
                     Showing first {maxRows} rows
                   </Badge>
@@ -470,7 +481,7 @@ export function CsvImporter({
               </div>
 
               {unmappedRequiredFields.length > 0 && (
-                <div className="flex items-center gap-2 rounded-md border border-amber-500/30 bg-amber-500/10 p-3 text-sm text-amber-700 dark:text-amber-400">
+                <div className="flex items-center gap-2 rounded-md border border-warning/30 bg-warning/10 p-3 text-sm text-warning">
                   <AlertCircleIcon className="size-4 shrink-0" />
                   <span>
                     Please map all required fields:{" "}
@@ -481,7 +492,7 @@ export function CsvImporter({
                 </div>
               )}
 
-              <div className="space-y-3 divide-y rounded-lg border bg-card p-4">
+              <div className="divide-y rounded-lg border bg-card p-4">
                 {fields.map((field) => {
                   const mappedVal = mapping[field.id] ?? ""
                   let colIdx = -1
@@ -510,7 +521,7 @@ export function CsvImporter({
                   return (
                     <div
                       key={field.id}
-                      className="grid grid-cols-1 items-start gap-3 pt-3 first:pt-0 sm:grid-cols-2"
+                      className="grid grid-cols-1 items-start gap-3 py-4 first:pt-0 last:pb-0 sm:grid-cols-2"
                     >
                       <div className="space-y-1">
                         <div className="flex items-center gap-2">
@@ -521,7 +532,7 @@ export function CsvImporter({
                             {field.label}
                           </Label>
                           {field.required ? (
-                            <Badge variant="secondary" className="text-[10px]">
+                            <Badge variant="secondary" className="text-xs">
                               Required
                             </Badge>
                           ) : (
@@ -582,7 +593,7 @@ export function CsvImporter({
                         {selectedSelectValue && sampleValues.length > 0 && (
                           <p className="truncate text-xs text-muted-foreground">
                             Preview:{" "}
-                            <span className="font-mono text-[11px] text-foreground">
+                            <span className="font-mono text-xs text-foreground">
                               {sampleValues.join(", ")}
                             </span>
                           </p>
@@ -593,7 +604,7 @@ export function CsvImporter({
                 })}
               </div>
 
-              <div className="flex items-center justify-between pt-2">
+              <div className="flex flex-col-reverse gap-2 pt-2 sm:flex-row sm:items-center sm:justify-between">
                 <Button
                   type="button"
                   variant="outline"
@@ -703,102 +714,107 @@ export function CsvImporter({
               )}
 
               {/* Virtualized Table */}
-              <div className="rounded-lg border bg-card">
-                {/* Header */}
-                <div className="flex border-b bg-muted/50 px-3 py-2 text-xs font-semibold text-muted-foreground">
-                  <div className="w-12 shrink-0">#</div>
-                  {mappedFields.map((field) => (
-                    <div key={field.id} className="min-w-36 flex-1 px-2">
-                      <span className="text-foreground">{field.label}</span>
-                      {field.required && (
-                        <span className="ml-0.5 text-destructive">*</span>
-                      )}
-                    </div>
-                  ))}
-                  <div className="w-12 shrink-0 text-right">Action</div>
-                </div>
-
-                {filteredRows.length === 0 ? (
-                  <div className="p-8 text-center text-sm text-muted-foreground">
-                    No rows match the current filter.
+              <div className="overflow-x-auto rounded-lg border bg-card">
+                <div className="min-w-max">
+                  {/* Header */}
+                  <div className="flex border-b bg-muted/50 px-3 py-2 text-xs font-semibold text-muted-foreground">
+                    <div className="w-12 shrink-0">#</div>
+                    {mappedFields.map((field) => (
+                      <div key={field.id} className="min-w-36 flex-1 px-2">
+                        <span className="text-foreground">{field.label}</span>
+                        {field.required && (
+                          <span className="ml-0.5 text-destructive">*</span>
+                        )}
+                      </div>
+                    ))}
+                    <div className="w-12 shrink-0 text-right">Action</div>
                   </div>
-                ) : (
-                  <VirtualList
-                    aria-label="CSV records table"
-                    items={filteredRows}
-                    estimateSize={52}
-                    overscan={6}
-                    getItemKey={(row) => row.id}
-                    className="max-h-80 divide-y overflow-y-auto"
-                  >
-                    {(row) => {
-                      return (
-                        <div
-                          key={row.id}
-                          className={cn(
-                            "flex items-center px-3 py-1.5 text-xs transition-colors",
-                            !row.isValid && "bg-destructive/5"
-                          )}
-                        >
-                          <div className="w-12 shrink-0 font-mono text-[11px] text-muted-foreground">
-                            {row.rowIndex + 1}
-                          </div>
 
-                          {mappedFields.map((field) => {
-                            const error = row.errors[field.id]
-                            const value = row.values[field.id] ?? ""
+                  {filteredRows.length === 0 ? (
+                    <div className="p-8 text-center text-sm text-muted-foreground">
+                      No rows match the current filter.
+                    </div>
+                  ) : (
+                    <VirtualList
+                      aria-label="CSV records table"
+                      items={filteredRows}
+                      estimateSize={52}
+                      overscan={6}
+                      getItemKey={(row) => row.id}
+                      className="max-h-80 divide-y overflow-y-auto"
+                    >
+                      {(row) => {
+                        return (
+                          <div
+                            key={row.id}
+                            className={cn(
+                              "flex items-center px-3 py-1.5 text-xs transition-colors",
+                              !row.isValid && "bg-destructive/5"
+                            )}
+                          >
+                            <div className="w-12 shrink-0 font-mono text-xs text-muted-foreground">
+                              {row.rowIndex + 1}
+                            </div>
 
-                            return (
-                              <div
-                                key={field.id}
-                                className="min-w-36 flex-1 px-2 py-0.5"
-                              >
-                                <Input
-                                  aria-label={`${field.label} row ${row.rowIndex + 1}`}
-                                  aria-invalid={Boolean(error)}
-                                  value={value}
-                                  onChange={(e) =>
-                                    handleCellChange(
-                                      row.id,
-                                      field.id,
-                                      e.target.value
-                                    )
-                                  }
-                                  className={cn(
-                                    "h-control-sm py-0 text-xs",
-                                    Boolean(error) &&
-                                      "border-destructive focus-visible:ring-destructive/30"
+                            {mappedFields.map((field) => {
+                              const error = row.errors[field.id]
+                              const value = row.values[field.id] ?? ""
+
+                              return (
+                                <div
+                                  key={field.id}
+                                  className="min-w-36 flex-1 px-2 py-0.5"
+                                >
+                                  <Input
+                                    aria-label={`${field.label} row ${row.rowIndex + 1}`}
+                                    aria-invalid={Boolean(error)}
+                                    value={value}
+                                    onChange={(e) =>
+                                      handleCellChange(
+                                        row.id,
+                                        field.id,
+                                        e.target.value
+                                      )
+                                    }
+                                    className={cn(
+                                      "h-control-sm py-0 text-xs",
+                                      Boolean(error) &&
+                                        "border-destructive focus-visible:ring-destructive/30"
+                                    )}
+                                  />
+                                  {error && (
+                                    <span
+                                      className="mt-0.5 block truncate text-xs text-destructive"
+                                      title={error}
+                                    >
+                                      {error}
+                                    </span>
                                   )}
-                                />
-                                {error && (
-                                  <span className="mt-0.5 block truncate text-[10px] text-destructive">
-                                    {error}
-                                  </span>
-                                )}
-                              </div>
-                            )
-                          })}
+                                </div>
+                              )
+                            })}
 
-                          <div className="w-12 shrink-0 text-right">
-                            <Button
-                              type="button"
-                              variant="ghost"
-                              size="icon"
-                              onClick={() => handleDeleteRow(row.id)}
-                              aria-label={`Delete row ${row.rowIndex + 1}`}
-                              className="size-7 text-muted-foreground hover:text-destructive"
-                            >
-                              <Trash2Icon className="size-3.5" />
-                            </Button>
+                            <div className="w-12 shrink-0 text-right">
+                              <Button
+                                type="button"
+                                variant="ghost"
+                                size="icon"
+                                onClick={() => handleDeleteRow(row.id)}
+                                aria-label={`Delete row ${row.rowIndex + 1}`}
+                                className="size-7 text-muted-foreground hover:text-destructive"
+                              >
+                                <Trash2Icon className="size-3.5" />
+                              </Button>
+                            </div>
                           </div>
-                        </div>
-                      )
-                    }}
-                  </VirtualList>
-                )}
+                        )
+                      }}
+                    </VirtualList>
+                  )}
+                </div>
               </div>
 
-              <div className="flex items-center justify-between pt-2">
+              <div className="flex flex-col-reverse gap-2 pt-2 sm:flex-row sm:items-center sm:justify-between">
                 <Button
                   type="button"
                   variant="outline"
@@ -854,8 +870,8 @@ export function CsvImporter({
                   <span className="text-xs text-muted-foreground">
                     Import readiness
                   </span>
-                  <div className="flex items-center gap-1.5 font-medium text-emerald-600 dark:text-emerald-400">
-                    <CheckCircle2Icon className="size-4 shrink-0" />
+                  <div className="flex items-center gap-1.5 font-medium">
+                    <CheckCircle2Icon className="size-4 shrink-0 text-chart-2" />
                     <span>
                       {validCount} record{validCount === 1 ? "" : "s"} ready
                     </span>
@@ -880,13 +896,13 @@ export function CsvImporter({
                       variant="secondary"
                       className="text-xs"
                     >
-                      {field.label} &larr; {mapping[field.id]}
+                      {field.label} &larr; {getMappedHeader(field.id)}
                     </Badge>
                   ))}
                 </div>
               </div>
 
-              <div className="flex items-center justify-between pt-2">
+              <div className="flex flex-col-reverse gap-2 pt-2 sm:flex-row sm:items-center sm:justify-between">
                 <Button
                   type="button"
                   variant="outline"
@@ -896,7 +912,7 @@ export function CsvImporter({
                   Back
                 </Button>
 
-                <div className="flex items-center gap-2">
+                <div className="flex flex-col-reverse gap-2 sm:flex-row sm:items-center">
                   <Button type="button" variant="ghost" onClick={handleReset}>
                     Start Over
                   </Button>
@@ -912,7 +928,7 @@ export function CsvImporter({
             </div>
           </StepperContent>
         </Stepper>
-      </CardHeader>
+      </CardContent>
     </Card>
   )
 }
