@@ -362,7 +362,7 @@ export function TraceWaterfall({
 
       {showTimeAxis && (
         <div className="flex border-b border-border bg-muted/40 text-xs text-muted-foreground select-none">
-          <div className="w-2/5 min-w-44 shrink-0 border-r border-border px-3 py-1.5 font-medium">
+          <div className="w-2/5 min-w-44 shrink-0 border-r border-border px-3 py-1.5 font-medium @max-xs:min-w-0">
             Span
           </div>
           <div className="min-w-0 flex-1 px-4 py-1.5">
@@ -421,7 +421,7 @@ export function TraceWaterfall({
                     "bg-accent/60 shadow-[inset_2px_0_0_var(--color-primary)] hover:bg-accent/60"
                 )}
               >
-                <div className="flex w-2/5 min-w-44 shrink-0 items-start border-r border-border pr-3 pl-2">
+                <div className="flex w-2/5 min-w-44 shrink-0 items-start border-r border-border pr-3 pl-2 @max-xs:min-w-0">
                   {Array.from({ length: row.depth }, (_, level) => (
                     <span
                       key={level}
