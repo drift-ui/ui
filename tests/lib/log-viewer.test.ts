@@ -147,15 +147,16 @@ describe("filterLogs", () => {
 })
 
 describe("getLogLevels", () => {
-  it("extracts unique lowercase levels in sorted order", () => {
+  it("extracts unique lowercase levels, most severe first", () => {
     const lines: LogLine[] = [
       { id: 1, level: "Info", message: "a" },
       { id: 2, level: "WARN", message: "b" },
       { id: 3, level: "info", message: "c" },
       { id: 4, message: "no level" },
       { id: 5, level: "error", message: "e" },
+      { id: 6, level: "audit", message: "f" },
     ]
-    expect(getLogLevels(lines)).toEqual(["error", "info", "warn"])
+    expect(getLogLevels(lines)).toEqual(["error", "warn", "info", "audit"])
   })
 })
 

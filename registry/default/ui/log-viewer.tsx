@@ -67,6 +67,10 @@ const LEVEL_BADGE_CLASSES: Record<string, string> = {
   trace: "bg-zinc-800 text-zinc-400 border-zinc-700",
 }
 
+function subscribeToNothing() {
+  return () => {}
+}
+
 function AnsiMessage({ message }: { message: string }) {
   const segments = React.useMemo(() => parseAnsi(message), [message])
 
@@ -148,6 +152,11 @@ function LogViewer({
   ...props
 }: LogViewerProps) {
   const listRef = React.useRef<HTMLDivElement>(null)
+  const isClient = React.useSyncExternalStore(
+    subscribeToNothing,
+    () => true,
+    () => false
+  )
 
   const { value: follow, setValue: setFollow } = useControllableState<boolean>({
     value: followProp,
@@ -266,7 +275,7 @@ function LogViewer({
                 <button
                   type="button"
                   onClick={() => setSearch("")}
-                  className="absolute top-1/2 right-2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                  className="absolute top-1/2 right-1 flex size-6 -translate-y-1/2 items-center justify-center rounded-sm text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
                   aria-label="Clear search"
                 >
                   <XIcon className="size-3" />
@@ -334,7 +343,9 @@ function LogViewer({
             <span
               className={cn(
                 "size-2 rounded-full",
-                follow ? "animate-pulse bg-emerald-500" : "bg-muted-foreground"
+                follow
+                  ? "bg-chart-2 motion-safe:animate-pulse"
+                  : "bg-muted-foreground"
               )}
             />
             Follow
@@ -362,7 +373,7 @@ function LogViewer({
             estimateSize={rowHeight}
             getItemKey={(item) => item.id}
             onScroll={handleScroll}
-            className="h-full overflow-x-auto bg-zinc-950 text-zinc-100"
+            className="dark h-full overflow-x-auto bg-zinc-950 text-zinc-100"
           >
             {(line, index) => (
               <div
@@ -377,7 +388,7 @@ function LogViewer({
                 {showLineNumbers && (
                   <span
                     className={cn(
-                      "w-10 shrink-0 text-right text-zinc-500 tabular-nums select-none",
+                      "w-10 shrink-0 text-right text-zinc-400 tabular-nums select-none",
                       !wrap &&
                         "sticky left-0 z-10 -ml-3 flex w-14 items-center justify-end self-stretch border-r border-zinc-800 bg-zinc-950 pr-2 group-hover:bg-zinc-900"
                     )}
@@ -386,14 +397,14 @@ function LogViewer({
                   </span>
                 )}
                 {showTimestamps && line.timestamp && (
-                  <span className="shrink-0 text-zinc-500 select-none">
-                    {formatTimestamp(line.timestamp)}
+                  <span className="min-w-[8ch] shrink-0 text-zinc-400 tabular-nums select-none">
+                    {isClient && formatTimestamp(line.timestamp)}
                   </span>
                 )}
                 {line.level && (
                   <span
                     className={cn(
-                      "inline-flex w-12 shrink-0 items-center justify-center rounded border px-1 py-0.5 text-[10px] font-medium tracking-wider uppercase select-none",
+                      "inline-flex w-12 shrink-0 items-center justify-center rounded border px-1 py-0.5 text-[11px] font-medium tracking-wider uppercase select-none",
                       LEVEL_BADGE_CLASSES[line.level.toLowerCase()] ??
                         "border-zinc-700 bg-zinc-800 text-zinc-400"
                     )}
