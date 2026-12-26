@@ -365,14 +365,31 @@ function DataGrid<
     ]
   )
 
-  const focusCellElement = React.useCallback((coord: CellCoord) => {
-    requestAnimationFrame(() => {
+  const pendingFocusCoordRef = React.useRef<CellCoord | null>(null)
+
+  React.useLayoutEffect(() => {
+    const coord = pendingFocusCoordRef.current
+    if (!coord) return
+    pendingFocusCoordRef.current = null
+    const el = containerRef.current?.querySelector<HTMLElement>(
+      `[data-row="${coord.row}"][data-col="${coord.col}"]`
+    )
+    el?.focus({ preventScroll: true })
+  })
+
+  const focusCellElement = React.useCallback(
+    (coord: CellCoord, defer = false) => {
+      pendingFocusCoordRef.current = coord
+      if (defer) return
       const el = containerRef.current?.querySelector<HTMLElement>(
         `[data-row="${coord.row}"][data-col="${coord.col}"]`
       )
-      el?.focus({ preventScroll: true })
-    })
-  }, [])
+      if (el && document.activeElement !== el) {
+        el.focus({ preventScroll: true })
+      }
+    },
+    []
+  )
 
   const selectSingleCell = React.useCallback(
     (coord: CellCoord, extend = false) => {
@@ -460,11 +477,11 @@ function DataGrid<
         )
         if (next) {
           selectSingleCell(next)
-          focusCellElement(next)
+          focusCellElement(next, true)
           return
         }
       }
-      focusCellElement(finishedCoord)
+      focusCellElement(finishedCoord, true)
     },
     [
       editingCell,
@@ -480,7 +497,7 @@ function DataGrid<
   const cancelEdit = React.useCallback(() => {
     const coord = editingCell
     setEditingCell(null)
-    if (coord) focusCellElement(coord)
+    if (coord) focusCellElement(coord, true)
   }, [editingCell, focusCellElement])
 
   const applyClipboardText = React.useCallback(

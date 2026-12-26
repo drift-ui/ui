@@ -504,7 +504,9 @@ function parseIsoDateUtcMs(value: string): number | null {
   const m = Number(match[2])
   const d = Number(match[3])
   if (!isValidCalendarDate(y, m, d)) return null
-  return Date.UTC(y, m - 1, d)
+  const date = new Date(0)
+  date.setUTCFullYear(y, m - 1, d)
+  return date.getTime()
 }
 
 export function detectSeries(

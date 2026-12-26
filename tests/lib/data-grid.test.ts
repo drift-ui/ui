@@ -251,6 +251,9 @@ describe("data-grid-utils", () => {
     const dateSeries = detectSeries(["2026-01-30", "2026-01-31"])
     expect([dateSeries(2), dateSeries(3)]).toEqual(["2026-02-01", "2026-02-02"])
 
+    const historicalDateSeries = detectSeries(["0050-01-30", "0050-01-31"])
+    expect(historicalDateSeries(2)).toBe("0050-02-01")
+
     const skuSeries = detectSeries(["SKU-001", "SKU-002"])
     expect([skuSeries(2), skuSeries(3)]).toEqual(["SKU-003", "SKU-004"])
 

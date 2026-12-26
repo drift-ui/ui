@@ -18,6 +18,7 @@ const COLUMNS: DataGridColumn<ScaleRow>[] = Array.from(
     header: colIndex === 0 ? "ID" : `Col ${colIndex}`,
     width: colIndex === 0 ? 110 : 120,
     frozen: colIndex === 0,
+    editable: false,
     type: colIndex % 3 === 1 ? "number" : "text",
     format: (value, row) => {
       if (value !== undefined && value !== null && value !== "") {
@@ -45,11 +46,12 @@ export function DataGridScalePreview() {
         rows={rows}
         onRowsChange={(next) => setRows(next)}
         getRowId={(row) => row.id}
+        createRow={(index) => ({ id: index })}
         height={320}
       />
       <p className="text-xs text-muted-foreground tabular-nums">
         {ROW_COUNT.toLocaleString("en-US")} rows × {COL_COUNT} columns
-        (5,000,000 cells) virtualized on both axes.
+        (5,000,000 cells) virtualized on both axes (read-only demo).
       </p>
     </div>
   )
