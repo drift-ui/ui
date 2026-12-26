@@ -260,14 +260,18 @@ export function parseCellValue<TRow>(
       const unwrapped = negativeParen ? `-${negativeParen[1]}` : trimmed
       const cleaned = unwrapped.replace(/[$,\s]/g, "")
       const parsed = Number(cleaned)
-      return Number.isFinite(parsed) ? parsed : trimmed
+      if (!Number.isFinite(parsed)) return trimmed
+      if (/^[+-]?\d+$/.test(cleaned) && !Number.isSafeInteger(parsed)) {
+        return trimmed
+      }
+      return parsed
     }
     case "boolean": {
       const lower = trimmed.toLowerCase()
       if (lower === "true" || lower === "1" || lower === "yes") return true
       if (lower === "false" || lower === "0" || lower === "no" || lower === "")
         return false
-      return Boolean(trimmed)
+      return trimmed
     }
     case "date": {
       if (trimmed === "") return ""
@@ -328,6 +332,25 @@ export function validateGridCell<TRow>(
       }
     } else if (Number.isNaN(Date.parse(value))) {
       return "Must be a valid date"
+    }
+  }
+  if (column.type === "boolean" && value !== null && value !== undefined) {
+    if (typeof value !== "boolean") {
+      return "Must be a boolean"
+    }
+  }
+  if (
+    column.type === "select" &&
+    column.options &&
+    value !== null &&
+    value !== undefined &&
+    value !== ""
+  ) {
+    const allowed = column.options.some(
+      (opt) => getOptionValue(opt) === String(value)
+    )
+    if (!allowed) {
+      return "Must be one of the allowed options"
     }
   }
   if (column.validate) {
@@ -466,9 +489,22 @@ function matchCycleList(
   const template = values[values.length - 1]!.trim()
   const baseIdx = indices[0]!
   return (stepIndex: number) => {
-    const nextIdx = (baseIdx + step * stepIndex) % list.length
+    const rawIdx = baseIdx + step * stepIndex
+    const nextIdx = ((rawIdx % list.length) + list.length) % list.length
     return applyCasing(template, list[nextIdx]!)
   }
+}
+
+const DAY_MS = 24 * 60 * 60 * 1000
+
+function parseIsoDateUtcMs(value: string): number | null {
+  const match = CALENDAR_DATE_RE.exec(value.trim())
+  if (!match) return null
+  const y = Number(match[1])
+  const m = Number(match[2])
+  const d = Number(match[3])
+  if (!isValidCalendarDate(y, m, d)) return null
+  return Date.UTC(y, m - 1, d)
 }
 
 export function detectSeries(
@@ -503,12 +539,28 @@ export function detectSeries(
       if (matcher) return matcher
     }
 
+    const utcDates = strs.map(parseIsoDateUtcMs)
+    if (utcDates.every((ms) => ms !== null)) {
+      const msList = utcDates as number[]
+      const stepDays = Math.round((msList[1]! - msList[0]!) / DAY_MS)
+      const isDateSeries = msList.every(
+        (ms, i) =>
+          i === 0 || Math.round((ms - msList[i - 1]!) / DAY_MS) === stepDays
+      )
+      if (isDateSeries) {
+        return (stepIndex: number) => {
+          const next = new Date(msList[0]! + stepDays * stepIndex * DAY_MS)
+          return next.toISOString().slice(0, 10)
+        }
+      }
+    }
+
     const prefixMatches = strs.map((s) => PREFIX_NUMBER_RE.exec(s))
     if (prefixMatches.every((m) => m !== null)) {
       const firstPrefix = prefixMatches[0]![1]!
       const samePrefix = prefixMatches.every((m) => m![1] === firstPrefix)
       if (samePrefix) {
-        const nums = prefixMatches.map((m) => Number(m![2]))
+        const nums = prefixMatches.map((m) => BigInt(m![2]!))
         const padWidth = prefixMatches[0]![2]!.length
         const step = nums[1]! - nums[0]!
         const isArithmetic = nums.every(
@@ -516,15 +568,19 @@ export function detectSeries(
         )
         if (isArithmetic) {
           return (stepIndex: number) => {
-            const nextNum = Math.max(0, nums[0]! + step * stepIndex)
-            return `${firstPrefix}${String(nextNum).padStart(padWidth, "0")}`
+            const nextNum = nums[0]! + step * BigInt(stepIndex)
+            const clamped = nextNum < BigInt(0) ? BigInt(0) : nextNum
+            return `${firstPrefix}${clamped.toString().padStart(padWidth, "0")}`
           }
         }
       }
     }
   }
 
-  return (stepIndex: number) => values[stepIndex % values.length]
+  return (stepIndex: number) => {
+    const idx = ((stepIndex % values.length) + values.length) % values.length
+    return values[idx]
+  }
 }
 
 export function applyPasteBlock<TRow extends Record<string, unknown>>(
@@ -590,8 +646,8 @@ export function applyFillRange<TRow extends Record<string, unknown>>(
   const tgt = normalizeRange(targetRange)
   const nextRows = rows.map((r) => ({ ...r }))
 
-  const isVertical = tgt.bottom > src.bottom || tgt.top < src.top
-  if (isVertical) {
+  const hasVertical = tgt.bottom > src.bottom || tgt.top < src.top
+  if (hasVertical) {
     for (let c = src.left; c <= src.right && c < columns.length; c++) {
       const col = columns[c]!
       if (col.editable === false) continue
@@ -605,31 +661,47 @@ export function applyFillRange<TRow extends Record<string, unknown>>(
         r <= tgt.bottom && r < nextRows.length;
         r++
       ) {
-        const stepIdx = r - src.top
-        ;(nextRows[r] as Record<string, unknown>)[col.key] = generator(stepIdx)
+        ;(nextRows[r] as Record<string, unknown>)[col.key] = generator(
+          r - src.top
+        )
       }
       for (let r = src.top - 1; r >= tgt.top && r >= 0; r--) {
-        const stepIdx = r - src.top
-        ;(nextRows[r] as Record<string, unknown>)[col.key] = generator(stepIdx)
+        ;(nextRows[r] as Record<string, unknown>)[col.key] = generator(
+          r - src.top
+        )
       }
     }
-    return nextRows
   }
 
-  for (let r = src.top; r <= src.bottom && r < nextRows.length; r++) {
-    const sourceValues: unknown[] = []
-    for (let c = src.left; c <= src.right && c < columns.length; c++) {
-      sourceValues.push(rows[r]?.[columns[c]!.key])
-    }
-    const generator = detectSeries(sourceValues)
-    for (let c = src.right + 1; c <= tgt.right && c < columns.length; c++) {
-      const col = columns[c]!
-      if (col.editable === false) continue
-      ;(nextRows[r] as Record<string, unknown>)[col.key] = generator(
-        c - src.left
-      )
+  const hasHorizontal = tgt.right > src.right || tgt.left < src.left
+  if (hasHorizontal) {
+    const rowStart = hasVertical ? Math.max(0, tgt.top) : src.top
+    const rowEnd = hasVertical
+      ? Math.min(nextRows.length - 1, tgt.bottom)
+      : src.bottom
+    for (let r = rowStart; r <= rowEnd && r < nextRows.length; r++) {
+      const sourceValues: unknown[] = []
+      for (let c = src.left; c <= src.right && c < columns.length; c++) {
+        sourceValues.push(nextRows[r]?.[columns[c]!.key])
+      }
+      const generator = detectSeries(sourceValues)
+      for (let c = src.right + 1; c <= tgt.right && c < columns.length; c++) {
+        const col = columns[c]!
+        if (col.editable === false) continue
+        ;(nextRows[r] as Record<string, unknown>)[col.key] = generator(
+          c - src.left
+        )
+      }
+      for (let c = src.left - 1; c >= tgt.left && c >= 0; c--) {
+        const col = columns[c]!
+        if (col.editable === false) continue
+        ;(nextRows[r] as Record<string, unknown>)[col.key] = generator(
+          c - src.left
+        )
+      }
     }
   }
+
   return nextRows
 }
 

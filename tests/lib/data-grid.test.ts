@@ -165,10 +165,14 @@ describe("data-grid-utils", () => {
   it("parses, formats, and validates cells by column type", () => {
     expect(parseCellValue("$1,234.50", COLUMNS[1]!)).toBe(1234.5)
     expect(parseCellValue("(42)", COLUMNS[1]!)).toBe(-42)
+    expect(parseCellValue("9007199254740993", COLUMNS[1]!)).toBe(
+      "9007199254740993"
+    )
     expect(parseCellValue("", COLUMNS[1]!)).toBeNull()
     expect(parseCellValue("Active", COLUMNS[2]!)).toBe("active")
     expect(parseCellValue("yes", COLUMNS[4]!)).toBe(true)
     expect(parseCellValue("no", COLUMNS[4]!)).toBe(false)
+    expect(parseCellValue("maybe", COLUMNS[4]!)).toBe("maybe")
 
     const sampleRow: TestRow = {
       id: "1",
@@ -183,10 +187,16 @@ describe("data-grid-utils", () => {
     expect(validateGridCell("not-a-num", sampleRow, COLUMNS[1]!)).toBe(
       "Must be a valid number"
     )
+    expect(validateGridCell("unknown", sampleRow, COLUMNS[2]!)).toBe(
+      "Must be one of the allowed options"
+    )
     expect(validateGridCell("2026-02-29", sampleRow, COLUMNS[3]!)).toBe(
       "Must be a valid date"
     )
     expect(validateGridCell("2026-12-24", sampleRow, COLUMNS[3]!)).toBeNull()
+    expect(validateGridCell("maybe", sampleRow, COLUMNS[4]!)).toBe(
+      "Must be a boolean"
+    )
   })
 
   it("grows rows when pasting past the bottom of the grid", () => {
@@ -224,18 +234,31 @@ describe("data-grid-utils", () => {
     expect(appliedRange).toEqual({ top: 0, bottom: 1, left: 0, right: 2 })
   })
 
-  it("detects arithmetic, weekday, month, and prefixed series for fill handle", () => {
+  it("detects arithmetic, weekday, month, date, and prefixed series for fill handle", () => {
     const numSeries = detectSeries([1, 2, 3])
     expect([numSeries(3), numSeries(4)]).toEqual([4, 5])
 
     const daySeries = detectSeries(["Mon", "Tue"])
-    expect([daySeries(2), daySeries(3)]).toEqual(["Wed", "Thu"])
+    expect([daySeries(2), daySeries(3), daySeries(-1)]).toEqual([
+      "Wed",
+      "Thu",
+      "Sun",
+    ])
 
     const monthSeries = detectSeries(["Jan", "Feb"])
     expect([monthSeries(2), monthSeries(3)]).toEqual(["Mar", "Apr"])
 
+    const dateSeries = detectSeries(["2026-01-30", "2026-01-31"])
+    expect([dateSeries(2), dateSeries(3)]).toEqual(["2026-02-01", "2026-02-02"])
+
     const skuSeries = detectSeries(["SKU-001", "SKU-002"])
     expect([skuSeries(2), skuSeries(3)]).toEqual(["SKU-003", "SKU-004"])
+
+    const bigSeries = detectSeries([
+      "ID-9007199254740992",
+      "ID-9007199254740993",
+    ])
+    expect(bigSeries(2)).toBe("ID-9007199254740994")
 
     const singleRepeat = detectSeries(["Fixed"])
     expect(singleRepeat(3)).toBe("Fixed")
@@ -274,6 +297,23 @@ describe("data-grid-utils", () => {
     )
     expect(filled[2]!.sku).toBe("SKU-003")
     expect(filled[2]!.price).toBe(30)
+
+    const leftRows = [{ id: "1", a: 0, b: 20, c: 30 }] as Record<
+      string,
+      unknown
+    >[]
+    const leftCols: DataGridColumnBase<Record<string, unknown>>[] = [
+      { key: "a", type: "number" },
+      { key: "b", type: "number" },
+      { key: "c", type: "number" },
+    ]
+    const filledLeft = applyFillRange(
+      leftRows,
+      leftCols,
+      { start: { row: 0, col: 1 }, end: { row: 0, col: 2 } },
+      { start: { row: 0, col: 0 }, end: { row: 0, col: 2 } }
+    )
+    expect(filledLeft[0]!.a).toBe(10)
   })
 
   it("manages undo/redo history and array reordering", () => {

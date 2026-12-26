@@ -113,6 +113,7 @@ function DataGrid<
   className,
   style,
   onKeyDown,
+  onScroll,
   onCopy,
   onPaste,
   ...props
@@ -276,14 +277,23 @@ function DataGrid<
   ])
 
   // Selection, editing, fill handle, and history state
-  const [activeCell, setActiveCell] = React.useState<CellCoord | null>(
-    rowsState.length > 0 && columns.length > 0 ? { row: 0, col: 0 } : null
-  )
-  const [selection, setSelection] = React.useState<CellRange | null>(
-    rowsState.length > 0 && columns.length > 0
-      ? { start: { row: 0, col: 0 }, end: { row: 0, col: 0 } }
-      : null
-  )
+  const [rawActiveCell, setActiveCell] = React.useState<CellCoord | null>(null)
+  const [rawSelection, setSelection] = React.useState<CellRange | null>(null)
+  const activeCell = React.useMemo<CellCoord | null>(() => {
+    if (rowsState.length === 0 || columns.length === 0) return null
+    if (!rawActiveCell) return { row: 0, col: 0 }
+    return clampCoord(rawActiveCell, rowsState.length, columns.length)
+  }, [rawActiveCell, rowsState.length, columns.length])
+  const selection = React.useMemo<CellRange | null>(() => {
+    if (rowsState.length === 0 || columns.length === 0) return null
+    if (!rawSelection) {
+      return { start: { row: 0, col: 0 }, end: { row: 0, col: 0 } }
+    }
+    return {
+      start: clampCoord(rawSelection.start, rowsState.length, columns.length),
+      end: clampCoord(rawSelection.end, rowsState.length, columns.length),
+    }
+  }, [rawSelection, rowsState.length, columns.length])
   const [editingCell, setEditingCell] = React.useState<CellCoord | null>(null)
   const [editDraft, setEditDraft] = React.useState<string>("")
   const [fillTarget, setFillTarget] = React.useState<CellRange | null>(null)
@@ -294,14 +304,13 @@ function DataGrid<
   const historyRef = React.useRef<HistoryState<TRow[]>>(
     createHistoryState(rowsState)
   )
+  const lastCommittedRowsRef = React.useRef<TRow[]>(rowsState)
 
-  // Keep history present aligned if controlled rows change externally
+  // Reset undo/redo history when controlled rows change externally
   React.useEffect(() => {
-    if (historyRef.current.present !== rowsState) {
-      historyRef.current = {
-        ...historyRef.current,
-        present: rowsState,
-      }
+    if (rowsState !== lastCommittedRowsRef.current) {
+      historyRef.current = createHistoryState(rowsState)
+      lastCommittedRowsRef.current = rowsState
     }
   }, [rowsState])
 
@@ -310,6 +319,7 @@ function DataGrid<
       if (recordHistory) {
         historyRef.current = pushHistory(historyRef.current, nextRows)
       }
+      lastCommittedRowsRef.current = nextRows
       setRowsState(nextRows)
       onRowsChange?.(nextRows, change)
     },
@@ -478,6 +488,20 @@ function DataGrid<
       if (!activeCell || columns.length === 0) return
       const block = parseGridClipboard(text)
       if (block.length === 0) return
+      const maxWidth = Math.max(...block.map((r) => r.length))
+      let hasWritableTarget = false
+      for (
+        let cOffset = 0;
+        cOffset < maxWidth && activeCell.col + cOffset < columns.length;
+        cOffset++
+      ) {
+        if (columns[activeCell.col + cOffset]!.editable !== false) {
+          hasWritableTarget = true
+          break
+        }
+      }
+      if (!hasWritableTarget) return
+
       const before = rowsState
       const { nextRows, appliedRange } = applyPasteBlock(
         rowsState,
@@ -528,6 +552,7 @@ function DataGrid<
     if (!prev) return
     const before = historyRef.current.present
     historyRef.current = prev
+    lastCommittedRowsRef.current = prev.present
     setRowsState(prev.present)
     onRowsChange?.(prev.present, {
       type: "undo",
@@ -547,6 +572,7 @@ function DataGrid<
     if (!next) return
     const before = historyRef.current.present
     historyRef.current = next
+    lastCommittedRowsRef.current = next.present
     setRowsState(next.present)
     onRowsChange?.(next.present, {
       type: "redo",
@@ -636,15 +662,7 @@ function DataGrid<
     }
 
     if (mod && e.key.toLowerCase() === "v") {
-      if (navigator.clipboard?.readText) {
-        e.preventDefault()
-        void navigator.clipboard
-          .readText()
-          .then((text) => {
-            if (text) applyClipboardText(text)
-          })
-          .catch(() => {})
-      }
+      // Allow the browser's native paste event to trigger handleGridPaste
       return
     }
 
@@ -706,12 +724,21 @@ function DataGrid<
     applyClipboardText(text)
   }
 
+  const resizeCleanupRef = React.useRef<(() => void) | null>(null)
+
+  React.useEffect(() => {
+    return () => {
+      resizeCleanupRef.current?.()
+    }
+  }, [])
+
   const startColumnResize = (
     e: React.PointerEvent<HTMLDivElement>,
     col: DataGridColumn<TRow>
   ) => {
     e.preventDefault()
     e.stopPropagation()
+    resizeCleanupRef.current?.()
     const startX = e.clientX
     const startWidth = getColWidth(col)
     const minW = col.minWidth ?? MIN_COLUMN_WIDTH
@@ -725,12 +752,16 @@ function DataGrid<
       setColumnWidths((prev) => ({ ...prev, [col.key]: nextWidth }))
       onColumnResize?.(col.key, nextWidth)
     }
-    const onUp = () => {
+    const cleanup = () => {
       window.removeEventListener("pointermove", onMove)
-      window.removeEventListener("pointerup", onUp)
+      window.removeEventListener("pointerup", cleanup)
+      if (resizeCleanupRef.current === cleanup) {
+        resizeCleanupRef.current = null
+      }
     }
+    resizeCleanupRef.current = cleanup
     window.addEventListener("pointermove", onMove)
-    window.addEventListener("pointerup", onUp)
+    window.addEventListener("pointerup", cleanup)
   }
 
   const handleColumnDrop = (targetKey: string) => {
@@ -738,6 +769,10 @@ function DataGrid<
     const fromIdx = columns.findIndex((c) => c.key === draggedColKey)
     const toIdx = columns.findIndex((c) => c.key === targetKey)
     if (fromIdx === -1 || toIdx === -1) return
+    if (Boolean(columns[fromIdx]!.frozen) !== Boolean(columns[toIdx]!.frozen)) {
+      setDraggedColKey(null)
+      return
+    }
     const nextCols = reorderArray(columns, fromIdx, toIdx)
     setColumnOrder(nextCols.map((c) => c.key))
     onColumnReorder?.(nextCols)
@@ -969,7 +1004,7 @@ function DataGrid<
       aria-colcount={columns.length + 1}
       aria-multiselectable="true"
       data-slot="data-grid"
-      tabIndex={0}
+      tabIndex={activeCell ? -1 : 0}
       style={{ height, ...style }}
       onScroll={(e) => {
         const el = e.currentTarget
@@ -978,6 +1013,7 @@ function DataGrid<
           top: el.scrollTop,
           left: el.scrollLeft,
         }))
+        onScroll?.(e)
       }}
       onKeyDown={handleGridKeyDown}
       onCopy={handleGridCopy}

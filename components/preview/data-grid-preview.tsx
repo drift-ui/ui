@@ -12,7 +12,7 @@ interface ProductRow extends Record<string, unknown> {
   id: string
   sku: string
   name: string
-  price: number
+  price: number | null | ""
   status: string
   updatedAt: string
   active: boolean
@@ -124,11 +124,21 @@ export function DataGridPreview() {
         rows={rows}
         onRowsChange={handleRowsChange}
         getRowId={(row) => row.id}
+        createRow={(index) => ({
+          id: String(index + 1),
+          sku: "",
+          name: "",
+          price: null,
+          status: "draft",
+          updatedAt: "",
+          active: false,
+        })}
         height={260}
       />
       <div className="flex items-center justify-between text-xs text-muted-foreground">
         <span>
-          Click or type to edit, Shift+Arrows to select, Ctrl+C/V/Z supported
+          Double-click or type to edit, Shift+Arrows to select, Ctrl+C/V/Z
+          supported
         </span>
         <span className="tabular-nums">{lastChange}</span>
       </div>

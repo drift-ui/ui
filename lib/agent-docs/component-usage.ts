@@ -265,7 +265,7 @@ export function CustomerImport() {
   },
   "data-grid": {
     notes:
-      "Spreadsheet-style editable grid virtualized across both rows and columns via @/lib/virtual-list-utils (supports 100,000 rows by 50 columns / 5,000,000 cells while rendering only visible rows and non-frozen columns in the DOM). Supports controlled (rows + onRowsChange) and uncontrolled (defaultRows) state, frozen columns, sticky header, single-cell and rectangular Shift+Arrow / pointer-drag selection, row/column header selection, Ctrl/Cmd+A, TSV+HTML copy and Excel/Sheets paste (auto-growing rows), fill-handle drag with series detection (1, 2, 3; Mon, Tue; SKU-001, SKU-002), typed inline editors (text, number, select, date, boolean), per-column validation, column resizing and drag reordering, and 100-step undo/redo. Pure helpers live in @/lib/data-grid-utils.",
+      "Spreadsheet-style editable grid virtualized across both rows and columns via @/lib/virtual-list-utils (supports 100,000 rows by 50 columns / 5,000,000 cells while rendering only visible rows and non-frozen columns in the DOM). Supports controlled (rows + onRowsChange) and uncontrolled (defaultRows) state, frozen columns, sticky header, single-cell and rectangular Shift+Arrow / pointer-drag selection, row/column header selection, Ctrl/Cmd+A, TSV/HTML copy and TSV/plain-text paste (auto-growing rows), fill-handle drag with series detection (1, 2, 3; Mon, Tue; SKU-001, SKU-002), typed inline editors (text, number, select, date, boolean), per-column validation, column resizing and drag reordering, and 100-step undo/redo. Pure helpers live in @/lib/data-grid-utils.",
     example: `"use client"
 
 import { useState } from "react"

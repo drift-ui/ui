@@ -7,7 +7,11 @@ import { DataGrid, type DataGridColumn } from "@/registry/default/ui/data-grid"
 const ROW_COUNT = 100_000
 const COL_COUNT = 50
 
-const COLUMNS: DataGridColumn<Record<string, unknown>>[] = Array.from(
+interface ScaleRow extends Record<string, unknown> {
+  id: number
+}
+
+const COLUMNS: DataGridColumn<ScaleRow>[] = Array.from(
   { length: COL_COUNT },
   (_, colIndex) => ({
     key: `c${colIndex}`,
@@ -15,23 +19,23 @@ const COLUMNS: DataGridColumn<Record<string, unknown>>[] = Array.from(
     width: colIndex === 0 ? 110 : 120,
     frozen: colIndex === 0,
     type: colIndex % 3 === 1 ? "number" : "text",
+    format: (value, row) => {
+      if (value !== undefined && value !== null && value !== "") {
+        return String(value)
+      }
+      if (colIndex === 0) return `ROW-${row.id + 1}`
+      return colIndex % 3 === 1
+        ? String((row.id + 1) * colIndex)
+        : `R${row.id + 1}C${colIndex}`
+    },
   })
 )
 
-function buildRows(): Record<string, unknown>[] {
-  const list = new Array<Record<string, unknown>>(ROW_COUNT)
-  for (let r = 0; r < ROW_COUNT; r++) {
-    const row: Record<string, unknown> = { id: r, c0: `ROW-${r + 1}` }
-    for (let c = 1; c < COL_COUNT; c++) {
-      row[`c${c}`] = c % 3 === 1 ? (r + 1) * c : `R${r + 1}C${c}`
-    }
-    list[r] = row
-  }
-  return list
-}
-
 export function DataGridScalePreview() {
-  const initialRows = React.useMemo(() => buildRows(), [])
+  const initialRows = React.useMemo<ScaleRow[]>(
+    () => Array.from({ length: ROW_COUNT }, (_, id) => ({ id })),
+    []
+  )
   const [rows, setRows] = React.useState(initialRows)
 
   return (
@@ -40,7 +44,7 @@ export function DataGridScalePreview() {
         columns={COLUMNS}
         rows={rows}
         onRowsChange={(next) => setRows(next)}
-        getRowId={(row) => String(row.id)}
+        getRowId={(row) => row.id}
         height={320}
       />
       <p className="text-xs text-muted-foreground tabular-nums">

@@ -134,19 +134,35 @@ describe("DataGrid", () => {
       expect.objectContaining({ type: "edit" })
     )
 
-    // Escape cancels edit without changing value
-    const row1Cell = document.querySelector<HTMLElement>(
+    // Type printable key to start editing and commit with Tab / Shift+Tab
+    const row1Col0 = document.querySelector<HTMLElement>(
       '[data-row="1"][data-col="0"]'
     )!
-    row1Cell.focus()
+    row1Col0.focus()
+    await user.keyboard("X{Tab}")
+    expect(screen.getByText("X")).toBeInTheDocument()
+    expect(
+      document.querySelector('[data-row="1"][data-col="1"]')
+    ).toHaveAttribute("data-active", "true")
+
+    // Shift+Tab commits and moves left
+    await user.keyboard("99{Shift>}{Tab}{/Shift}")
+    expect(screen.getByText("99")).toBeInTheDocument()
+    expect(
+      document.querySelector('[data-row="1"][data-col="0"]')
+    ).toHaveAttribute("data-active", "true")
+
+    // Escape cancels edit without changing value
     await user.keyboard("{Enter}")
     const row1Input = screen.getByRole("textbox", { name: "SKU" })
     await user.clear(row1Input)
     await user.type(row1Input, "SHOULD-NOT-SAVE{Escape}")
     expect(screen.queryByText("SHOULD-NOT-SAVE")).not.toBeInTheDocument()
 
-    // Undo and redo
+    // Undo (3 edits back to initial) and redo
     const grid = screen.getByRole("grid")
+    fireEvent.keyDown(grid, { key: "z", ctrlKey: true })
+    fireEvent.keyDown(grid, { key: "z", ctrlKey: true })
     fireEvent.keyDown(grid, { key: "z", ctrlKey: true })
     expect(screen.queryByText("SKU-999")).not.toBeInTheDocument()
     expect(screen.getByText("SKU-001")).toBeInTheDocument()
@@ -210,6 +226,14 @@ describe("DataGrid", () => {
     )
     expect(renderedRows.length).toBeGreaterThan(0)
     expect(renderedRows.length).toBeLessThan(30)
+
+    const renderedCols = new Set(
+      Array.from(document.querySelectorAll('[data-slot="data-grid-cell"]')).map(
+        (el) => el.getAttribute("data-col")
+      )
+    )
+    expect(renderedCols.size).toBeGreaterThan(0)
+    expect(renderedCols.size).toBeLessThan(50)
   })
 
   it("passes axe accessibility checks", async () => {
