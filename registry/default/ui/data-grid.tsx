@@ -370,11 +370,12 @@ function DataGrid<
   React.useLayoutEffect(() => {
     const coord = pendingFocusCoordRef.current
     if (!coord) return
-    pendingFocusCoordRef.current = null
     const el = containerRef.current?.querySelector<HTMLElement>(
       `[data-row="${coord.row}"][data-col="${coord.col}"]`
     )
-    el?.focus({ preventScroll: true })
+    if (!el) return
+    pendingFocusCoordRef.current = null
+    el.focus({ preventScroll: true })
   })
 
   const focusCellElement = React.useCallback(
@@ -544,6 +545,14 @@ function DataGrid<
   const clearSelection = React.useCallback(() => {
     if (!selection) return
     const norm = normalizeRange(selection)
+    let hasWritable = false
+    for (let c = norm.left; c <= norm.right && c < columns.length; c++) {
+      if (columns[c]!.editable !== false) {
+        hasWritable = true
+        break
+      }
+    }
+    if (!hasWritable) return
     const before = rowsState.slice(norm.top, norm.bottom + 1)
     const nextRows = rowsState.map((r, rIdx) => {
       if (rIdx < norm.top || rIdx > norm.bottom) return r
@@ -610,20 +619,33 @@ function DataGrid<
     const onPointerUp = () => {
       if (dragFilling && selection && fillTarget) {
         const normTarget = normalizeRange(fillTarget)
-        const before = rowsState.slice(normTarget.top, normTarget.bottom + 1)
-        const nextRows = applyFillRange(
-          rowsState,
-          columns,
-          selection,
-          fillTarget
-        )
-        commitRows(nextRows, {
-          type: "fill",
-          range: normTarget,
-          before,
-          after: nextRows.slice(normTarget.top, normTarget.bottom + 1),
-        })
-        setSelection(fillTarget)
+        let hasWritable = false
+        for (
+          let c = normTarget.left;
+          c <= normTarget.right && c < columns.length;
+          c++
+        ) {
+          if (columns[c]!.editable !== false) {
+            hasWritable = true
+            break
+          }
+        }
+        if (hasWritable) {
+          const before = rowsState.slice(normTarget.top, normTarget.bottom + 1)
+          const nextRows = applyFillRange(
+            rowsState,
+            columns,
+            selection,
+            fillTarget
+          )
+          commitRows(nextRows, {
+            type: "fill",
+            range: normTarget,
+            before,
+            after: nextRows.slice(normTarget.top, normTarget.bottom + 1),
+          })
+          setSelection(fillTarget)
+        }
       }
       setDragSelecting(false)
       setDragFilling(false)
@@ -845,7 +867,13 @@ function DataGrid<
       editingCell?.row === rowIndex && editingCell?.col === colIndex
     const rawValue = row[col.key]
     const validationError = validateGridCell(rawValue, row, col)
+    const hasEditableInSelection =
+      normSelection !== null &&
+      columns
+        .slice(normSelection.left, normSelection.right + 1)
+        .some((c) => c.editable !== false)
     const isFillCorner =
+      hasEditableInSelection &&
       normSelection !== null &&
       normSelection.bottom === rowIndex &&
       normSelection.right === colIndex &&

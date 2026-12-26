@@ -333,5 +333,127 @@ describe("data-grid-utils", () => {
 
     expect(reorderArray(["a", "b", "c"], 0, 2)).toEqual(["b", "c", "a"])
     expect(reorderArray(["a", "b"], 0, 5)).toEqual(["a", "b"])
+
+    // Trims history when exceeding maxEntries
+    let trimmed = createHistoryState(0)
+    trimmed = pushHistory(trimmed, 1, 2)
+    trimmed = pushHistory(trimmed, 2, 2)
+    trimmed = pushHistory(trimmed, 3, 2)
+    expect(trimmed.past).toEqual([1, 2])
+  })
+
+  it("covers edge cases across parsing, formatting, validation, clipboard, and fill", () => {
+    expect(selectRowRange(-1, 3)).toBeNull()
+    expect(selectColumnRange(-1, 3)).toBeNull()
+    expect(moveCoord({ row: 0, col: 0 }, "ArrowDown", 0, 0)).toBeNull()
+    expect(moveCoord({ row: 0, col: 0 }, "Tab", 2, 2, 10, true)).toEqual({
+      row: 0,
+      col: 0,
+    })
+    expect(moveCoord({ row: 1, col: 1 }, "Tab", 2, 2, 10, false)).toEqual({
+      row: 1,
+      col: 1,
+    })
+
+    // Custom format / parse and null/boolean formatting
+    const customCol: DataGridColumnBase<TestRow> = {
+      key: "sku",
+      parse: (raw) => `CUSTOM:${raw}`,
+      format: (v) => `FMT:${String(v)}`,
+    }
+    const row: TestRow = {
+      id: "1",
+      sku: "A",
+      price: null,
+      status: "unknown",
+      date: "not-a-date",
+      active: false,
+    }
+    expect(parseCellValue("abc", customCol)).toBe("CUSTOM:abc")
+    expect(formatCellValue("A", customCol, row)).toBe("FMT:A")
+    expect(formatCellValue(null, COLUMNS[0]!, row)).toBe("")
+    expect(formatCellValue(true, COLUMNS[4]!, row)).toBe("true")
+    expect(formatCellValue(false, COLUMNS[4]!, row)).toBe("false")
+    expect(formatCellValue("unknown", COLUMNS[2]!, row)).toBe("unknown")
+
+    // Date parsing & validation edge cases
+    expect(parseCellValue("", COLUMNS[3]!)).toBe("")
+    expect(parseCellValue("2026-12-24", COLUMNS[3]!)).toBe("2026-12-24")
+    expect(parseCellValue("Dec 24, 2026 UTC", COLUMNS[3]!)).toBe("2026-12-24")
+    expect(parseCellValue("not-a-date", COLUMNS[3]!)).toBe("not-a-date")
+    expect(validateGridCell("not-a-date", row, COLUMNS[3]!)).toBe(
+      "Must be a valid date"
+    )
+    expect(parseCellValue("abc", COLUMNS[1]!)).toBe("abc")
+    expect(parseCellValue("active", { key: "s", type: "select" })).toBe(
+      "active"
+    )
+
+    // Escaped quotes & empty trailing newline in TSV
+    expect(parseGridClipboard("\n")).toEqual([])
+    expect(parseGridClipboard('"a""b"\tc')).toEqual([['a"b', "c"]])
+    expect(
+      serializeRangeToTsv(
+        [
+          {
+            id: "1",
+            sku: 'a"b',
+            price: null,
+            status: "",
+            date: "",
+            active: false,
+          },
+        ],
+        COLUMNS,
+        { start: { row: 0, col: 0 }, end: { row: 0, col: 1 } }
+      )
+    ).toBe('"a""b"\t')
+
+    // Empty paste block and read-only column skip
+    const roCols: DataGridColumnBase<Record<string, unknown>>[] = [
+      { key: "a", editable: false },
+      { key: "b" },
+    ]
+    expect(
+      applyPasteBlock([], roCols, { row: 0, col: 0 }, [], () => ({
+        a: "",
+        b: "",
+      })).nextRows
+    ).toEqual([])
+    const pasted = applyPasteBlock(
+      [{ a: "keep", b: "" }],
+      roCols,
+      { row: 0, col: 0 },
+      [["skip", "write"]],
+      () => ({ a: "", b: "" })
+    )
+    expect(pasted.nextRows[0]).toEqual({ a: "keep", b: "write" })
+
+    // Series edge cases: empty, uppercase/lowercase cycle, fallback negative modulo
+    expect(detectSeries([])(0)).toBe("")
+    expect(detectSeries(["MONDAY", "TUESDAY"])(2)).toBe("WEDNESDAY")
+    expect(detectSeries(["monday", "tuesday"])(2)).toBe("wednesday")
+    expect(detectSeries(["alpha", "beta"])(-1)).toBe("beta")
+
+    // Diagonal & upward fill
+    const diagRows = [
+      { id: "1", a: 0, b: 0 },
+      { id: "2", a: 1, b: 2 },
+      { id: "3", a: 2, b: 4 },
+      { id: "4", a: 0, b: 0 },
+    ] as Record<string, unknown>[]
+    const diagCols: DataGridColumnBase<Record<string, unknown>>[] = [
+      { key: "a", type: "number" },
+      { key: "b", type: "number" },
+    ]
+    const filledDiag = applyFillRange(
+      diagRows,
+      diagCols,
+      { start: { row: 1, col: 0 }, end: { row: 2, col: 0 } },
+      { start: { row: 0, col: 0 }, end: { row: 3, col: 1 } }
+    )
+    expect(filledDiag[0]!.a).toBe(0)
+    expect(filledDiag[3]!.a).toBe(3)
+    expect(filledDiag[3]!.b).toBe(3)
   })
 })

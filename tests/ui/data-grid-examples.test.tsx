@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react"
+import { fireEvent, render, screen } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { describe, expect, it } from "vitest"
 
@@ -23,6 +23,16 @@ describe("DataGrid previews", () => {
     await user.type(input, "Split Keyboard{Enter}")
     expect(screen.getByText("Split Keyboard")).toBeInTheDocument()
     expect(screen.getByText("edit (rows 1–1)")).toBeInTheDocument()
+
+    // Paste past the last row exercises createRow and non-numeric currency format
+    const grid = screen.getByRole("grid")
+    fireEvent.paste(grid, {
+      clipboardData: {
+        getData: () =>
+          "SKU-099\tCable\t\nSKU-100\tStand\t15\nSKU-101\tHub\t25\nSKU-102\tPad\t10\nSKU-103\tArm\t80\nSKU-104\tLight\t40",
+      },
+    })
+    expect(screen.getByText("paste (rows 2–7)")).toBeInTheDocument()
   })
 
   it("renders virtualized 100,000 x 50 grid in DataGridScalePreview", () => {
@@ -34,6 +44,9 @@ describe("DataGrid previews", () => {
     expect(
       document.querySelectorAll('[data-slot="data-grid-row"]').length
     ).toBeLessThan(30)
+    expect(
+      document.querySelector('[data-slot="data-grid-fill-handle"]')
+    ).not.toBeInTheDocument()
     const renderedCols = new Set(
       Array.from(document.querySelectorAll('[data-slot="data-grid-cell"]')).map(
         (el) => el.getAttribute("data-col")
