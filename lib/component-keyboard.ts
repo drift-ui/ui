@@ -36,6 +36,19 @@ export const COMPONENT_KEYBOARD: Record<string, KeyBinding[]> = {
     { keys: ["Tab"], action: "Move between mapping selectors and table cells" },
     { keys: ["Escape"], action: "Cancel or reset current step" },
   ],
+  "data-grid": [
+    { keys: ARROWS, action: "Move active cell (Shift extends range)" },
+    {
+      keys: ["Enter", "F2"],
+      action: "Edit active cell or commit and move down",
+    },
+    { keys: ["Tab"], action: "Commit and move to next cell (Shift reverses)" },
+    { keys: ["Escape"], action: "Cancel editing without saving" },
+    { keys: ["Mod+A"], action: "Select all cells" },
+    { keys: ["Mod+C", "Mod+V"], action: "Copy or paste range" },
+    { keys: ["Mod+Z", "Mod+Y"], action: "Undo or redo grid changes" },
+    { keys: ["Delete", "Backspace"], action: "Clear selected cells" },
+  ],
   "duration-input": [
     { keys: UP_DOWN, action: "Step the focused unit" },
     { keys: PAGE, action: "Step by ten" },
