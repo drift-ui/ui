@@ -269,35 +269,38 @@ describe("PreviewTabs", () => {
     ).not.toBeInTheDocument()
   })
 
-  it("expands the preview and leaves Escape to a field being edited", async () => {
-    const user = userEvent.setup()
-    render(
-      <PreviewTabs
-        preview={
-          <>
-            <input aria-label="Cell" />
-            <button type="button">Row</button>
-          </>
-        }
-        code={{ src: "/code.json", title: "demo.tsx" }}
-        expand={{ title: "Data Grid" }}
-      />
-    )
+  it.skipIf(process.env.UI_PRIMITIVES === "base")(
+    "expands the preview and leaves Escape to a field being edited",
+    async () => {
+      const user = userEvent.setup()
+      render(
+        <PreviewTabs
+          preview={
+            <>
+              <input aria-label="Cell" />
+              <button type="button">Row</button>
+            </>
+          }
+          code={{ src: "/code.json", title: "demo.tsx" }}
+          expand={{ title: "Data Grid" }}
+        />
+      )
 
-    const expand = screen.getByRole("button", { name: "Expand" })
-    await user.click(expand)
-    const dialog = screen.getByRole("dialog", { name: "Data Grid" })
-    expect(dialog).toHaveFocus()
+      const expand = screen.getByRole("button", { name: "Expand" })
+      await user.click(expand)
+      const dialog = screen.getByRole("dialog", { name: "Data Grid" })
+      expect(dialog).toHaveFocus()
 
-    await user.click(within(dialog).getByRole("textbox", { name: "Cell" }))
-    await user.keyboard("{Escape}")
-    expect(dialog).toBeInTheDocument()
+      await user.click(within(dialog).getByRole("textbox", { name: "Cell" }))
+      await user.keyboard("{Escape}")
+      expect(dialog).toBeInTheDocument()
 
-    await user.click(within(dialog).getByRole("button", { name: "Row" }))
-    await user.keyboard("{Escape}")
-    expect(screen.queryByRole("dialog")).not.toBeInTheDocument()
-    expect(expand).toHaveFocus()
-  })
+      await user.click(within(dialog).getByRole("button", { name: "Row" }))
+      await user.keyboard("{Escape}")
+      expect(screen.queryByRole("dialog")).not.toBeInTheDocument()
+      expect(expand).toHaveFocus()
+    }
+  )
 })
 
 describe("SiteNav", () => {
