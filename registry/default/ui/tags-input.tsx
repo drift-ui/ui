@@ -94,6 +94,10 @@ function TagsInput({
   function handleKeyDown(event: React.KeyboardEvent<HTMLInputElement>) {
     onKeyDown?.(event)
     if (event.defaultPrevented) return
+    // Keys pressed during IME composition confirm the word being typed, so
+    // they must not add, select or remove tags. keyCode 229 covers browsers
+    // that report isComposing as false on the confirming key.
+    if (event.nativeEvent.isComposing || event.keyCode === 229) return
 
     const { selectionStart, selectionEnd } = event.currentTarget
     const isCaretAtStart = selectionStart === 0 && selectionEnd === 0
