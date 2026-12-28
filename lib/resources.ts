@@ -32,6 +32,26 @@ const [GAUTAM_ANAND] = MAINTAINERS
 
 export const RESOURCES: Resource[] = [
   {
+    slug: "cutting-isr-reads",
+    title: "Cutting Vercel ISR reads on our docs site",
+    description:
+      "Links that prefetched on scroll, pages that expired hourly and four copies of each social image. What we changed on drift-ui.dev, and what it costs.",
+    publishedAt: "2026-12-28",
+    readMinutes: 4,
+    author: GAUTAM_ANAND,
+    tags: ["drift-ui"],
+    tldr: [
+      "Vercel bills an ISR read when the CDN has no copy of a page, in units of 8 KB.",
+      "Scrolling the blocks page sent 57 prefetch requests. Links now wait for hover, focus or touch, and it sends none.",
+      "One GitHub request put two pages on an hourly timer. They now refresh once a day.",
+      "We don’t have a new monthly total yet, so we can’t say how much each change saved.",
+    ],
+    image: {
+      src: "/images/resources/cutting-isr-reads.png",
+      alt: "A list of prefetch requests for component pages from one scroll of the blocks page, with a blue card labelled 57 to 0, beside the headline One scroll. 57 requests.",
+    },
+  },
+  {
     slug: "coloring-mentions-in-a-textarea",
     title: "Coloring @mentions inside a plain textarea",
     description:

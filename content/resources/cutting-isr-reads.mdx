@@ -1,0 +1,117 @@
+Vercel counted 681,679 ISR read units for drift-ui.dev between November 25 and December 25. It’s a docs site with no login, and its pages are the same for every visitor.
+
+On December 25 we merged [pull request #231](https://github.com/drift-ui/ui/pull/231), which removes three sources of reads: links that loaded pages nobody asked for, two pages that expired every hour, and four copies of every component’s social image. We don’t have a before and after total yet. This post covers what we found, what we changed and what each change costs.
+
+## What an ISR read is
+
+Incremental Static Regeneration (ISR) stores a rendered page and serves the copy until it expires. On Vercel a copy can sit in two places. The CDN keeps one in each region for a while, and a durable cache in a single region keeps the original.
+
+[Reads from the CDN are free](https://vercel.com/docs/incremental-static-regeneration/limits-and-pricing). When the CDN has no copy, Vercel reads the durable cache and bills that in units of 8 KB. So 681,679 units is a little over 5 GB.
+
+Vercel says the CDN typically keeps a page for minutes to hours and can evict it sooner. A site with hundreds of URLs and modest traffic misses often, because many of those URLs go unvisited in a given region for longer than that.
+
+Size matters too. These are uncompressed sizes from the live site on December 28, with the units each would come to at 8 KB apiece:
+
+<Table label="Response sizes on drift-ui.dev and their ISR read units">
+
+| Response                       | Size   | Units |
+| ------------------------------ | ------ | ----- |
+| Stepper page, HTML             | 271 KB | 34    |
+| Stepper page, prefetch payload | 93 KB  | 12    |
+| Stepper social image           | 238 KB | 30    |
+
+</Table>
+
+The units column is our arithmetic, not a figure from Vercel’s dashboard.
+
+## Links that loaded on scroll
+
+In production, `next/link` prefetches a page as soon as its link scrolls into view. On an app with six links in a sidebar, that makes navigation feel instant. Our [blocks page](/blocks) links every component each block is built from, so scrolling it once sent 57 prefetch requests. The home page sent 37.
+
+We already had a fix in the repo. `IntentLink` is a small wrapper that turns prefetching off until someone hovers, focuses or touches the link, a pattern from the [Next.js prefetching guide](https://nextjs.org/docs/app/guides/prefetching#hover-triggered-prefetch):
+
+<CodeSample title="components/intent-link.tsx">
+
+```tsx
+export function IntentLink({
+  onPointerEnter,
+  onFocus,
+  onTouchStart,
+  ...props
+}: IntentLinkProps) {
+  const [hasIntent, setHasIntent] = useState(false)
+
+  return (
+    <Link
+      {...props}
+      prefetch={hasIntent ? null : false}
+      onPointerEnter={(event) => {
+        setHasIntent(true)
+        onPointerEnter?.(event)
+      }}
+      onFocus={(event) => {
+        setHasIntent(true)
+        onFocus?.(event)
+      }}
+      onTouchStart={(event) => {
+        setHasIntent(true)
+        onTouchStart?.(event)
+      }}
+    />
+  )
+}
+```
+
+</CodeSample>
+
+`prefetch={null}` gives the link its default behavior back. The link is already on screen by then, so Next.js fetches the page right away.
+
+The component had been there since December 4, but 14 files still imported `next/link` directly. We switched all 14. Then we scrolled both pages from top to bottom, on the live site for “before” and on a local production build of the branch for “after”:
+
+<Table label="Prefetch requests from one full scroll">
+
+| Page      | Before | After |
+| --------- | ------ | ----- |
+| `/blocks` | 57     | 0     |
+| `/`       | 37     | 0     |
+
+</Table>
+
+## Pages that expired every hour
+
+The home page and [contributors page](/contributors) show GitHub data: stars, contributors and open starter issues. Those requests had `revalidate: 3600`. In Next.js, the shortest `revalidate` on a route sets the expiry for the whole route, so one GitHub request put both pages on an hourly timer.
+
+An expired page has to be rendered again, and then each region needs the new copy. Our star count doesn’t change enough in an hour to be worth that. The fix is one number:
+
+<CodeSample title="lib/contributors.ts">
+
+```diff
+- const REVALIDATE_SECONDS = 3600
++ const REVALIDATE_SECONDS = 86400
+```
+
+</CodeSample>
+
+## Four copies of one image
+
+Every component has a social image with its name, description and install command. Each component also has two docs pages, one for Radix and one for Base UI, and each page had an `opengraph-image` route and a `twitter-image` route. That made four URLs for the same picture, each cached separately.
+
+`twitter-image.tsx` did nothing except re-export the Open Graph one. We deleted all six of those files across the site, and both docs pages now point their Open Graph and Twitter tags at the Base UI image.
+
+## What it costs
+
+- A link now starts loading on hover, not on scroll. Mouse users still get a head start, but on a phone the touch and the tap are nearly the same moment, so there’s less of one.
+- Stars, contributors and starter issues can be about a day old. A starter issue may already be taken when you click it, so check the issue before you start.
+- The old `/twitter-image` URLs return 404. If X fetches one again for an old post, that post could lose its picture.
+
+## What we don’t know yet
+
+We had one monthly total and no breakdown by route, so we can’t say which of the three was the biggest, or how far the total will fall. The scroll counts show the prefetches are gone. They don’t show how many of those requests missed the CDN and were billed.
+
+We’ll compare the daily numbers in Vercel once there are enough days on the new version.
+
+## Checking your own site
+
+Open a production build, filter the Network tab by `_rsc`, and scroll your longest page to the bottom. Those requests are for pages your visitor hasn’t asked for. If there are dozens, start there.
+
+Then search your code for `revalidate` and look at the smallest number each route uses, including the ones inside `fetch` calls. Vercel’s advice is to pick the longest interval your content can live with.
