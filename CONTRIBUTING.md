@@ -7,7 +7,7 @@ You don't need open source experience to start. A maintainer reads every pull re
 ## Your first contribution
 
 1. Pick one of the [good first issues][good-first-issues]. Each one lists the files involved and what done looks like.
-2. Comment on the issue to claim it, after checking that nobody else has.
+2. Comment on the issue to claim it, after checking that nobody else has. Wait for a maintainer to assign it to you before opening a pull request.
 3. [Set up the project](#setup), make the change, and [open a pull request](#opening-a-pull-request).
 
 > [!TIP]
@@ -20,6 +20,15 @@ Work comes in three sizes, and it's fine to start with the smallest:
 | Small  | New example or docs fix         | One file and a list entry: [the steps](#adding-an-example)                                             |
 | Medium | [Bug][bugs] fix                 | Reproduce it, add a failing test, fix it                                                               |
 | Large  | [New component][new-components] | The [full checklist](#adding-a-component), after claiming an issue or [requesting it][issue-templates] |
+
+### Claims and limits
+
+- We may close a pull request for an issue that isn't assigned to you, even if the code is good. Someone else may already be working on it.
+- Until your first pull request merges, keep one open at a time.
+- Run the checks in [Opening a pull request](#opening-a-pull-request) on your own machine first. If you can't get them to run, say so on the issue and we'll help.
+- Good first issues are for people learning the repo. Please don't point an unattended agent at them.
+
+Accounts that keep ignoring these limits may be blocked.
 
 ## Setup
 
@@ -197,7 +206,7 @@ Prettier and ESLint settle formatting. Tailwind classes are sorted by `prettier-
 
 ## Working with coding agents
 
-[AGENTS.md](AGENTS.md) holds the issue-to-pull-request workflow for coding agents such as Claude Code, Codex, Cursor and Copilot. In Claude Code, run `/work-on-issue <number>`. Review agent output the same way you would review your own code before opening the pull request.
+[AGENTS.md](AGENTS.md) holds the issue-to-pull-request workflow for coding agents such as Claude Code, Codex, Cursor and Copilot. In Claude Code, run `/work-on-issue <number>`. Review agent output the same way you would review your own code before opening the pull request. The [claims and limits](#claims-and-limits) apply to agent-written pull requests too.
 
 ## Reporting bugs and requesting components
 
