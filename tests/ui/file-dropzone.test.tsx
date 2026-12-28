@@ -99,6 +99,40 @@ describe("FileDropzone", () => {
     expect(input.tabIndex).toBe(0)
   })
 
+  it("accepts every file for */* and ignores empty accept tokens", () => {
+    const onFilesAccepted = vi.fn()
+    const onFilesRejected = vi.fn()
+    const { unmount } = render(
+      <FileDropzone
+        accept="*/*"
+        onFilesAccepted={onFilesAccepted}
+        onFilesRejected={onFilesRejected}
+      />
+    )
+    const image = makeFile("a.png", "image/png")
+
+    fireEvent.drop(dropzone(), { dataTransfer: { files: [image] } })
+
+    expect(onFilesAccepted).toHaveBeenLastCalledWith([image])
+    expect(onFilesRejected).not.toHaveBeenCalled()
+    unmount()
+
+    const unknown = makeFile("notes.xyz", "")
+    render(
+      <FileDropzone
+        accept=".png,"
+        onFilesAccepted={onFilesAccepted}
+        onFilesRejected={onFilesRejected}
+      />
+    )
+
+    fireEvent.drop(dropzone(), { dataTransfer: { files: [unknown] } })
+
+    expect(onFilesRejected).toHaveBeenLastCalledWith([
+      { file: unknown, reason: "type" },
+    ])
+  })
+
   it("ignores drops while disabled", () => {
     const onFilesAccepted = vi.fn()
     render(<FileDropzone disabled onFilesAccepted={onFilesAccepted} />)
