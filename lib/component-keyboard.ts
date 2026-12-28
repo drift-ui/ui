@@ -135,6 +135,19 @@ export const COMPONENT_KEYBOARD: Record<string, KeyBinding[]> = {
     { keys: ["Enter"], action: "Activate the action button or link" },
     { keys: ["Tab"], action: "Move focus between items and actions" },
   ],
+  "org-chart": [
+    { keys: ["ArrowUp"], action: "Go to the manager" },
+    { keys: ["ArrowDown"], action: "Expand, then go to the first report" },
+    { keys: LEFT_RIGHT, action: "Move between peers" },
+    { keys: HOME_END, action: "First or last visible person" },
+    { keys: ["Enter"], action: "Expand or collapse, or drop" },
+    {
+      keys: ["Space"],
+      action: "Pick up or drop, or expand when moving is off",
+    },
+    { keys: ["Escape"], action: "Cancel the move" },
+    { keys: ["+", "-", "0"], action: "Zoom in, zoom out, fit to screen" },
+  ],
   "permission-matrix": [
     { keys: ARROWS, action: "Move between cells" },
     { keys: HOME_END, action: "First or last column" },

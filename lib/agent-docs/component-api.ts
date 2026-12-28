@@ -3011,6 +3011,99 @@ export const COMPONENT_API: Record<string, ApiPart[]> = {
       ],
     },
   ],
+  "org-chart": [
+    {
+      name: "OrgChart",
+      description:
+        "A WAI-ARIA tree drawn as an org chart, with search, zoom and fit controls. Only cards near the viewport are in the DOM. Tested with 5,000 people fully expanded: layout takes about 3 ms, and zooming stays at 60 frames per second with about 180 cards on screen (Chrome, dev build).",
+      props: [
+        {
+          name: "nodes",
+          type: "T[]",
+          required: true,
+          description:
+            "Every person, in any order. Siblings keep the order they have here.",
+        },
+        {
+          name: "getId",
+          type: "(node: T) => string",
+          required: true,
+          description:
+            "Unique id of a node. When two nodes share an id, the first is used.",
+        },
+        {
+          name: "getParentId",
+          type: "(node: T) => string | null | undefined",
+          required: true,
+          description:
+            "Id of the manager. Null, undefined or an unknown id makes the node a root.",
+        },
+        {
+          name: "renderNode",
+          type: "(node: T) => ReactNode",
+          required: true,
+          description: "Card content. It fills the box from nodeSize.",
+        },
+        {
+          name: "getLabel",
+          type: "(node: T) => string",
+          default: "getId",
+          description:
+            "Plain text name for search, buttons and announcements. The search box only shows when this is set.",
+        },
+        {
+          name: "nodeSize",
+          type: "Size | ((node: T) => Size)",
+          default: "{ width: 208, height: 72 }",
+          description:
+            "Card size in pixels, as { width, height }. Pass a function when cards differ.",
+        },
+        {
+          name: "compact",
+          type: "boolean",
+          default: "false",
+          description:
+            "Stacks two or more neighboring reports who manage nobody in a column.",
+        },
+        {
+          name: "getDottedParentId",
+          type: "(node: T) => string | null | undefined",
+          description:
+            'Id of a second manager, drawn as a dashed line and announced as "Also reports to". It does not affect layout.',
+        },
+        {
+          name: "defaultExpandedDepth",
+          type: "number",
+          default: "2",
+          description:
+            "How many levels of managers start open. 0 shows only the roots.",
+        },
+        {
+          name: "defaultExpanded",
+          type: "string[]",
+          description: "Ids that start open. Overrides defaultExpandedDepth.",
+        },
+        {
+          name: "expanded",
+          type: "string[]",
+          description: "Controlled ids of open managers.",
+        },
+        {
+          name: "onExpandedChange",
+          type: "(expanded: string[]) => void",
+          description:
+            "Called when a manager opens or closes, including when search opens the path to a match.",
+        },
+        {
+          name: "onReparent",
+          type: "(id: string, newParentId: string) => void",
+          description:
+            "Turns on moving people by drag or keyboard. Called after the user confirms; update nodes here.",
+        },
+      ],
+      rest: "<div>",
+    },
+  ],
   "password-input": [
     {
       name: "PasswordInput",

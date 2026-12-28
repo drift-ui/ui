@@ -126,6 +126,12 @@ const ENTRY_LAYOUT: {
   { slug: "json-viewer", category: "structure", added: "2026-10-30" },
   { slug: "kanban-board", category: "structure", added: "2026-11-21" },
   { slug: "log-viewer", category: "structure", added: "2026-11-07" },
+  {
+    slug: "org-chart",
+    category: "structure",
+    added: "2026-12-28",
+    stageClassName: "flex-col flex-nowrap items-stretch",
+  },
   { slug: "relative-time", category: "structure", added: "2026-12-22" },
   { slug: "request-inspector", category: "structure", added: "2026-11-23" },
   { slug: "schema-viewer", category: "structure", added: "2026-12-01" },

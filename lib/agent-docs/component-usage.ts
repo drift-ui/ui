@@ -916,6 +916,52 @@ export function DashboardChecklist() {
   )
 }`,
   },
+  "org-chart": {
+    notes:
+      "Draws a flat array as a reporting tree. getId and getParentId read the hierarchy, and a node whose parent is missing becomes a root. If parents form a loop, one node in it becomes a root. renderNode fills a box of nodeSize pixels (208 by 72 by default), so give the card h-full; pass a function to nodeSize when cards differ. Cards are never measured, which is what lets off-screen ones stay out of the DOM. getLabel returns plain text: it turns on the search box and names people in announcements. Keep nodes and the get functions stable between renders (define them outside the component), since a new one rebuilds the tree. compact stacks neighboring leaf reports in a column. getDottedParentId draws a dashed line to a second manager without affecting layout. onReparent(id, newParentId) turns on moving by drag or Space, and runs after the user confirms; update nodes in it. Drops on the person, their current manager or anyone below them are refused. Expansion is uncontrolled through defaultExpandedDepth or defaultExpanded, or controlled through expanded and onExpandedChange. The wheel zooms over the chart, and touch drags pan it instead of scrolling the page. The chart is 30rem tall unless className sets a height.",
+    example: `"use client"
+
+import { useState } from "react"
+import { OrgChart } from "@/components/ui/org-chart"
+
+type Person = { id: string; name: string; title: string; managerId: string | null }
+
+const team: Person[] = [
+  { id: "ines", name: "Inés Duarte", title: "CEO", managerId: null },
+  { id: "tomas", name: "Tomas Lindqvist", title: "VP Engineering", managerId: "ines" },
+  { id: "amara", name: "Amara Osei", title: "VP Design", managerId: "ines" },
+  { id: "wei", name: "Wei Zhang", title: "Platform Lead", managerId: "tomas" },
+]
+
+const getId = (person: Person) => person.id
+const getManagerId = (person: Person) => person.managerId
+const getName = (person: Person) => person.name
+
+export function CompanyChart() {
+  const [people, setPeople] = useState(team)
+
+  return (
+    <OrgChart
+      aria-label="Company"
+      nodes={people}
+      getId={getId}
+      getParentId={getManagerId}
+      getLabel={getName}
+      renderNode={(person) => (
+        <div className="flex h-full flex-col justify-center rounded-box border bg-card px-3">
+          <p className="truncate text-sm font-medium">{person.name}</p>
+          <p className="truncate text-xs text-muted-foreground">{person.title}</p>
+        </div>
+      )}
+      onReparent={(id, managerId) =>
+        setPeople((current) =>
+          current.map((person) => (person.id === id ? { ...person, managerId } : person))
+        )
+      }
+    />
+  )
+}`,
+  },
   "password-input": {
     notes:
       "PasswordInput accepts every input prop except type and adds an accessible reveal toggle. PasswordStrength takes value and renders a 4 segment meter with a polite live region; override scoring with getScore(value) => 0 | 1 | 2 | 3 | 4 and labels with a 5 item tuple.",

@@ -928,6 +928,67 @@
       ]
     },
     {
+      "name": "org-chart",
+      "type": "registry:ui",
+      "title": "Org Chart",
+      "description": "A reporting tree you can pan, zoom, search and rearrange, with stacked teams, dotted-line managers and keyboard control.",
+      "dependencies": ["lucide-react"],
+      "registryDependencies": [
+        "utils",
+        "button",
+        "dialog",
+        "input",
+        "@drift-ui/use-controllable-state",
+        "@drift-ui/shape"
+      ],
+      "files": [
+        {
+          "path": "registry/default/ui/org-chart.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/default/ui/org-chart-parts.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/default/ui/org-chart-toolbar.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/default/ui/org-chart-move-dialog.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/default/hooks/use-org-chart.ts",
+          "type": "registry:hook"
+        },
+        {
+          "path": "registry/default/hooks/use-org-chart-camera.ts",
+          "type": "registry:hook"
+        },
+        {
+          "path": "registry/default/hooks/use-org-chart-gestures.ts",
+          "type": "registry:hook"
+        },
+        {
+          "path": "registry/default/hooks/use-org-chart-keyboard.ts",
+          "type": "registry:hook"
+        },
+        {
+          "path": "registry/default/hooks/use-org-chart-move.ts",
+          "type": "registry:hook"
+        },
+        {
+          "path": "registry/default/lib/org-chart-utils.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "registry/default/lib/org-chart-camera.ts",
+          "type": "registry:lib"
+        }
+      ]
+    },
+    {
       "name": "password-input",
       "type": "registry:ui",
       "title": "Password Input",
