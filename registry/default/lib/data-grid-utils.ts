@@ -90,7 +90,7 @@ const MONTHS_LONG = [
 ]
 
 const CALENDAR_DATE_RE = /^(\d{4})-(\d{2})-(\d{2})$/
-const ISO_DAY_PREFIX_RE = /^(\d{4}-\d{2}-\d{2})(?:$|[T ])/
+const ISO_DAY_PREFIX_RE = /^(\d{4}-\d{2}-\d{2})[T ]/
 const DIGITS_ONLY_RE = /^\d+$/
 const TRAILING_UTC_RE = /\s*(?:UTC|GMT|Z)$/i
 const PREFIX_NUMBER_RE = /^(.*?)(\d+)$/
@@ -302,8 +302,11 @@ export function parseCellValue<TRow>(
       return trimmed
     }
     case "date": {
+      if (CALENDAR_DATE_RE.test(trimmed)) return trimmed
       const isoDay = ISO_DAY_PREFIX_RE.exec(trimmed)
-      if (isoDay) return isoDay[1]
+      if (isoDay) {
+        return Number.isNaN(Date.parse(trimmed)) ? trimmed : isoDay[1]
+      }
       if (DIGITS_ONLY_RE.test(trimmed)) return trimmed
       const parsed = new Date(trimmed.replace(TRAILING_UTC_RE, ""))
       if (Number.isNaN(parsed.getTime())) return trimmed

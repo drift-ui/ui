@@ -471,6 +471,9 @@ describe("data-grid-utils", () => {
       if (originalZone === undefined) delete process.env.TZ
       else process.env.TZ = originalZone
     }
+    expect(parseCellValue("2026-12-10Tnot-a-date", date)).toBe(
+      "2026-12-10Tnot-a-date"
+    )
     expect(parseCellValue("1", date)).toBe("1")
     expect(validateGridCell("1", {} as TestRow, date)).toBe(
       "Must be a valid date"

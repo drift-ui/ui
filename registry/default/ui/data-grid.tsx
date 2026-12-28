@@ -456,10 +456,11 @@ function DataGrid<
         currentRaw === null || currentRaw === undefined
           ? ""
           : String(currentRaw)
+      revealCell(coord)
       setEditingCell(coord)
       setEditDraft(draftForTypedKey(col, currentText, initialText))
     },
-    [columns, rowsState, commitRows]
+    [columns, rowsState, commitRows, revealCell]
   )
 
   const commitEdit = React.useCallback(
@@ -882,6 +883,19 @@ function DataGrid<
         commitEdit("down")
         return
       case "Tab":
+        if (
+          editingCell &&
+          !moveCoord(
+            editingCell,
+            "Tab",
+            rowsState.length,
+            columns.length,
+            1,
+            e.shiftKey
+          )
+        ) {
+          return
+        }
         e.preventDefault()
         commitEdit(e.shiftKey ? "left" : "right")
         return

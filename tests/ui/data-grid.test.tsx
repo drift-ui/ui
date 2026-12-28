@@ -482,6 +482,42 @@ describe("DataGrid", () => {
     expect(screen.getByRole("button", { name: "After" })).toHaveFocus()
   })
 
+  it("commits and leaves the grid when Tab is pressed while editing the last cell", async () => {
+    const user = userEvent.setup()
+    render(
+      <>
+        <DataGrid
+          columns={[{ key: "sku", header: "SKU" }]}
+          defaultRows={[{ id: "1", sku: "SKU-001" }]}
+        />
+        <button type="button">After</button>
+      </>
+    )
+    act(() => gridCell(0, 0).focus())
+    await user.keyboard("Z")
+    await user.tab()
+    expect(gridCell(0, 0)).toHaveTextContent("Z")
+    expect(screen.getByRole("button", { name: "After" })).toHaveFocus()
+  })
+
+  it("scrolls the active cell back into view when editing starts from the grid", () => {
+    render(
+      <DataGrid
+        columns={[{ key: "sku", header: "SKU" }]}
+        defaultRows={Array.from({ length: 200 }, (_, i) => ({ sku: `S${i}` }))}
+        height={240}
+      />
+    )
+    const grid = screen.getByRole("grid")
+    fireEvent.scroll(grid, { target: { scrollTop: 3600 } })
+    expect(gridCell(0, 0)).toBeNull()
+    expect(grid).toHaveAttribute("tabindex", "0")
+
+    fireEvent.keyDown(grid, { key: "Enter" })
+    fireEvent.scroll(grid)
+    expect(screen.getByRole("textbox", { name: "SKU" })).toHaveValue("S0")
+  })
+
   it("commits on blur without pulling focus back into the grid", async () => {
     const user = userEvent.setup()
     render(
