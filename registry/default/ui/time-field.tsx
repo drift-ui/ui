@@ -195,7 +195,14 @@ function TimeField({
           </React.Fragment>
         )
       })}
-      {name && <input type="hidden" name={name} value={timeValue} />}
+      {name && (
+        <input
+          type="hidden"
+          name={name}
+          disabled={disabled}
+          value={timeValue}
+        />
+      )}
     </div>
   )
 }

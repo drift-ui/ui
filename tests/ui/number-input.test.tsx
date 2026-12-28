@@ -129,4 +129,21 @@ describe("NumberInput", () => {
     expect(spinbutton()).toHaveValue("1,001")
     expect(container.querySelector("input[type=hidden]")).toHaveValue("1001")
   })
+
+  it("excludes the hidden input from FormData while disabled", () => {
+    const { container, rerender } = render(
+      <form>
+        <NumberInput aria-label="Seats" name="qty" defaultValue={3} />
+      </form>
+    )
+    const form = container.querySelector("form")!
+    expect(new FormData(form).get("qty")).toBe("3")
+
+    rerender(
+      <form>
+        <NumberInput aria-label="Seats" name="qty" defaultValue={3} disabled />
+      </form>
+    )
+    expect(new FormData(form).has("qty")).toBe(false)
+  })
 })

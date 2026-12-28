@@ -100,4 +100,26 @@ describe("TimeField", () => {
     expect(screen.getByRole("group", { name: "Standup" })).toBeInTheDocument()
     expect(container.querySelector("input[type=hidden]")).toHaveValue("08:15")
   })
+
+  it("excludes the hidden input from FormData while disabled", () => {
+    const { container, rerender } = render(
+      <form>
+        <TimeField aria-label="Standup" name="start" defaultValue="09:30" />
+      </form>
+    )
+    const form = container.querySelector("form")!
+    expect(new FormData(form).get("start")).toBe("09:30")
+
+    rerender(
+      <form>
+        <TimeField
+          aria-label="Standup"
+          name="start"
+          defaultValue="09:30"
+          disabled
+        />
+      </form>
+    )
+    expect(new FormData(form).has("start")).toBe(false)
+  })
 })
