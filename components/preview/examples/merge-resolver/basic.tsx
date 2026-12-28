@@ -33,7 +33,7 @@ export function MergeResolverBasicPreview() {
   const [saved, setSaved] = React.useState<MergedRecord | null>(null)
 
   return (
-    <div className="flex w-full max-w-xl flex-col gap-4">
+    <div className="flex w-full flex-col gap-4">
       <MergeResolver
         fields={PROFILE_FIELDS}
         onResolve={(record) => setSaved(record)}

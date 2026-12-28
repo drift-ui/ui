@@ -17,7 +17,7 @@ const AFTER = `if (user) {
 export function DiffViewerIgnoreWhitespacePreview() {
   const [ignoreWhitespace, setIgnoreWhitespace] = React.useState(true)
   return (
-    <div className="flex w-full max-w-2xl flex-col gap-3">
+    <div className="flex w-full flex-col gap-3">
       <label className="flex items-center gap-2 text-sm">
         <input
           type="checkbox"

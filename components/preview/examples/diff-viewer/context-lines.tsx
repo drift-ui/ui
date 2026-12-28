@@ -14,7 +14,7 @@ export function DiffViewerContextLinesPreview() {
       oldValue={BEFORE}
       newValue={AFTER}
       contextLines={1}
-      className="w-full max-w-2xl"
+      className="w-full"
     />
   )
 }

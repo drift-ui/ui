@@ -31,7 +31,7 @@ export function DiffViewerPreview() {
   const [mode, setMode] = React.useState<DiffMode>("split")
 
   return (
-    <div className="flex w-full max-w-2xl flex-col gap-2">
+    <div className="flex w-full flex-col gap-2">
       <div className="flex gap-1">
         {MODES.map((option) => (
           <Button

@@ -35,7 +35,7 @@ export function MergeResolverPreview() {
   const [result, setResult] = React.useState<MergedRecord | null>(null)
 
   return (
-    <div className="flex w-full max-w-2xl flex-col gap-4">
+    <div className="flex w-full flex-col gap-4">
       <MergeResolver
         fields={FIELDS}
         onValueChange={() => setResult(null)}

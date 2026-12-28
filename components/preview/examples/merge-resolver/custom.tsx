@@ -35,7 +35,7 @@ export function MergeResolverCustomPreview() {
   const [resolved, setResolved] = React.useState<MergedRecord | null>(null)
 
   return (
-    <div className="flex w-full max-w-xl flex-col gap-4">
+    <div className="flex w-full flex-col gap-4">
       <div className="flex items-center gap-2">
         <Button
           type="button"

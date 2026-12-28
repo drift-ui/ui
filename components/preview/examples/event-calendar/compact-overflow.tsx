@@ -45,7 +45,7 @@ export function EventCalendarCompactOverflowPreview() {
   const [clickedEvent, setClickedEvent] = React.useState<string | null>(null)
 
   return (
-    <div className="flex w-full max-w-4xl flex-col gap-3">
+    <div className="flex w-full flex-col gap-3">
       <EventCalendar
         events={MONTH_EVENTS}
         defaultView="month"

@@ -1,11 +1,14 @@
 import { Demo } from "@/components/docs/demo"
 import { PreviewTabs } from "@/components/docs/preview-tabs"
+import type { CatalogEntry } from "@/lib/catalog"
 import type { LoadedExample } from "@/lib/component-docs"
 
 export function ComponentExamples({
+  entry,
   src,
   examples,
 }: {
+  entry: CatalogEntry
   src: string
   examples: LoadedExample[]
 }) {
@@ -28,6 +31,11 @@ export function ComponentExamples({
             compact
             preview={<Demo demo={demo} />}
             code={{ src, title: code }}
+            expand={
+              entry.isExpandable
+                ? { title, className: entry.expandedClassName }
+                : undefined
+            }
           />
         </div>
       ))}

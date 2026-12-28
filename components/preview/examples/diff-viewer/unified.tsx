@@ -16,7 +16,7 @@ export function DiffViewerUnifiedPreview() {
       oldValue={BEFORE}
       newValue={AFTER}
       mode="unified"
-      className="w-full max-w-2xl"
+      className="w-full"
     />
   )
 }

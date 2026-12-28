@@ -49,7 +49,7 @@ const SPANS: Span[] = [
 
 export function TraceWaterfallBasicPreview() {
   return (
-    <div className="w-full max-w-xl">
+    <div className="w-full">
       <TraceWaterfall spans={SPANS} />
     </div>
   )

@@ -6,6 +6,10 @@ import * as m from "motion/react-m"
 import { Tabs as TabsPrimitive } from "radix-ui"
 
 import { cn } from "@/registry/default/lib/utils"
+import {
+  ExpandPreview,
+  type ExpandOptions,
+} from "@/components/docs/expand-preview"
 import { LazyCodeFrame, type CodeRef } from "@/components/docs/lazy-code-frame"
 import { TabsRail } from "@/components/docs/tabs-rail"
 import { ThemeScopeControl } from "@/components/docs/theme-scope-control"
@@ -19,10 +23,12 @@ export function PreviewTabs({
   preview,
   code,
   compact = false,
+  expand,
 }: {
   preview: React.ReactNode
   code: CodeRef
   compact?: boolean
+  expand?: ExpandOptions
 }) {
   const [tab, setTab] = useState("preview")
   const [resetCount, setResetCount] = useState(0)
@@ -48,6 +54,7 @@ export function PreviewTabs({
               </m.span>
               Reset
             </button>
+            {expand && <ExpandPreview {...expand}>{preview}</ExpandPreview>}
           </div>
         )}
       </div>

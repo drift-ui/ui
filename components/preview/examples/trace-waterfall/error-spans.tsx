@@ -54,7 +54,7 @@ const FAILING_TRACE: Span[] = [
 
 export function TraceWaterfallErrorSpansPreview() {
   return (
-    <div className="w-full max-w-xl">
+    <div className="w-full">
       <TraceWaterfall
         spans={FAILING_TRACE}
         defaultExpandedSpanIds={["req", "payment"]}
