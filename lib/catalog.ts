@@ -13,6 +13,8 @@ export type CatalogEntry = {
   registryDependencies: string[]
   files: RegistryFile[]
   stageClassName?: string
+  isExpandable?: boolean
+  expandedClassName?: string
   isFlagship?: boolean
   added: string
   isNew: boolean
@@ -56,6 +58,8 @@ const ENTRY_LAYOUT: {
   slug: string
   category: CategoryId
   stageClassName?: string
+  isExpandable?: boolean
+  expandedClassName?: string
   isFlagship?: boolean
   added: string
 }[] = [
@@ -120,23 +124,39 @@ const ENTRY_LAYOUT: {
     category: "structure",
     added: "2026-12-24",
     stageClassName: "flex-col flex-nowrap items-stretch",
+    isExpandable: true,
+    expandedClassName: "**:data-[slot=data-grid]:h-[65dvh]!",
   },
   { slug: "description-list", category: "structure", added: "2026-10-30" },
-  { slug: "diff-viewer", category: "structure", added: "2026-10-30" },
+  {
+    slug: "diff-viewer",
+    category: "structure",
+    added: "2026-10-30",
+    isExpandable: true,
+    expandedClassName: "**:data-[slot=diff-viewer]:max-h-[65dvh]",
+  },
   {
     slug: "event-calendar",
     category: "structure",
     added: "2026-12-12",
     stageClassName: "flex-col flex-nowrap items-stretch",
+    isExpandable: true,
   },
   { slug: "json-viewer", category: "structure", added: "2026-10-30" },
-  { slug: "kanban-board", category: "structure", added: "2026-11-21" },
+  {
+    slug: "kanban-board",
+    category: "structure",
+    added: "2026-11-21",
+    isExpandable: true,
+  },
   { slug: "log-viewer", category: "structure", added: "2026-11-07" },
   {
     slug: "org-chart",
     category: "structure",
     added: "2026-12-28",
     stageClassName: "flex-col flex-nowrap items-stretch",
+    isExpandable: true,
+    expandedClassName: "**:data-[slot=org-chart]:h-[65dvh]",
   },
   { slug: "relative-time", category: "structure", added: "2026-12-22" },
   { slug: "request-inspector", category: "structure", added: "2026-11-23" },
@@ -144,7 +164,12 @@ const ENTRY_LAYOUT: {
   { slug: "sortable-list", category: "structure", added: "2026-10-30" },
   { slug: "stepper", category: "structure", added: "2026-09-10" },
   { slug: "timeline", category: "structure", added: "2026-09-20" },
-  { slug: "trace-waterfall", category: "structure", added: "2026-11-09" },
+  {
+    slug: "trace-waterfall",
+    category: "structure",
+    added: "2026-11-09",
+    isExpandable: true,
+  },
   {
     slug: "tree-view",
     category: "structure",
@@ -183,6 +208,7 @@ const ENTRY_LAYOUT: {
     category: "workflow",
     added: "2026-11-14",
     stageClassName: "flex-col flex-nowrap items-stretch",
+    isExpandable: true,
   },
   { slug: "notification-inbox", category: "workflow", added: "2026-11-05" },
   {

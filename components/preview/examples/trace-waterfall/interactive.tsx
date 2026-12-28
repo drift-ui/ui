@@ -53,7 +53,7 @@ export function TraceWaterfallInteractivePreview() {
   const [expandedIds, setExpandedIds] = React.useState<string[]>(["pipeline"])
 
   return (
-    <div className="flex w-full max-w-xl flex-col gap-3">
+    <div className="flex w-full flex-col gap-3">
       <div className="flex items-center justify-between text-xs text-muted-foreground">
         <span>Click a span or press Enter to inspect</span>
         <button

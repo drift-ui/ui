@@ -52,7 +52,7 @@ export function EventCalendarWeekOverlapPreview() {
   const [selectedTitle, setSelectedTitle] = React.useState<string | null>(null)
 
   return (
-    <div className="flex w-full max-w-4xl flex-col gap-3">
+    <div className="flex w-full flex-col gap-3">
       <EventCalendar
         events={WEEK_EVENTS}
         defaultView="week"

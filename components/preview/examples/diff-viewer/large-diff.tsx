@@ -18,7 +18,7 @@ export function DiffViewerLargeDiffPreview() {
       newValue={AFTER.join("\n")}
       mode="unified"
       contextLines={10}
-      className="w-full max-w-2xl"
+      className="w-full"
     />
   )
 }

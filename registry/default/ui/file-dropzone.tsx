@@ -26,14 +26,19 @@ function formatBytes(bytes: number) {
 function matchesAccept(file: File, accept?: string) {
   if (!accept) return true
 
-  return accept
+  const tokens = accept
     .split(",")
     .map((token) => token.trim().toLowerCase())
-    .some((token) => {
-      if (token.startsWith(".")) return file.name.toLowerCase().endsWith(token)
-      if (token.endsWith("/*")) return file.type.startsWith(token.slice(0, -1))
-      return file.type === token
-    })
+    .filter(Boolean)
+
+  if (tokens.length === 0) return true
+
+  return tokens.some((token) => {
+    if (token === "*/*") return true
+    if (token.startsWith(".")) return file.name.toLowerCase().endsWith(token)
+    if (token.endsWith("/*")) return file.type.startsWith(token.slice(0, -1))
+    return file.type === token
+  })
 }
 
 type FileLimits = { accept?: string; maxSize?: number; maxFiles?: number }

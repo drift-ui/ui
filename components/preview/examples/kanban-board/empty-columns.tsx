@@ -30,7 +30,7 @@ export function KanbanBoardEmptyColumnsPreview() {
   const [board, setBoard] = React.useState(BUGS)
 
   return (
-    <div className="w-full max-w-3xl">
+    <div className="w-full">
       <KanbanBoard
         aria-label="Bug triage"
         columns={COLUMNS}

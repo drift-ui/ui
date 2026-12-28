@@ -145,7 +145,7 @@ export function DataGridPreview() {
   }
 
   return (
-    <div className="flex w-full max-w-2xl flex-col gap-2">
+    <div className="flex w-full flex-col gap-2">
       <DataGrid
         columns={COLUMNS}
         rows={rows}

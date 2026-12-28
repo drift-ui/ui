@@ -64,7 +64,7 @@ const TRACE_SPANS: Span[] = [
 
 export function TraceWaterfallPreview() {
   return (
-    <div className="w-full max-w-2xl">
+    <div className="w-full">
       <TraceWaterfall
         spans={TRACE_SPANS}
         defaultExpandedSpanIds={["root", "inventory"]}

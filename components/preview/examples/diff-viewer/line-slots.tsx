@@ -32,7 +32,7 @@ function highlight(line: DiffLine) {
 export function DiffViewerLineSlotsPreview() {
   const [commented, setCommented] = React.useState<string | null>(null)
   return (
-    <div className="flex w-full max-w-2xl flex-col gap-3">
+    <div className="flex w-full flex-col gap-3">
       <DiffViewer
         aria-label="Changes to config.ts"
         oldValue={BEFORE}

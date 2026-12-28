@@ -172,6 +172,11 @@ export default async function ComponentPage({ params }: ComponentPageProps) {
               )
             }
             code={{ src: codeSrc, title: demoTitle(entry.slug) }}
+            expand={
+              entry.isExpandable
+                ? { title: entry.name, className: entry.expandedClassName }
+                : undefined
+            }
           />
           {keyboard && <KeyboardStrip bindings={keyboard} />}
         </div>
@@ -191,7 +196,11 @@ export default async function ComponentPage({ params }: ComponentPageProps) {
         )}
         {examples.length > 0 && (
           <DocSection id="examples" title="Examples">
-            <ComponentExamples src={codeSrc} examples={examples} />
+            <ComponentExamples
+              entry={entry}
+              src={codeSrc}
+              examples={examples}
+            />
           </DocSection>
         )}
         {api && (

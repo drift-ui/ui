@@ -34,7 +34,7 @@ export function KanbanBoardPreview() {
   const [board, setBoard] = React.useState(INITIAL_TASKS)
 
   return (
-    <div className="w-full max-w-4xl py-4">
+    <div className="w-full py-4">
       <KanbanBoard
         aria-label="Sprint tasks"
         columns={COLUMNS}
