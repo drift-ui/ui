@@ -31,6 +31,7 @@ function parseLocalizedNumber(
 ) {
   const { group, decimal } = separatorsFor(locale)
   const normalized = text
+    .replace(/\u2212/g, "-")
     .split(group)
     .join("")
     .replace(decimal, ".")

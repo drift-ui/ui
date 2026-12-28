@@ -113,6 +113,38 @@ describe("NumberInput", () => {
     expect(spinbutton()).toHaveValue("")
   })
 
+  it("parses a U+2212 minus sign from locales such as sv-SE", async () => {
+    const user = userEvent.setup()
+    const onValueChange = vi.fn()
+    const { unmount } = render(
+      <NumberInput
+        aria-label="Balance"
+        defaultValue={-5}
+        locale="sv-SE"
+        onValueChange={onValueChange}
+      />
+    )
+
+    await user.click(spinbutton())
+    await user.keyboard("{End}0{Enter}")
+    expect(onValueChange).toHaveBeenLastCalledWith(-50)
+
+    unmount()
+    const hyphen = vi.fn()
+    render(
+      <NumberInput
+        aria-label="Balance"
+        defaultValue={5}
+        locale="sv-SE"
+        onValueChange={hyphen}
+      />
+    )
+
+    await user.tripleClick(spinbutton())
+    await user.keyboard("-50{Enter}")
+    expect(hyphen).toHaveBeenLastCalledWith(-50)
+  })
+
   it("steps with the buttons and submits the raw number through name", async () => {
     const user = userEvent.setup()
     const { container } = render(
