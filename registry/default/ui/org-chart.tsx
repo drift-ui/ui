@@ -88,6 +88,7 @@ function OrgChart<T>({
     camera: camera.camera,
     labelOf,
     announce: setAnnouncement,
+    onPropose: chart.focusRendered,
   })
   const { handlers, cancelDrag } = useOrgChartGestures({
     camera,
@@ -112,7 +113,10 @@ function OrgChart<T>({
   const area = renderedArea(camera.camera, camera.viewport)
   const people = tree.people.filter(({ id }) => {
     const rect = layout.rects.get(id)
-    return rect && (id === chart.tabStopId || intersects(rect, area))
+    return (
+      rect &&
+      (id === chart.tabStopId || id === move.heldId || intersects(rect, area))
+    )
   })
   const { x, y, zoom } = camera.camera
   const heldPerson =

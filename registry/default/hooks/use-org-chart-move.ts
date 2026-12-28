@@ -21,12 +21,14 @@ export function useOrgChartMove<T>({
   camera,
   labelOf,
   announce,
+  onPropose,
 }: {
   tree: OrgTree<T>
   layout: OrgLayout
   camera: Camera
   labelOf: (id: string) => string
   announce: (message: string) => void
+  onPropose: (id: string) => void
 }) {
   const [held, setHeld] = React.useState<HeldPerson | null>(null)
   const [proposal, setProposal] = React.useState<OrgChartMove | null>(null)
@@ -67,6 +69,7 @@ export function useOrgChartMove<T>({
     if (parentId !== null && canReparent(tree, id, parentId)) {
       setHeld(null)
       setProposal({ id, parentId })
+      onPropose(id)
       return true
     }
     if (parentId !== null) announce(refusalReason(id, parentId))

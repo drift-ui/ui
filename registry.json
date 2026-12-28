@@ -957,7 +957,7 @@
       "name": "org-chart",
       "type": "registry:ui",
       "title": "Org Chart",
-      "description": "A reporting tree you can pan, zoom, search and rearrange, with stacked teams, dotted-line managers and keyboard control.",
+      "description": "A company chart you can pan, zoom, search and rearrange, with stacked teams, dotted-line managers and keyboard control.",
       "dependencies": ["lucide-react"],
       "registryDependencies": [
         "utils",

@@ -128,6 +128,15 @@ export function useOrgChart<T>({
       ?.focus({ preventScroll: true })
   }
 
+  function focusRendered(id: string) {
+    const items =
+      viewportRef.current?.querySelectorAll<HTMLElement>('[role="treeitem"]')
+    const item = [...(items ?? [])].find(
+      ({ dataset }) => dataset.personId === id
+    )
+    item?.focus({ preventScroll: true })
+  }
+
   React.useLayoutEffect(() => {
     if (!shouldFocusActive.current) return
     shouldFocusActive.current = false
@@ -174,6 +183,7 @@ export function useOrgChart<T>({
     setExpanded,
     setActiveId,
     focusTabStop,
+    focusRendered,
     focusPerson: (id: string) => {
       shouldFocusActive.current = true
       setActiveId(id)

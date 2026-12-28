@@ -348,6 +348,7 @@ describe("OrgChart moving", () => {
     expect(dialog).not.toHaveTextContent("Everyone below")
     await user.click(within(dialog).getByRole("button", { name: "Cancel" }))
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument()
+    await waitFor(() => expect(person("Cy")).toHaveFocus())
     expect(onReparent).not.toHaveBeenCalled()
   })
 
