@@ -1,0 +1,40 @@
+name: Signed commits
+
+on:
+  pull_request_target:
+    types: [opened, reopened, synchronize, ready_for_review]
+
+permissions:
+  pull-requests: write
+
+concurrency:
+  group: signed-commits-${{ github.event.pull_request.number }}
+
+jobs:
+  signed-commits:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Flag unverified commits
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+          LABEL: "blocked by: unverified commits"
+          BODY: |
+            Can you sign the commits please? At least one commit here isn't marked Verified on GitHub. The setup takes a few minutes: https://github.com/${{ github.repository }}/blob/main/CONTRIBUTING.md#signing-commits
+
+            The label comes off by itself once every commit is verified.
+        run: |
+          unverified=$(gh api --paginate "repos/$REPO/pulls/$PR/commits" \
+            --jq '.[] | select(.commit.verification.verified | not) | "\(.sha[0:7]) \(.commit.verification.reason)"')
+          labelled=$(gh api "repos/$REPO/issues/$PR" --jq "any(.labels[]; .name == \"$LABEL\")")
+
+          if [ -n "$unverified" ]; then
+            echo "$unverified"
+            if [ "$labelled" = false ]; then
+              gh api "repos/$REPO/issues/$PR/comments" -f body="$BODY" --silent
+              gh api "repos/$REPO/issues/$PR/labels" -f "labels[]=$LABEL" --silent
+            fi
+          elif [ "$labelled" = true ]; then
+            gh pr edit "$PR" --repo "$REPO" --remove-label "$LABEL"
+          fi
