@@ -940,6 +940,98 @@ export const COMPONENT_API: Record<string, ApiPart[]> = {
       ],
     },
   ],
+  "data-grid": [
+    {
+      name: "DataGrid",
+      description:
+        "Editable spreadsheet-style data grid with 2D virtualization across rows and columns (measured at 100,000 rows × 50 columns / 5,000,000 cells, rendering only visible rows and non-frozen columns), frozen columns, sticky header, range selection, TSV/HTML clipboard copy and TSV/plain-text paste, fill-handle series continuation, typed cell editors, per-column validation, column resize/reorder, and undo/redo.",
+      rest: "<div>",
+      props: [
+        {
+          name: "columns",
+          type: "DataGridColumn<TRow>[]",
+          required: true,
+          description:
+            "Column definitions with key, header, type ('text' | 'number' | 'select' | 'date' | 'boolean'), width, minWidth, maxWidth, frozen, editable, options, format, parse, and validate.",
+        },
+        {
+          name: "rows",
+          type: "TRow[]",
+          description: "Controlled row array.",
+        },
+        {
+          name: "defaultRows",
+          type: "TRow[]",
+          default: "[]",
+          description: "Initial rows when uncontrolled.",
+        },
+        {
+          name: "onRowsChange",
+          type: "(rows: TRow[], change: DataGridChange<TRow>) => void",
+          description:
+            "Called with the updated rows and a change descriptor ({ type, range, before, after }).",
+        },
+        {
+          name: "getRowId",
+          type: "(row: TRow, index: number) => string | number",
+          description: "Returns a stable key for each row.",
+        },
+        {
+          name: "createRow",
+          type: "(index: number) => TRow",
+          description:
+            "Factory for new rows appended when pasting past the end of the grid.",
+        },
+        {
+          name: "rowHeight",
+          type: "number",
+          default: "36",
+          description: "Fixed row height in pixels.",
+        },
+        {
+          name: "headerHeight",
+          type: "number",
+          default: "38",
+          description: "Sticky header height in pixels.",
+        },
+        {
+          name: "rowHeaderWidth",
+          type: "number",
+          default: "48",
+          description: "Sticky row-number gutter width in pixels.",
+        },
+        {
+          name: "height",
+          type: "number | string",
+          default: "420",
+          description: "Scrollable viewport height.",
+        },
+        {
+          name: "overscan",
+          type: "number",
+          default: "4",
+          description: "Extra rows rendered above and below the viewport.",
+        },
+        {
+          name: "columnOverscan",
+          type: "number",
+          default: "3",
+          description:
+            "Extra non-frozen columns rendered before and after the viewport.",
+        },
+        {
+          name: "onColumnResize",
+          type: "(key: string, width: number) => void",
+          description: "Called when a column is resized via its header handle.",
+        },
+        {
+          name: "onColumnReorder",
+          type: "(columns: DataGridColumn<TRow>[]) => void",
+          description: "Called when columns are reordered via header drag.",
+        },
+      ],
+    },
+  ],
   "date-time-range": [
     {
       name: "DateTimeRangePicker",
