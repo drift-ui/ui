@@ -29,10 +29,10 @@ describe("DataGrid previews", () => {
     fireEvent.paste(grid, {
       clipboardData: {
         getData: () =>
-          "SKU-099\tCable\t\nSKU-100\tStand\t15\nSKU-101\tHub\t25\nSKU-102\tPad\t10\nSKU-103\tArm\t80\nSKU-104\tLight\t40",
+          "SKU-099\tCable\t\nSKU-100\tStand\t15\nSKU-101\tHub\t25\nSKU-102\tPad\t10\nSKU-103\tArm\t80\nSKU-104\tLight\t40\nSKU-105\tFan\t30\nSKU-106\tRiser\t55",
       },
     })
-    expect(screen.getByText("paste (rows 2–7)")).toBeInTheDocument()
+    expect(screen.getByText("paste (rows 2–9)")).toBeInTheDocument()
   })
 
   it("renders virtualized 100,000 x 50 grid in DataGridScalePreview", () => {

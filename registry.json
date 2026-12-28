@@ -285,6 +285,7 @@
       "name": "data-grid",
       "type": "registry:ui",
       "title": "Data Grid",
+      "dependencies": ["lucide-react"],
       "description": "Spreadsheet-style editable data grid with 2D virtualization, range selection, TSV clipboard paste and TSV/HTML copy, fill-handle series, undo/redo, frozen columns, and per-column validation.",
       "registryDependencies": [
         "utils",

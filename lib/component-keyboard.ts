@@ -44,6 +44,7 @@ export const COMPONENT_KEYBOARD: Record<string, KeyBinding[]> = {
     },
     { keys: ["Tab"], action: "Commit and move to next cell (Shift reverses)" },
     { keys: ["Escape"], action: "Cancel editing without saving" },
+    { keys: ["Space"], action: "Toggle a checkbox cell" },
     { keys: ["Mod+A"], action: "Select all cells" },
     { keys: ["Mod+C", "Mod+V"], action: "Copy or paste range" },
     { keys: ["Mod+Z", "Mod+Y"], action: "Undo or redo grid changes" },

@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react"
+import { act, fireEvent, render, screen } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import axe from "axe-core"
 import * as React from "react"
@@ -62,6 +62,12 @@ function ControlledHarness({
       height={240}
     />
   )
+}
+
+function gridCell(row: number, col: number) {
+  return document.querySelector<HTMLElement>(
+    `[data-row="${row}"][data-col="${col}"]`
+  )!
 }
 
 describe("DataGrid", () => {
@@ -440,6 +446,105 @@ describe("DataGrid", () => {
     )
     fireEvent.keyDown(secondGrid, { key: "z", ctrlKey: true })
     expect(onChange).not.toHaveBeenCalled()
+  })
+
+  it("pastes at the top-left of the selected range", () => {
+    const onChange = vi.fn()
+    render(<ControlledHarness onChange={onChange} />)
+    fireEvent.pointerDown(gridCell(0, 0), { button: 0 })
+    fireEvent.pointerEnter(gridCell(1, 1))
+    fireEvent.pointerUp(window)
+
+    fireEvent.paste(screen.getByRole("grid"), {
+      clipboardData: { getData: () => "PASTED" },
+    })
+    expect(gridCell(0, 0)).toHaveTextContent("PASTED")
+    expect(onChange).toHaveBeenCalledTimes(1)
+  })
+
+  it("lets Tab leave the grid from its last cell and Shift+Tab from its first", async () => {
+    const user = userEvent.setup()
+    render(
+      <>
+        <button type="button">Before</button>
+        <ControlledHarness />
+        <button type="button">After</button>
+      </>
+    )
+    act(() => gridCell(0, 0).focus())
+    await user.tab({ shift: true })
+    expect(screen.getByRole("button", { name: "Before" })).toHaveFocus()
+
+    fireEvent.pointerDown(gridCell(2, 3), { button: 0 })
+    fireEvent.pointerUp(window)
+    act(() => gridCell(2, 3).focus())
+    await user.tab()
+    expect(screen.getByRole("button", { name: "After" })).toHaveFocus()
+  })
+
+  it("commits on blur without pulling focus back into the grid", async () => {
+    const user = userEvent.setup()
+    render(
+      <>
+        <ControlledHarness />
+        <button type="button">After</button>
+      </>
+    )
+    await user.dblClick(gridCell(0, 0))
+    await user.clear(screen.getByRole("textbox", { name: "SKU" }))
+    await user.keyboard("BLURRED")
+    await user.click(screen.getByRole("button", { name: "After" }))
+    expect(gridCell(0, 0)).toHaveTextContent("BLURRED")
+    expect(screen.getByRole("button", { name: "After" })).toHaveFocus()
+  })
+
+  it("matches a typed letter to a select option and toggles a checkbox cell with Space", async () => {
+    const user = userEvent.setup()
+    render(<ControlledHarness />)
+    fireEvent.pointerDown(gridCell(0, 2), { button: 0 })
+    fireEvent.pointerUp(window)
+    act(() => gridCell(0, 2).focus())
+    await user.keyboard("d")
+    expect(screen.getByRole("combobox", { name: "Status" })).toHaveValue(
+      "draft"
+    )
+    await user.keyboard("{Escape}")
+
+    await user.keyboard("{ArrowRight}")
+    const checkbox = screen.getAllByRole<HTMLInputElement>("checkbox", {
+      name: "Active",
+    })[0]!
+    const wasChecked = checkbox.checked
+    await user.keyboard(" ")
+    expect(checkbox.checked).toBe(!wasChecked)
+  })
+
+  it("ignores a fill-handle click that covers no new cells", () => {
+    const onChange = vi.fn()
+    render(<ControlledHarness onChange={onChange} />)
+    fireEvent.pointerDown(
+      document.querySelector('[data-slot="data-grid-fill-handle"]')!,
+      { button: 0 }
+    )
+    fireEvent.pointerUp(window)
+    expect(onChange).not.toHaveBeenCalled()
+  })
+
+  it("forwards ref while keeping keyboard focus working", async () => {
+    const user = userEvent.setup()
+    const ref = React.createRef<HTMLDivElement>()
+    render(
+      <DataGrid
+        ref={ref}
+        columns={COLUMNS}
+        defaultRows={INITIAL_ROWS}
+        getRowId={(r) => r.id}
+      />
+    )
+    expect(ref.current).toBe(screen.getByRole("grid"))
+    act(() => gridCell(0, 0).focus())
+    await user.keyboard("{ArrowDown}")
+    expect(gridCell(1, 0)).toHaveFocus()
   })
 
   it("passes axe accessibility checks", async () => {

@@ -90,7 +90,17 @@ const MONTHS_LONG = [
 ]
 
 const CALENDAR_DATE_RE = /^(\d{4})-(\d{2})-(\d{2})$/
+const ISO_DAY_PREFIX_RE = /^(\d{4}-\d{2}-\d{2})(?:$|[T ])/
+const DIGITS_ONLY_RE = /^\d+$/
+const TRAILING_UTC_RE = /\s*(?:UTC|GMT|Z)$/i
 const PREFIX_NUMBER_RE = /^(.*?)(\d+)$/
+
+function toCalendarDate(date: Date): string {
+  const year = String(date.getFullYear()).padStart(4, "0")
+  const month = String(date.getMonth() + 1).padStart(2, "0")
+  const day = String(date.getDate()).padStart(2, "0")
+  return `${year}-${month}-${day}`
+}
 
 function isValidCalendarDate(
   year: number,
@@ -114,6 +124,24 @@ export function normalizeRange(range: CellRange): NormalizedRange {
     left: Math.min(range.start.col, range.end.col),
     right: Math.max(range.start.col, range.end.col),
   }
+}
+
+export function unionRange(range: CellRange, coord: CellCoord): CellRange {
+  const norm = normalizeRange(range)
+  return {
+    start: {
+      row: Math.min(norm.top, coord.row),
+      col: Math.min(norm.left, coord.col),
+    },
+    end: {
+      row: Math.max(norm.bottom, coord.row),
+      col: Math.max(norm.right, coord.col),
+    },
+  }
+}
+
+export function blockWidth(block: string[][]): number {
+  return block.reduce((widest, line) => Math.max(widest, line.length), 0)
 }
 
 export function clampCoord(
@@ -208,11 +236,11 @@ export function moveCoord(
       if (shiftKey) {
         if (coord.col > 0) return { row: coord.row, col: coord.col - 1 }
         if (coord.row > 0) return { row: coord.row - 1, col: maxCol }
-        return coord
+        return null
       }
       if (coord.col < maxCol) return { row: coord.row, col: coord.col + 1 }
       if (coord.row < maxRow) return { row: coord.row + 1, col: 0 }
-      return coord
+      return null
     }
     default:
       return null
@@ -274,19 +302,12 @@ export function parseCellValue<TRow>(
       return trimmed
     }
     case "date": {
-      if (trimmed === "") return ""
-      const isoMatch = CALENDAR_DATE_RE.exec(trimmed)
-      if (isoMatch) {
-        const y = Number(isoMatch[1])
-        const m = Number(isoMatch[2])
-        const d = Number(isoMatch[3])
-        return isValidCalendarDate(y, m, d) ? trimmed : trimmed
-      }
-      const parsed = new Date(trimmed)
-      if (!Number.isNaN(parsed.getTime())) {
-        return parsed.toISOString().slice(0, 10)
-      }
-      return trimmed
+      const isoDay = ISO_DAY_PREFIX_RE.exec(trimmed)
+      if (isoDay) return isoDay[1]
+      if (DIGITS_ONLY_RE.test(trimmed)) return trimmed
+      const parsed = new Date(trimmed.replace(TRAILING_UTC_RE, ""))
+      if (Number.isNaN(parsed.getTime())) return trimmed
+      return toCalendarDate(parsed)
     }
     case "select": {
       if (!column.options) return trimmed
@@ -330,7 +351,7 @@ export function validateGridCell<TRow>(
       ) {
         return "Must be a valid date"
       }
-    } else if (Number.isNaN(Date.parse(value))) {
+    } else if (DIGITS_ONLY_RE.test(value) || Number.isNaN(Date.parse(value))) {
       return "Must be a valid date"
     }
   }
@@ -602,7 +623,7 @@ export function applyPasteBlock<TRow extends Record<string, unknown>>(
     }
   }
 
-  const maxWidth = Math.max(...block.map((r) => r.length))
+  const maxWidth = blockWidth(block)
   const neededRows = start.row + block.length
   const nextRows = rows.map((r) => ({ ...r }))
 

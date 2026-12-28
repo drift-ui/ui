@@ -1,10 +1,12 @@
 "use client"
 
 import * as React from "react"
+import { Check } from "lucide-react"
 
 import {
   applyFillRange,
   applyPasteBlock,
+  blockWidth,
   clampCoord,
   createHistoryState,
   formatCellValue,
@@ -24,6 +26,7 @@ import {
   serializeRangeToHtml,
   serializeRangeToTsv,
   undoHistory,
+  unionRange,
   validateGridCell,
   type CellCoord,
   type CellRange,
@@ -78,6 +81,22 @@ const DEFAULT_COLUMN_WIDTH = 140
 const MIN_COLUMN_WIDTH = 60
 const MAX_COLUMN_WIDTH = 600
 
+const FROZEN_EDGE_CLASS =
+  "shadow-[4px_0_6px_-2px_color-mix(in_oklab,var(--foreground)_12%,transparent)]"
+
+function draftForTypedKey<TRow>(
+  col: DataGridColumn<TRow>,
+  currentText: string,
+  typedKey: string | undefined
+): string {
+  if (typedKey === undefined || col.type === "date") return currentText
+  if (col.type !== "select" || !col.options) return typedKey
+  const match = col.options.find((opt) =>
+    getOptionLabel(opt).toLowerCase().startsWith(typedKey.toLowerCase())
+  )
+  return match ? getOptionValue(match) : currentText
+}
+
 function defaultRowKey<TRow>(_row: TRow, index: number): string | number {
   return index
 }
@@ -116,6 +135,7 @@ function DataGrid<
   onScroll,
   onCopy,
   onPaste,
+  ref,
   ...props
 }: DataGridProps<TRow>) {
   const { value: rowsState, setValue: setRowsState } = useControllableState<
@@ -206,6 +226,7 @@ function DataGrid<
   const totalCanvasHeight = headerHeight + totalRowHeight
 
   const containerRef = React.useRef<HTMLDivElement>(null)
+  React.useImperativeHandle(ref, () => containerRef.current!, [])
   const [scrollState, setScrollState] = React.useState({
     top: 0,
     left: 0,
@@ -370,6 +391,10 @@ function DataGrid<
   React.useLayoutEffect(() => {
     const coord = pendingFocusCoordRef.current
     if (!coord) return
+    if (coord.row !== activeCell?.row || coord.col !== activeCell.col) {
+      pendingFocusCoordRef.current = null
+      return
+    }
     const el = containerRef.current?.querySelector<HTMLElement>(
       `[data-row="${coord.row}"][data-col="${coord.col}"]`
     )
@@ -427,14 +452,12 @@ function DataGrid<
       }
 
       const currentRaw = row[col.key]
+      const currentText =
+        currentRaw === null || currentRaw === undefined
+          ? ""
+          : String(currentRaw)
       setEditingCell(coord)
-      setEditDraft(
-        initialText !== undefined
-          ? initialText
-          : currentRaw === null || currentRaw === undefined
-            ? ""
-            : String(currentRaw)
-      )
+      setEditDraft(draftForTypedKey(col, currentText, initialText))
     },
     [columns, rowsState, commitRows]
   )
@@ -476,13 +499,10 @@ function DataGrid<
           10,
           moveAfter === "left"
         )
-        if (next) {
-          selectSingleCell(next)
-          focusCellElement(next, true)
-          return
-        }
+        const target = next ?? finishedCoord
+        selectSingleCell(target)
+        focusCellElement(target, true)
       }
-      focusCellElement(finishedCoord, true)
     },
     [
       editingCell,
@@ -503,17 +523,19 @@ function DataGrid<
 
   const applyClipboardText = React.useCallback(
     (text: string) => {
-      if (!activeCell || columns.length === 0) return
+      if (!selection || columns.length === 0) return
+      const { top, left } = normalizeRange(selection)
+      const origin = { row: top, col: left }
       const block = parseGridClipboard(text)
       if (block.length === 0) return
-      const maxWidth = Math.max(...block.map((r) => r.length))
+      const maxWidth = blockWidth(block)
       let hasWritableTarget = false
       for (
         let cOffset = 0;
-        cOffset < maxWidth && activeCell.col + cOffset < columns.length;
+        cOffset < maxWidth && origin.col + cOffset < columns.length;
         cOffset++
       ) {
-        if (columns[activeCell.col + cOffset]!.editable !== false) {
+        if (columns[origin.col + cOffset]!.editable !== false) {
           hasWritableTarget = true
           break
         }
@@ -524,7 +546,7 @@ function DataGrid<
       const { nextRows, appliedRange } = applyPasteBlock(
         rowsState,
         columns,
-        activeCell,
+        origin,
         block,
         (idx) => createRow?.(idx) ?? buildBlankRow(columns, idx)
       )
@@ -539,7 +561,7 @@ function DataGrid<
         end: { row: appliedRange.bottom, col: appliedRange.right },
       })
     },
-    [activeCell, columns, rowsState, createRow, commitRows]
+    [selection, columns, rowsState, createRow, commitRows]
   )
 
   const clearSelection = React.useCallback(() => {
@@ -619,6 +641,12 @@ function DataGrid<
     const onPointerUp = () => {
       if (dragFilling && selection && fillTarget) {
         const normTarget = normalizeRange(fillTarget)
+        const source = normalizeRange(selection)
+        const extendsSource =
+          normTarget.top < source.top ||
+          normTarget.bottom > source.bottom ||
+          normTarget.left < source.left ||
+          normTarget.right > source.right
         let hasWritable = false
         for (
           let c = normTarget.left;
@@ -630,7 +658,7 @@ function DataGrid<
             break
           }
         }
-        if (hasWritable) {
+        if (extendsSource && hasWritable) {
           const before = rowsState.slice(normTarget.top, normTarget.bottom + 1)
           const nextRows = applyFillRange(
             rowsState,
@@ -692,19 +720,6 @@ function DataGrid<
       return
     }
 
-    if (mod && e.key.toLowerCase() === "c" && selection) {
-      const tsv = serializeRangeToTsv(rowsState, columns, selection)
-      if (navigator.clipboard?.writeText) {
-        void navigator.clipboard.writeText(tsv).catch(() => {})
-      }
-      return
-    }
-
-    if (mod && e.key.toLowerCase() === "v") {
-      // Allow the browser's native paste event to trigger handleGridPaste
-      return
-    }
-
     if (!activeCell) return
 
     if (e.key === "Delete" || e.key === "Backspace") {
@@ -714,6 +729,13 @@ function DataGrid<
     }
 
     if (e.key === "Enter" || e.key === "F2") {
+      e.preventDefault()
+      startEditing(activeCell)
+      return
+    }
+
+    if (e.key === " " && columns[activeCell.col]?.type === "boolean") {
+      if (e.target instanceof HTMLInputElement) return
       e.preventDefault()
       startEditing(activeCell)
       return
@@ -846,6 +868,41 @@ function DataGrid<
   ])
 
   const normSelection = selection ? normalizeRange(selection) : null
+  const isRangeSelection =
+    normSelection !== null &&
+    (normSelection.top !== normSelection.bottom ||
+      normSelection.left !== normSelection.right)
+  const isScrolledX = scrollState.left > 0
+  const lastFrozenKey = frozenEntries.at(-1)?.col.key
+
+  const handleEditorKeyDown = (e: React.KeyboardEvent<HTMLElement>) => {
+    switch (e.key) {
+      case "Enter":
+        e.preventDefault()
+        commitEdit("down")
+        return
+      case "Tab":
+        e.preventDefault()
+        commitEdit(e.shiftKey ? "left" : "right")
+        return
+      case "Escape":
+        e.preventDefault()
+        cancelEdit()
+        return
+    }
+  }
+
+  const headerClassName = (col: DataGridColumn<TRow>, colIndex: number) =>
+    cn(
+      "group/header top-0 flex shrink-0 cursor-pointer items-center border-r border-b border-border bg-muted px-3 text-xs font-medium text-muted-foreground transition-colors select-none hover:text-foreground",
+      col.type === "number" && "justify-end",
+      col.type === "boolean" && "justify-center",
+      normSelection &&
+        colIndex >= normSelection.left &&
+        colIndex <= normSelection.right &&
+        "text-foreground",
+      col.key === lastFrozenKey && isScrolledX && FROZEN_EDGE_CLASS
+    )
 
   const renderCell = (
     row: TRow,
@@ -902,18 +959,25 @@ function DataGrid<
           position: isFrozen ? "sticky" : "absolute",
         }}
         className={cn(
-          "top-0 flex shrink-0 items-center border-r border-b border-border px-2.5 text-sm outline-none select-none",
-          isFrozen ? "z-20 bg-background" : "bg-background",
+          "top-0 flex shrink-0 cursor-default items-center border-r border-b border-border bg-background px-3 text-sm outline-none select-none",
+          "before:pointer-events-none before:absolute before:inset-0 group-hover/row:before:bg-muted/50",
+          "after:pointer-events-none after:absolute after:top-0 after:-right-px after:-bottom-px after:left-0 after:border-primary",
+          isFrozen && "z-20",
+          col.type === "boolean" && "justify-center",
+          col.editable === false && "text-muted-foreground",
           isSelected &&
-            (isFrozen
-              ? "before:pointer-events-none before:absolute before:inset-0 before:bg-primary/10"
-              : "bg-primary/10"),
-          isFillPreview && "bg-primary/15 ring-1 ring-primary/50 ring-inset",
-          isActive &&
-            (isFrozen
-              ? "z-20 ring-2 ring-ring ring-inset"
-              : "z-10 ring-2 ring-ring ring-inset"),
-          validationError && "ring-2 ring-destructive ring-inset"
+            isRangeSelection &&
+            "before:bg-primary/8 group-hover/row:before:bg-primary/8",
+          isFillPreview &&
+            "before:bg-primary/5 group-hover/row:before:bg-primary/5",
+          isSelected && normSelection?.top === rowIndex && "after:border-t",
+          isSelected && normSelection?.bottom === rowIndex && "after:border-b",
+          isSelected && normSelection?.left === colIndex && "after:border-l",
+          isSelected && normSelection?.right === colIndex && "after:border-r",
+          validationError && "after:border after:border-destructive",
+          isActive && "after:border-2",
+          (isActive || isFillCorner) && !isFrozen && "z-10",
+          col.key === lastFrozenKey && isScrolledX && FROZEN_EDGE_CLASS
         )}
         onPointerDown={(e) => {
           if (e.button !== 0 || isEditing) return
@@ -926,15 +990,17 @@ function DataGrid<
         }}
         onPointerEnter={() => {
           if (dragFilling && selection) {
-            setFillTarget({
-              start: selection.start,
-              end: { row: rowIndex, col: colIndex },
-            })
+            setFillTarget(
+              unionRange(selection, { row: rowIndex, col: colIndex })
+            )
           } else if (dragSelecting) {
             selectSingleCell({ row: rowIndex, col: colIndex }, true)
           }
         }}
-        onDoubleClick={() => startEditing({ row: rowIndex, col: colIndex })}
+        onDoubleClick={() => {
+          if (isEditing || col.type === "boolean") return
+          startEditing({ row: rowIndex, col: colIndex })
+        }}
       >
         {isEditing ? (
           col.type === "select" && col.options ? (
@@ -944,20 +1010,12 @@ function DataGrid<
               value={editDraft}
               onChange={(e) => setEditDraft(e.target.value)}
               onBlur={() => commitEdit()}
-              onKeyDown={(e) => {
-                if (e.key === "Enter") {
-                  e.preventDefault()
-                  commitEdit("down")
-                } else if (e.key === "Tab") {
-                  e.preventDefault()
-                  commitEdit(e.shiftKey ? "left" : "right")
-                } else if (e.key === "Escape") {
-                  e.preventDefault()
-                  cancelEdit()
-                }
-              }}
-              className="h-full w-full bg-background text-sm text-foreground outline-none"
+              onKeyDown={handleEditorKeyDown}
+              className="relative h-full w-full bg-background text-sm text-foreground outline-none"
             >
+              {!col.options.some(
+                (opt) => getOptionValue(opt) === editDraft
+              ) && <option value={editDraft}>{editDraft}</option>}
               {col.options.map((opt) => {
                 const val = getOptionValue(opt)
                 return (
@@ -970,47 +1028,40 @@ function DataGrid<
           ) : (
             <input
               autoFocus
-              type={
-                col.type === "number"
-                  ? "number"
-                  : col.type === "date"
-                    ? "date"
-                    : "text"
-              }
-              step={col.type === "number" ? "any" : undefined}
+              type={col.type === "date" ? "date" : "text"}
+              inputMode={col.type === "number" ? "decimal" : undefined}
               aria-label={typeof col.header === "string" ? col.header : col.key}
               value={editDraft}
               onChange={(e) => setEditDraft(e.target.value)}
               onBlur={() => commitEdit()}
-              onKeyDown={(e) => {
-                if (e.key === "Enter") {
-                  e.preventDefault()
-                  commitEdit("down")
-                } else if (e.key === "Tab") {
-                  e.preventDefault()
-                  commitEdit(e.shiftKey ? "left" : "right")
-                } else if (e.key === "Escape") {
-                  e.preventDefault()
-                  cancelEdit()
-                }
-              }}
-              className="h-full w-full bg-transparent text-sm text-foreground outline-none"
+              onKeyDown={handleEditorKeyDown}
+              className={cn(
+                "relative h-full w-full min-w-0 bg-transparent text-sm text-foreground outline-none",
+                col.type === "number" && "text-right tabular-nums"
+              )}
             />
           )
         ) : col.type === "boolean" ? (
-          <input
-            type="checkbox"
-            tabIndex={-1}
-            aria-label={typeof col.header === "string" ? col.header : col.key}
-            checked={Boolean(rawValue)}
-            disabled={col.editable === false}
-            onChange={() => startEditing({ row: rowIndex, col: colIndex })}
-            className="size-4 accent-primary"
-          />
+          <span className="relative flex size-4">
+            <input
+              type="checkbox"
+              tabIndex={-1}
+              aria-label={typeof col.header === "string" ? col.header : col.key}
+              checked={Boolean(rawValue)}
+              disabled={col.editable === false}
+              onChange={() => startEditing({ row: rowIndex, col: colIndex })}
+              className="peer size-4 cursor-pointer appearance-none rounded-[4px] border border-input bg-background transition-colors outline-none checked:border-primary checked:bg-primary disabled:cursor-not-allowed disabled:opacity-50 dark:bg-input/30 dark:checked:bg-primary"
+            />
+            <Check
+              aria-hidden="true"
+              strokeWidth={3}
+              className="pointer-events-none absolute inset-0 m-auto size-3 text-primary-foreground opacity-0 peer-checked:opacity-100"
+            />
+          </span>
         ) : (
           <span
             className={cn(
-              "w-full truncate",
+              "relative w-full truncate",
               col.type === "number" && "text-right tabular-nums",
               validationError && "text-destructive"
             )}
@@ -1029,12 +1080,19 @@ function DataGrid<
               setDragFilling(true)
               setFillTarget(selection)
             }}
-            className="absolute right-0 bottom-0 z-30 size-2 cursor-crosshair border border-background bg-primary"
+            className="absolute -right-1 -bottom-1 z-30 size-2.5 cursor-crosshair touch-none rounded-full border-2 border-background bg-primary"
           />
         )}
       </div>
     )
   }
+
+  const isActiveCellRendered =
+    activeCell !== null &&
+    activeCell.row >= rowRange.first &&
+    activeCell.row <= rowRange.last &&
+    (columns[activeCell.col]?.frozen ||
+      visibleScrollableCols.some((c) => c.colIndex === activeCell.col))
 
   const visibleRows: number[] = []
   for (let r = rowRange.first; r <= rowRange.last; r++) {
@@ -1049,7 +1107,7 @@ function DataGrid<
       aria-colcount={columns.length + 1}
       aria-multiselectable="true"
       data-slot="data-grid"
-      tabIndex={activeCell ? -1 : 0}
+      tabIndex={isActiveCellRendered ? -1 : 0}
       style={{ height, ...style }}
       onScroll={(e) => {
         const el = e.currentTarget
@@ -1075,6 +1133,7 @@ function DataGrid<
           height: totalCanvasHeight,
           position: "relative",
         }}
+        className="min-w-full"
       >
         {/* Sticky header row */}
         <div
@@ -1085,7 +1144,7 @@ function DataGrid<
             height: headerHeight,
             width: totalCanvasWidth,
           }}
-          className="sticky top-0 z-30 flex bg-muted/80 backdrop-blur-xs"
+          className="sticky top-0 z-30 flex min-w-full bg-muted shadow-[inset_0_-1px_0_var(--border)]"
         >
           <div
             role="columnheader"
@@ -1126,13 +1185,14 @@ function DataGrid<
                 left: rowHeaderWidth + left,
                 position: "sticky",
               }}
-              className="top-0 z-40 flex shrink-0 cursor-pointer items-center justify-between border-r border-b border-border bg-muted px-2.5 text-xs font-medium text-muted-foreground select-none"
+              className={cn("z-40", headerClassName(col, colIndex))}
             >
               <span className="truncate">{col.header}</span>
               <div
                 data-slot="data-grid-resize-handle"
                 onPointerDown={(e) => startColumnResize(e, col)}
-                className="absolute top-0 right-0 h-full w-1.5 cursor-col-resize hover:bg-primary/50"
+                onClick={(e) => e.stopPropagation()}
+                className="absolute top-0 right-0 flex h-full w-2 cursor-col-resize touch-none justify-end after:h-full after:w-0.5 after:bg-primary after:opacity-0 after:transition-opacity hover:after:opacity-100"
               />
             </div>
           ))}
@@ -1159,13 +1219,14 @@ function DataGrid<
                 left,
                 position: "absolute",
               }}
-              className="top-0 flex shrink-0 cursor-pointer items-center justify-between border-r border-b border-border bg-muted px-2.5 text-xs font-medium text-muted-foreground select-none"
+              className={headerClassName(col, colIndex)}
             >
               <span className="truncate">{col.header}</span>
               <div
                 data-slot="data-grid-resize-handle"
                 onPointerDown={(e) => startColumnResize(e, col)}
-                className="absolute top-0 right-0 h-full w-1.5 cursor-col-resize hover:bg-primary/50"
+                onClick={(e) => e.stopPropagation()}
+                className="absolute top-0 right-0 flex h-full w-2 cursor-col-resize touch-none justify-end after:h-full after:w-0.5 after:bg-primary after:opacity-0 after:transition-opacity hover:after:opacity-100"
               />
             </div>
           ))}
@@ -1188,7 +1249,7 @@ function DataGrid<
                 position: "absolute",
                 left: 0,
               }}
-              className="flex"
+              className="group/row flex"
             >
               <div
                 role="rowheader"
@@ -1212,7 +1273,13 @@ function DataGrid<
                   left: 0,
                   position: "sticky",
                 }}
-                className="top-0 z-20 flex shrink-0 cursor-pointer items-center justify-center border-r border-b border-border bg-muted text-xs text-muted-foreground tabular-nums select-none"
+                className={cn(
+                  "top-0 z-20 flex shrink-0 cursor-pointer items-center justify-center border-r border-b border-border bg-muted text-xs text-muted-foreground tabular-nums transition-colors select-none hover:text-foreground",
+                  normSelection &&
+                    rowIndex >= normSelection.top &&
+                    rowIndex <= normSelection.bottom &&
+                    "font-medium text-foreground"
+                )}
               >
                 {rowIndex + 1}
               </div>

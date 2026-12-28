@@ -52,7 +52,7 @@ const COLUMNS: DataGridColumn<ProductRow>[] = [
     ],
   },
   { key: "updatedAt", header: "Updated", type: "date", width: 140 },
-  { key: "active", header: "In Stock", type: "boolean", width: 90 },
+  { key: "active", header: "In stock", type: "boolean", width: 90 },
 ]
 
 const INITIAL_ROWS: ProductRow[] = [
@@ -101,6 +101,33 @@ const INITIAL_ROWS: ProductRow[] = [
     updatedAt: "2026-12-22",
     active: false,
   },
+  {
+    id: "6",
+    sku: "SKU-006",
+    name: "Laptop Stand",
+    price: 64.0,
+    status: "active",
+    updatedAt: "2026-12-22",
+    active: true,
+  },
+  {
+    id: "7",
+    sku: "SKU-007",
+    name: "Noise-Canceling Headset",
+    price: 249.0,
+    status: "draft",
+    updatedAt: "2026-12-23",
+    active: false,
+  },
+  {
+    id: "8",
+    sku: "SKU-008",
+    name: "Cable Organizer",
+    price: 18.5,
+    status: "active",
+    updatedAt: "2026-12-23",
+    active: true,
+  },
 ]
 
 export function DataGridPreview() {
@@ -133,14 +160,13 @@ export function DataGridPreview() {
           updatedAt: "",
           active: false,
         })}
-        height={260}
+        height={300}
       />
       <div className="flex items-center justify-between text-xs text-muted-foreground">
-        <span>
-          Double-click or type to edit, Shift+Arrows to select, Ctrl+C/V/Z
-          supported
+        <span>Type to edit, drag the corner handle to fill</span>
+        <span role="status" className="tabular-nums">
+          {lastChange}
         </span>
-        <span className="tabular-nums">{lastChange}</span>
       </div>
     </div>
   )

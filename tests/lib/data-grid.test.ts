@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest"
 import {
   applyFillRange,
   applyPasteBlock,
+  blockWidth,
   clampCoord,
   createHistoryState,
   detectSeries,
@@ -21,6 +22,7 @@ import {
   serializeRangeToHtml,
   serializeRangeToTsv,
   undoHistory,
+  unionRange,
   validateGridCell,
   type DataGridColumnBase,
 } from "@/registry/default/lib/data-grid-utils"
@@ -346,14 +348,8 @@ describe("data-grid-utils", () => {
     expect(selectRowRange(-1, 3)).toBeNull()
     expect(selectColumnRange(-1, 3)).toBeNull()
     expect(moveCoord({ row: 0, col: 0 }, "ArrowDown", 0, 0)).toBeNull()
-    expect(moveCoord({ row: 0, col: 0 }, "Tab", 2, 2, 10, true)).toEqual({
-      row: 0,
-      col: 0,
-    })
-    expect(moveCoord({ row: 1, col: 1 }, "Tab", 2, 2, 10, false)).toEqual({
-      row: 1,
-      col: 1,
-    })
+    expect(moveCoord({ row: 0, col: 0 }, "Tab", 2, 2, 10, true)).toBeNull()
+    expect(moveCoord({ row: 1, col: 1 }, "Tab", 2, 2, 10, false)).toBeNull()
 
     // Custom format / parse and null/boolean formatting
     const customCol: DataGridColumnBase<TestRow> = {
@@ -455,5 +451,41 @@ describe("data-grid-utils", () => {
     expect(filledDiag[0]!.a).toBe(0)
     expect(filledDiag[3]!.a).toBe(3)
     expect(filledDiag[3]!.b).toBe(3)
+  })
+
+  it("keeps the typed calendar day in any time zone and rejects bare digits", () => {
+    const date = COLUMNS[3]!
+    const originalZone = process.env.TZ
+    try {
+      for (const zone of [
+        "Asia/Kolkata",
+        "Pacific/Auckland",
+        "America/New_York",
+      ]) {
+        process.env.TZ = zone
+        expect(parseCellValue("12/10/2026", date)).toBe("2026-12-10")
+        expect(parseCellValue("Dec 24, 2026 UTC", date)).toBe("2026-12-24")
+        expect(parseCellValue("2026-12-10T23:30:00Z", date)).toBe("2026-12-10")
+      }
+    } finally {
+      if (originalZone === undefined) delete process.env.TZ
+      else process.env.TZ = originalZone
+    }
+    expect(parseCellValue("1", date)).toBe("1")
+    expect(validateGridCell("1", {} as TestRow, date)).toBe(
+      "Must be a valid date"
+    )
+  })
+
+  it("measures a 200,000-row block and grows a range toward a cell", () => {
+    const block = Array.from({ length: 200_000 }, () => ["a"])
+    block[150_000] = ["a", "b", "c"]
+    expect(blockWidth(block)).toBe(3)
+    expect(
+      unionRange(
+        { start: { row: 3, col: 1 }, end: { row: 1, col: 1 } },
+        { row: 5, col: 0 }
+      )
+    ).toEqual({ start: { row: 1, col: 0 }, end: { row: 5, col: 1 } })
   })
 })
