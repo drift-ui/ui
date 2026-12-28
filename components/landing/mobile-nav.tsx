@@ -1,7 +1,7 @@
 "use client"
 
 import { useState } from "react"
-import Link from "next/link"
+import { IntentLink } from "@/components/intent-link"
 import { MenuIcon, XIcon } from "lucide-react"
 
 import { cn } from "@/registry/default/lib/utils"
@@ -43,13 +43,13 @@ export function MobileNav({
       >
         {links.map((link) => (
           <li key={link.href}>
-            <Link
+            <IntentLink
               href={link.href}
               onClick={() => setIsOpen(false)}
               className="flex h-11 items-center text-sm text-muted-foreground transition-colors hover:text-foreground"
             >
               {link.label}
-            </Link>
+            </IntentLink>
           </li>
         ))}
       </ul>

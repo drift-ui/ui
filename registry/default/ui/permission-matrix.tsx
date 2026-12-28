@@ -310,7 +310,7 @@ export function PermissionMatrix({
           className="w-full border-collapse text-left text-sm"
         >
           {/* Table Header: Roles */}
-          <thead className="sticky top-0 z-20 bg-background shadow-xs">
+          <thead className="sticky top-0 z-20 bg-card shadow-xs">
             <tr role="row" aria-rowindex={1} className="border-b border-border">
               <th
                 role="columnheader"
@@ -321,7 +321,7 @@ export function PermissionMatrix({
                 }}
                 onKeyDown={(e) => handleCellKeyDown(e, 0, 0)}
                 onClick={() => setFocusedCell([0, 0])}
-                className="sticky left-0 z-30 min-w-[240px] bg-background px-4 py-3 font-semibold text-foreground outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
+                className="sticky left-0 z-30 w-44 min-w-44 bg-card px-4 py-3 font-semibold text-foreground outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset sm:w-60 sm:min-w-60"
               >
                 Permissions
               </th>
@@ -345,20 +345,20 @@ export function PermissionMatrix({
                     }}
                     onKeyDown={(e) => handleCellKeyDown(e, 0, colIdx)}
                     onClick={() => setFocusedCell([0, colIdx])}
-                    className="min-w-[130px] px-3 py-3 text-center font-medium text-foreground outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
+                    className="min-w-28 px-2 py-3 text-center font-medium text-foreground outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
                   >
                     <div className="flex flex-col items-center justify-center gap-0.5">
                       <span className="font-semibold">{role.name}</span>
                       {ancestorNames && (
                         <span
-                          className="max-w-[120px] truncate text-[11px] font-normal text-muted-foreground"
+                          className="max-w-28 truncate text-xs font-normal text-muted-foreground"
                           title={`Inherits from ${ancestorNames}`}
                         >
                           inherits {ancestorNames}
                         </span>
                       )}
                       {role.description && !ancestorNames && (
-                        <span className="max-w-[120px] truncate text-[11px] font-normal text-muted-foreground">
+                        <span className="max-w-28 truncate text-xs font-normal text-muted-foreground">
                           {role.description}
                         </span>
                       )}
@@ -395,7 +395,7 @@ export function PermissionMatrix({
                       key={row.id}
                       role="row"
                       aria-rowindex={rowIndex + 1}
-                      className="border-b border-border bg-muted/40 font-medium transition-colors hover:bg-muted/60"
+                      className="border-b border-border bg-muted font-medium"
                     >
                       {/* Group Row Header */}
                       <th
@@ -411,7 +411,7 @@ export function PermissionMatrix({
                           setFocusedCell([rowIndex, 0])
                           toggleGroupExpansion(row.group.id)
                         }}
-                        className="sticky left-0 z-10 min-w-[240px] bg-muted/90 px-3 py-2 text-foreground outline-hidden backdrop-blur-xs focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
+                        className="sticky left-0 z-10 w-44 min-w-44 bg-muted px-3 py-2 text-foreground outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset sm:w-60 sm:min-w-60"
                       >
                         <div className="flex cursor-pointer items-center gap-2 select-none">
                           <button
@@ -436,7 +436,7 @@ export function PermissionMatrix({
                           </span>
                           <Badge
                             variant="secondary"
-                            className="h-4.5 px-1.5 text-[10px] font-normal text-muted-foreground"
+                            className="h-5 bg-background px-1.5 text-xs font-normal text-muted-foreground"
                           >
                             {row.group.permissions.length}
                           </Badge>
@@ -542,9 +542,9 @@ export function PermissionMatrix({
                       }}
                       onKeyDown={(e) => handleCellKeyDown(e, rowIndex, 0)}
                       onClick={() => setFocusedCell([rowIndex, 0])}
-                      className="sticky left-0 z-10 min-w-[240px] bg-background px-4 py-2 text-left font-normal text-foreground outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
+                      className="sticky left-0 z-10 w-44 min-w-44 bg-card px-4 py-2 text-left font-normal text-foreground outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset sm:w-60 sm:min-w-60"
                     >
-                      <div className="flex flex-col pl-6">
+                      <div className="flex flex-col sm:pl-6">
                         <span className="text-sm font-medium text-foreground">
                           {row.action.name}
                         </span>

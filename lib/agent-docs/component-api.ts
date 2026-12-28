@@ -1573,6 +1573,97 @@ export const COMPONENT_API: Record<string, ApiPart[]> = {
         "Parses a DSL string, URL search parameters, or JSON into Filter[] or FilterGroup. Drops unknown operators and malformed entries, turns values into strings and caps nesting at 8 levels, so it is safe on untrusted links.",
     },
   ],
+  "formula-input": [
+    {
+      name: "FormulaInput",
+      description:
+        "A textarea that highlights, completes and type-checks a formula. Suggestions open while typing, or with Alt+ArrowDown or Ctrl+Space; Enter or Tab inserts the highlighted one and Escape closes them.",
+      props: [
+        {
+          name: "fields",
+          type: "FormulaField[]",
+          required: true,
+          description:
+            'The fields a formula can read: { name: string; type: "number" | "string" | "boolean" | "date"; label?: string; values?: string[] }. label is shown and searched in suggestions, and values are suggested in = and != comparisons.',
+        },
+        {
+          name: "functions",
+          type: "FormulaFunction[]",
+          default: "defaultFunctions",
+          description:
+            'The functions a formula can call: { name: string; description?: string; params: FormulaParam[]; returns }. A param is { name: string; type: "number" | "string" | "boolean" | "date" | "any"; optional?: boolean; rest?: boolean }. returns is a type, or a function that takes the argument types and returns a type or { error: string }.',
+        },
+        {
+          name: "expectedType",
+          type: '"number" | "string" | "boolean" | "date"',
+          description: "Reports an error when the formula gives another type.",
+        },
+        STATE_PROPS.value("string", "formula text"),
+        STATE_PROPS.defaultValue("string", '""'),
+        STATE_PROPS.onValueChange(
+          "(value: string) => void",
+          "when the formula text changes"
+        ),
+        {
+          name: "onParse",
+          type: "(analysis: { ast: FormulaNode | null; errors: FormulaError[]; type: FormulaType }) => void",
+          description:
+            'Called on mount and whenever the text, errors or type change. An error is { start: number; end: number; message: string }, and type is "unknown" when it cannot be worked out.',
+        },
+        {
+          name: "className",
+          type: "string",
+          description:
+            "Applied to the bordered wrapper, which also sets the font for the text and its highlights.",
+        },
+        {
+          name: "style",
+          type: "React.CSSProperties",
+          description:
+            "Applied to the textarea and its highlights together, so padding, font and max height stay aligned. Use className for the wrapper.",
+        },
+      ],
+      rest: "<textarea>",
+    },
+    {
+      name: "analyzeFormula",
+      signature:
+        'analyzeFormula(text: string, schema: { fields: FormulaField[]; functions: FormulaFunction[] }, expectedType?: "number" | "string" | "boolean" | "date"): { ast: FormulaNode | null; errors: FormulaError[]; type: FormulaType }',
+      description:
+        "Parses and type-checks a formula, with errors in text order. Exported from @/lib/formula-input-utils, and runs without React.",
+    },
+    {
+      name: "parseFormula",
+      signature:
+        "parseFormula(text: string): { ast: FormulaNode | null; errors: FormulaError[] }",
+      description:
+        "Parses only. A node has start, end and a kind: number, string, boolean, field, call, unary, binary or error. An error node holds the parts that could still be read.",
+    },
+    {
+      name: "checkFormula",
+      signature:
+        'checkFormula(ast: FormulaNode | null, schema: { fields: FormulaField[]; functions: FormulaFunction[] }, expectedType?: "number" | "string" | "boolean" | "date"): { type: FormulaType; errors: FormulaError[] }',
+      description:
+        "Type-checks a parsed formula, such as a stored one after the fields changed.",
+    },
+    {
+      name: "formatFieldName",
+      signature: "formatFieldName(name: string): string",
+      description:
+        "Writes a field name as it appears in a formula, in braces when it needs them.",
+    },
+    {
+      name: "formatFormulaString",
+      signature: "formatFormulaString(value: string): string",
+      description: "Writes a value as a quoted and escaped formula string.",
+    },
+    {
+      name: "defaultFunctions",
+      signature: "defaultFunctions: FormulaFunction[]",
+      description:
+        "The built-in function definitions. Exported from @/lib/formula-functions.",
+    },
+  ],
   "histogram-range": [
     {
       name: "HistogramRange",
@@ -3617,6 +3708,55 @@ export const COMPONENT_API: Record<string, ApiPart[]> = {
         "validateRegex(pattern: string, flags?: string): RegexValidationResult; findRegexMatches(pattern: string, flags: string, sample: string, options?: RegexMatchOptions): RegexMatchResult; findRegexMatchesAsync(pattern: string, flags: string, sample: string, options?: RegexMatchOptions & { signal?: AbortSignal }): Promise<RegexMatchResult>; highlightSampleText(sample: string, matches: RegexMatch[]): RegexSegment[]; toggleFlag(flags: string, flag: string): string; normalizeFlags(flags: string): string",
       description:
         "Pure logic functions for validating patterns, length- and match-capped regex execution (with interruptible Web Worker support via findRegexMatchesAsync), sample text segmenting, and flag manipulation. Import from @/lib/regex-input-utils.",
+    },
+  ],
+  "relative-time": [
+    {
+      name: "RelativeTime",
+      description:
+        "Hydration-safe <time> element displaying live-updating relative timestamps with full-date hover tooltips.",
+      props: [
+        {
+          name: "date",
+          type: "Date | string | number",
+          required: true,
+          description:
+            "Target timestamp as a Date, ISO string, or Unix ms number.",
+        },
+        {
+          name: "locale",
+          type: "string",
+          description:
+            "BCP 47 locale tag passed to Intl.RelativeTimeFormat and Intl.DateTimeFormat.",
+        },
+        {
+          name: "timeZone",
+          type: "string",
+          description:
+            "IANA time zone identifier for the full-date title tooltip.",
+        },
+        {
+          name: "updateInterval",
+          type: "number",
+          description:
+            "Refresh interval in milliseconds (defaults to 60000, or 3600000 when older than 1 day; 0 disables updates).",
+        },
+        {
+          name: "numeric",
+          type: '"always" | "auto"',
+          default: '"auto"',
+          description:
+            "Controls whether Intl.RelativeTimeFormat uses words like 'yesterday' or '1 day ago'.",
+        },
+      ],
+      rest: "<time>",
+    },
+    {
+      name: "relative-time-utils",
+      signature:
+        "toRelativeDate(value: RelativeTimeInput): Date | null; formatRelativeTime(date: Date, now: Date, locale?: string, numeric?: Intl.RelativeTimeFormatNumeric): string; formatAbsoluteTime(date: Date, locale?: string, timeZone?: string): string; resolveUpdateInterval(date: Date, now: Date, updateInterval?: number): number | null",
+      description:
+        "Pure Intl date parsing, relative/absolute formatting, and adaptive refresh interval helpers. Import from @/lib/relative-time-utils.",
     },
   ],
   "request-inspector": [

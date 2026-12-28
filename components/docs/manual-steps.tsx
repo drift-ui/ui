@@ -1,4 +1,4 @@
-import Link from "next/link"
+import { IntentLink } from "@/components/intent-link"
 
 import { CopyCommand } from "@/components/landing/copy-command"
 import type { BuildsOn } from "@/lib/component-docs"
@@ -49,12 +49,12 @@ export function ManualSteps({
             {buildsOn.map((item) => (
               <li key={item.label}>
                 {item.href ? (
-                  <Link
+                  <IntentLink
                     href={item.href}
                     className="flex h-7 items-center rounded-md border px-2.5 text-xs transition-colors hover:bg-muted"
                   >
                     {item.label}
-                  </Link>
+                  </IntentLink>
                 ) : (
                   <span className="flex h-7 items-center rounded-md border border-dashed px-2.5 text-xs text-muted-foreground">
                     {item.label}

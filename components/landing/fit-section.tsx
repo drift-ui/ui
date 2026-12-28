@@ -1,7 +1,7 @@
 "use client"
 
 import * as React from "react"
-import Link from "next/link"
+import { IntentLink } from "@/components/intent-link"
 import { ArrowRightIcon } from "lucide-react"
 
 import { Button } from "@/registry/default/ui/button"
@@ -69,13 +69,13 @@ export function FitSection() {
               </div>
             ))}
           </dl>
-          <Link
+          <IntentLink
             href="/themes"
             className="group flex w-fit items-center gap-1.5 text-sm font-medium text-brand"
           >
             Try every style with your colors
             <ArrowRightIcon className="size-3.5 transition-transform group-hover:translate-x-0.5" />
-          </Link>
+          </IntentLink>
         </div>
         <div className="relative isolate grid min-w-0 place-items-center overflow-hidden rounded-3xl border bg-card/40 p-4 sm:p-10">
           <SlotPattern className="absolute inset-0 -z-10 size-full text-foreground/[0.06]" />

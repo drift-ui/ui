@@ -26,7 +26,7 @@ const STATUS_BG: Record<UptimeStatus, string> = {
   operational: "bg-chart-2",
   degraded: "bg-warning",
   down: "bg-destructive",
-  "no-data": "bg-muted",
+  "no-data": "bg-muted ring-1 ring-border ring-inset",
 }
 
 export interface UptimeBarProps extends Omit<
@@ -205,7 +205,7 @@ export function UptimeBar({
                         className={cn(
                           "gap-1.5 px-2 py-0.5 text-xs font-normal",
                           status === "operational" &&
-                            "border-chart-2/30 bg-chart-2/10 text-chart-2",
+                            "border-chart-2/30 bg-chart-2/10 text-[color-mix(in_oklab,var(--chart-2)_65%,var(--foreground))]",
                           status === "degraded" &&
                             "border-warning/30 bg-warning/10 text-warning",
                           status === "down" &&

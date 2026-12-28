@@ -1,4 +1,4 @@
-import Link from "next/link"
+import { IntentLink } from "@/components/intent-link"
 
 import {
   Card,
@@ -17,9 +17,12 @@ export function PreviewCard({ entry }: { entry: CatalogEntry }) {
     <Card className="h-full">
       <CardHeader>
         <CardTitle>
-          <Link href={`/components/${entry.slug}`} className="hover:underline">
+          <IntentLink
+            href={`/components/${entry.slug}`}
+            className="hover:underline"
+          >
             {entry.name}
-          </Link>
+          </IntentLink>
         </CardTitle>
         <CardDescription>{entry.description}</CardDescription>
       </CardHeader>

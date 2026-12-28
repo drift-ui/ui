@@ -1,7 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { ChevronDownIcon } from "lucide-react"
+import { CheckIcon, ChevronDownIcon } from "lucide-react"
 
 import { useControllableState } from "@/registry/default/hooks/use-controllable-state"
 import {
@@ -164,7 +164,7 @@ function OnboardingChecklist({
       </CardHeader>
 
       <CardContent id={contentId} hidden={!isExpanded}>
-        <ul className="flex flex-col gap-2.5" role="list">
+        <ul className="@container flex flex-col gap-2.5" role="list">
           {items.map((item) => {
             const isChecked = isItemCompleted(completed, item.id)
             const inputId = `${generatedId}-item-${item.id}`
@@ -173,7 +173,7 @@ function OnboardingChecklist({
               <li
                 key={item.id}
                 className={cn(
-                  "flex items-center justify-between gap-3 rounded-lg border p-3 transition-colors",
+                  "flex flex-col gap-3 rounded-lg border p-3 transition-colors @md:flex-row @md:items-center @md:justify-between",
                   isChecked
                     ? "border-muted bg-muted/40"
                     : "border-border bg-card",
@@ -181,7 +181,7 @@ function OnboardingChecklist({
                 )}
               >
                 <div className="flex min-w-0 flex-1 items-start gap-3">
-                  <div className="pt-0.5">
+                  <div className="relative mt-px grid size-4 shrink-0 place-items-center">
                     <input
                       type="checkbox"
                       id={inputId}
@@ -189,10 +189,14 @@ function OnboardingChecklist({
                       disabled={item.disabled}
                       onChange={() => handleToggle(item)}
                       className={cn(
-                        "size-4 shrink-0 cursor-pointer rounded border-input text-primary accent-primary",
-                        "focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none",
+                        "peer absolute inset-0 cursor-pointer appearance-none rounded-[4px] border border-input bg-background shadow-xs transition-colors outline-none checked:border-primary checked:bg-primary dark:bg-input/30 dark:checked:bg-primary",
+                        "focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50",
                         "disabled:cursor-not-allowed disabled:opacity-50"
                       )}
+                    />
+                    <CheckIcon
+                      aria-hidden="true"
+                      className="pointer-events-none relative hidden size-3 stroke-3 text-primary-foreground peer-checked:block"
                     />
                   </div>
                   <div className="flex min-w-0 flex-1 flex-col gap-1">
@@ -207,12 +211,7 @@ function OnboardingChecklist({
                       {item.title}
                     </label>
                     {item.description && (
-                      <div
-                        className={cn(
-                          "text-xs leading-relaxed text-muted-foreground",
-                          isChecked && "opacity-75"
-                        )}
-                      >
+                      <div className="text-xs leading-relaxed text-muted-foreground">
                         {item.description}
                       </div>
                     )}
@@ -220,7 +219,12 @@ function OnboardingChecklist({
                 </div>
 
                 {item.action && (
-                  <div className="shrink-0">
+                  <div
+                    className={cn(
+                      "shrink-0 @md:pl-0",
+                      isChecked ? "pl-4" : "pl-7"
+                    )}
+                  >
                     {item.action.href ? (
                       <a
                         href={
@@ -228,7 +232,10 @@ function OnboardingChecklist({
                         }
                         role={item.action.disabled ? "link" : undefined}
                         className={cn(
-                          buttonVariants({ variant: "outline", size: "sm" }),
+                          buttonVariants({
+                            variant: isChecked ? "ghost" : "outline",
+                            size: "sm",
+                          }),
                           "h-control-sm text-xs",
                           item.action.disabled &&
                             "pointer-events-none opacity-50"
@@ -246,7 +253,7 @@ function OnboardingChecklist({
                     ) : (
                       <Button
                         type="button"
-                        variant="outline"
+                        variant={isChecked ? "ghost" : "outline"}
                         size="sm"
                         className="h-control-sm text-xs"
                         disabled={item.action.disabled}

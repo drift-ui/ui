@@ -1,5 +1,5 @@
 import type { Metadata } from "next"
-import Link from "next/link"
+import { IntentLink } from "@/components/intent-link"
 import { ArrowLeftIcon, ArrowRightIcon } from "lucide-react"
 
 import { Button } from "@/registry/default/ui/button"
@@ -42,9 +42,9 @@ export default function NotFound() {
           <MissingPathCommand className="rise [--rise-delay:240ms]" />
           <div className="flex rise flex-col gap-3 [--rise-delay:320ms] sm:flex-row sm:items-center">
             <Button asChild size="lg" className="active:scale-[0.98]">
-              <Link href="/">
+              <IntentLink href="/">
                 <ArrowLeftIcon /> Back home
-              </Link>
+              </IntentLink>
             </Button>
             <Button
               asChild
@@ -52,9 +52,9 @@ export default function NotFound() {
               variant="outline"
               className="active:scale-[0.98]"
             >
-              <Link href="/components">
+              <IntentLink href="/components">
                 Browse components <ArrowRightIcon />
-              </Link>
+              </IntentLink>
             </Button>
           </div>
         </div>

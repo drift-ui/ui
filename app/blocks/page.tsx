@@ -1,5 +1,5 @@
 import type { Metadata } from "next"
-import Link from "next/link"
+import { IntentLink } from "@/components/intent-link"
 import { ArrowRightIcon } from "lucide-react"
 
 import { BlockViewer } from "@/components/blocks/block-viewer"
@@ -35,13 +35,13 @@ export default function BlocksPage() {
               the components it is built from, so you can install those and
               compose the same layout.
             </p>
-            <Link
+            <IntentLink
               href="/docs/installation"
               className="group flex w-fit shrink-0 rise items-center gap-1.5 text-sm text-muted-foreground transition-colors [--rise-delay:160ms] hover:text-foreground"
             >
               First time? See how to install
               <ArrowRightIcon className="size-3.5 transition-transform group-hover:translate-x-0.5" />
-            </Link>
+            </IntentLink>
           </div>
         </header>
 

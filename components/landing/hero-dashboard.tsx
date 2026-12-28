@@ -1,6 +1,6 @@
 "use client"
 
-import Link from "next/link"
+import { IntentLink } from "@/components/intent-link"
 import {
   ArrowUpRightIcon,
   BoxIcon,
@@ -265,14 +265,14 @@ function Part({
         className
       )}
     >
-      <Link
+      <IntentLink
         data-part-label
         href={`/components/${slug}`}
         className="absolute -top-3 left-3 z-20 flex translate-y-1 items-center gap-1 rounded-md bg-brand-solid px-2 py-0.5 text-xs font-medium whitespace-nowrap text-brand-solid-foreground opacity-0 shadow-md shadow-brand-solid/30 transition-[opacity,translate] outline-none group-hover/part:translate-y-0 group-hover/part:opacity-100 focus-visible:translate-y-0 focus-visible:opacity-100 focus-visible:ring-[3px] focus-visible:ring-ring/50"
       >
         {name}
         <ArrowUpRightIcon aria-hidden className="size-3" />
-      </Link>
+      </IntentLink>
       {children}
     </div>
   )

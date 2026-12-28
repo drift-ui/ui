@@ -55,7 +55,7 @@ const CONTRIBUTORS_URL = `${REPO_URL}/contributors?per_page=100`
 const FIRST_ISSUES_URL = `${REPO_URL}/issues?state=open&assignee=none&labels=good%20first%20issue&per_page=20`
 const FIRST_ISSUES_SHOWN = 5
 export const STARS_BEFORE_STATS_SHOW = 25
-const REVALIDATE_SECONDS = 3600
+const REVALIDATE_SECONDS = 86400
 const REQUEST_TIMEOUT_MS = 5000
 const FIRST_ROWS_SEATS = 5
 const SEATS_PER_ROW = 4

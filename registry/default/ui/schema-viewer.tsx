@@ -234,7 +234,7 @@ function SchemaViewer({
                           <span>{column.name}</span>
                         </span>
                         {column.description && (
-                          <span className="font-sans text-[11px] font-normal text-muted-foreground">
+                          <span className="font-sans text-xs font-normal text-muted-foreground">
                             {column.description}
                           </span>
                         )}
@@ -246,7 +246,7 @@ function SchemaViewer({
                     <td className="px-3.5 py-2.5 align-top whitespace-nowrap">
                       <span
                         className={cn(
-                          "font-mono text-[11px]",
+                          "font-mono text-xs",
                           nullable
                             ? "text-muted-foreground"
                             : "font-medium text-foreground"
@@ -277,7 +277,7 @@ function SchemaViewer({
                               variant={BADGE_VARIANT[kind]}
                               title={meta.label}
                               aria-label={meta.label}
-                              className="h-5 px-1.5 font-mono text-[10px]"
+                              className="h-5 px-1.5 font-mono text-[11px]"
                             >
                               {meta.shortLabel}
                             </Badge>
@@ -293,7 +293,7 @@ function SchemaViewer({
                                 onReferenceClick(reference, column)
                               }
                             }}
-                            className="inline-flex items-center gap-1 rounded-sm font-mono text-xs text-primary underline decoration-primary/40 underline-offset-2 outline-none hover:decoration-primary focus-visible:ring-[3px] focus-visible:ring-ring/50"
+                            className="inline-flex min-h-6 items-center gap-1 rounded-sm font-mono text-xs text-primary underline decoration-primary/40 underline-offset-2 outline-none hover:decoration-primary focus-visible:ring-[3px] focus-visible:ring-ring/50"
                           >
                             <Link2Icon
                               aria-hidden

@@ -302,7 +302,7 @@ function RegexInput({
                     isActive
                       ? "bg-accent font-bold text-accent-foreground shadow-xs"
                       : "text-muted-foreground hover:bg-muted hover:text-foreground",
-                    "focus-visible:ring-1 focus-visible:ring-ring focus-visible:outline-none",
+                    "focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
                     "disabled:cursor-not-allowed disabled:opacity-50"
                   )}
                 >
@@ -316,7 +316,7 @@ function RegexInput({
         {sample && !showSamplePreview && isValid && pattern && (
           <Badge
             variant="secondary"
-            className="h-5 shrink-0 px-1.5 text-[10px] font-normal"
+            className="h-5 shrink-0 px-1.5 text-xs font-normal"
           >
             {matchCount} {matchCount === 1 ? "match" : "matches"}
             {matchResult?.truncated && "+"}
@@ -356,7 +356,7 @@ function RegexInput({
             <span className="font-semibold text-muted-foreground">
               Test Sample
             </span>
-            <span className="text-[11px] text-muted-foreground">
+            <span className="text-xs text-muted-foreground">
               {pattern ? (
                 isValid ? (
                   <>
@@ -377,7 +377,7 @@ function RegexInput({
             </span>
           </div>
 
-          <pre className="max-h-48 overflow-auto rounded-sm border border-border/60 bg-background/80 p-2.5 font-mono text-xs break-all whitespace-pre-wrap select-text">
+          <pre className="max-h-48 overflow-auto rounded-sm border border-border/60 bg-background/80 p-2.5 font-mono text-xs wrap-anywhere whitespace-pre-wrap select-text">
             {segments.map((seg, i) =>
               seg.isMatch ? (
                 <mark
@@ -395,10 +395,15 @@ function RegexInput({
 
           {matches.some((m) => m.groups.length > 0) && (
             <div className="mt-1 space-y-1.5 border-t border-border/50 pt-2">
-              <span className="text-[11px] font-semibold text-muted-foreground">
+              <span className="text-xs font-semibold text-muted-foreground">
                 Capture Groups
               </span>
-              <div className="max-h-36 space-y-1 overflow-auto font-mono text-[11px]">
+              <div
+                role="group"
+                aria-label="Capture groups"
+                tabIndex={0}
+                className="max-h-48 space-y-1 overflow-auto rounded-sm font-mono text-xs outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              >
                 {matches.slice(0, 10).map((m, mIdx) => (
                   <div
                     key={mIdx}
@@ -424,7 +429,7 @@ function RegexInput({
                   </div>
                 ))}
                 {matches.length > 10 && (
-                  <p className="text-[10px] text-muted-foreground italic">
+                  <p className="text-xs text-muted-foreground italic">
                     + {matches.length - 10} more matches
                   </p>
                 )}

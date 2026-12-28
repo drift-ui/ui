@@ -36,7 +36,7 @@ function SelectionMark({
   return (
     <span
       data-checked={checked ? "" : undefined}
-      className="flex size-4 shrink-0 items-center justify-center rounded-lg border border-input transition-colors data-checked:border-primary data-checked:bg-primary data-checked:text-primary-foreground"
+      className="flex size-4 shrink-0 items-center justify-center rounded-[4px] border border-input transition-colors data-checked:border-primary data-checked:bg-primary data-checked:text-primary-foreground"
     >
       {checked && <CheckIcon className="size-3 stroke-3" />}
       {indeterminate && !checked && (
@@ -165,7 +165,7 @@ function TransferPanel<T extends TransferItem>({
               aria-label={`Select all ${title}`}
               disabled={disabled || enabledIds.length === 0}
               onClick={handleToggleAll}
-              className="flex items-center justify-center rounded p-0.5 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+              className="-ml-1 flex items-center justify-center rounded p-1 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
             >
               <SelectionMark
                 checked={isAllChecked}
@@ -175,7 +175,7 @@ function TransferPanel<T extends TransferItem>({
           )}
           <span className="truncate text-sm font-medium">{title}</span>
         </div>
-        <span className="shrink-0 text-xs text-muted-foreground">
+        <span className="shrink-0 text-xs text-muted-foreground tabular-nums">
           {movableIds.length} / {visibleItems.length}
         </span>
       </div>
@@ -200,7 +200,7 @@ function TransferPanel<T extends TransferItem>({
               aria-label={`Clear search ${title}`}
               disabled={disabled}
               onClick={() => setQuery("")}
-              className="absolute top-1/2 right-3.5 -translate-y-1/2 rounded text-muted-foreground hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+              className="absolute top-1/2 right-3 flex size-6 -translate-y-1/2 items-center justify-center rounded text-muted-foreground hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
             >
               <XIcon className="size-3" />
             </button>
@@ -246,12 +246,12 @@ function TransferPanel<T extends TransferItem>({
                   if (!isInactive) handleItemKeyDown(event, item.id)
                 }}
                 className={cn(
-                  "flex cursor-pointer items-center gap-2.5 rounded-md px-2.5 py-1.5 text-xs transition-colors select-none",
+                  "flex cursor-pointer items-center gap-2.5 rounded-md px-2.5 py-2 text-sm transition-colors select-none",
                   isChecked
                     ? "bg-accent text-accent-foreground"
                     : "hover:bg-muted/60",
                   item.disabled &&
-                    "cursor-not-allowed opacity-40 hover:bg-transparent",
+                    "cursor-not-allowed opacity-50 hover:bg-transparent",
                   "focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
                 )}
               >
@@ -263,7 +263,7 @@ function TransferPanel<T extends TransferItem>({
                     <>
                       <span className="truncate font-medium">{item.label}</span>
                       {item.description && (
-                        <span className="truncate text-[10px] text-muted-foreground">
+                        <span className="truncate text-xs text-muted-foreground">
                           {item.description}
                         </span>
                       )}

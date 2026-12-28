@@ -63,7 +63,7 @@ const EVENT_COLOR_CLASSES: Record<EventCalendarColor, string> = {
   "chart-5":
     "border-chart-5/40 bg-chart-5/15 text-foreground hover:bg-chart-5/25",
   destructive:
-    "border-destructive/40 bg-destructive/15 text-destructive hover:bg-destructive/25",
+    "border-destructive/40 bg-destructive/15 text-foreground hover:bg-destructive/25",
   warning:
     "border-warning/40 bg-warning/15 text-foreground hover:bg-warning/25",
 }
@@ -607,7 +607,7 @@ function EventCalendar({
           ref={gridRef}
           role="grid"
           aria-label={ariaLabel}
-          className="w-full"
+          className="@container w-full"
         >
           <div
             role="row"
@@ -636,7 +636,7 @@ function EventCalendar({
               )
               const cellMinHeight = Math.max(
                 112,
-                32 + weekMaxLanes * 24 + (weekHasOverflow ? 28 : 8)
+                32 + weekMaxLanes * 28 + (weekHasOverflow ? 32 : 8)
               )
 
               return (
@@ -702,9 +702,13 @@ function EventCalendar({
                                 <PopoverTrigger
                                   type="button"
                                   aria-label={`Show ${hiddenCount} more ${hiddenCount === 1 ? "event" : "events"} for ${day.key}`}
-                                  className="block h-5 w-full truncate rounded-sm px-1 text-left text-[11px] leading-5 font-medium whitespace-nowrap text-muted-foreground transition-colors outline-none hover:bg-accent hover:text-accent-foreground focus-visible:ring-2 focus-visible:ring-ring"
+                                  className="block h-6 w-full truncate rounded-sm px-1 text-left text-xs leading-6 font-medium whitespace-nowrap text-muted-foreground transition-colors outline-none hover:bg-accent hover:text-accent-foreground focus-visible:ring-2 focus-visible:ring-ring"
                                 >
-                                  +{hiddenCount} more
+                                  +{hiddenCount}
+                                  <span className="hidden @lg:inline">
+                                    {" "}
+                                    more
+                                  </span>
                                 </PopoverTrigger>
                                 <PopoverContent
                                   align="start"
@@ -746,7 +750,7 @@ function EventCalendar({
                                         <span className="truncate font-medium">
                                           {ev.title}
                                         </span>
-                                        <span className="shrink-0 text-[10px] tabular-nums opacity-80">
+                                        <span className="shrink-0 text-xs tabular-nums">
                                           {formatEventTimeLabel(
                                             ev,
                                             locale,
@@ -769,13 +773,18 @@ function EventCalendar({
                   {layout.visibleSegments.length > 0 && (
                     <div
                       role="row"
-                      className="pointer-events-none absolute inset-x-0 top-8 grid grid-cols-7 gap-y-1 px-1"
+                      className="pointer-events-none absolute inset-x-0 top-8 grid grid-cols-7 gap-y-1"
                     >
                       {layout.visibleSegments.map((seg) => (
                         <div
                           key={`${seg.event.id}-${seg.startCol}-${seg.lane}`}
                           role="gridcell"
                           aria-colspan={seg.span}
+                          className={cn(
+                            "min-w-0",
+                            !seg.continuesBefore && "pl-1",
+                            !seg.continuesAfter && "pr-1.5"
+                          )}
                           style={{
                             gridColumn: `${seg.startCol + 1} / span ${seg.span}`,
                             gridRow: seg.lane + 1,
@@ -788,7 +797,7 @@ function EventCalendar({
                               onEventClick?.(seg.event)
                             }}
                             className={cn(
-                              "pointer-events-auto flex h-5 w-full items-center gap-1 truncate border px-1.5 text-left text-[11px] leading-none font-medium transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                              "pointer-events-auto flex h-6 w-full items-center gap-1 truncate border px-1 text-left text-xs leading-none font-medium transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring @lg:px-1.5",
                               seg.continuesBefore
                                 ? "rounded-l-none"
                                 : "rounded-l-sm",
@@ -799,7 +808,7 @@ function EventCalendar({
                             )}
                           >
                             {!seg.event.allDay && !seg.continuesBefore && (
-                              <span className="shrink-0 text-[10px] tabular-nums opacity-75">
+                              <span className="sr-only shrink-0 tabular-nums @4xl:not-sr-only">
                                 {formatEventTimeLabel(
                                   seg.event,
                                   locale,
@@ -828,7 +837,7 @@ function EventCalendar({
             >
               <div
                 role="columnheader"
-                className="border-r px-2 py-2 text-[11px] font-medium text-muted-foreground"
+                className="border-r px-2 py-2 text-xs font-medium text-muted-foreground"
               >
                 <span className="sr-only">Time</span>
               </div>
@@ -839,7 +848,7 @@ function EventCalendar({
                   aria-current={day.isToday ? "date" : undefined}
                   className="flex flex-col items-center justify-center gap-0.5 border-r px-2 py-2 text-center last:border-r-0"
                 >
-                  <span className="text-[11px] font-medium text-muted-foreground">
+                  <span className="text-xs font-medium text-muted-foreground">
                     {weekdayHeaders[idx]!.label}
                   </span>
                   <span
@@ -863,7 +872,7 @@ function EventCalendar({
               >
                 <div
                   role="rowheader"
-                  className="flex items-center border-r px-2 py-1.5 text-[11px] font-medium text-muted-foreground"
+                  className="flex items-center border-r px-2 py-1.5 text-xs font-medium text-muted-foreground"
                 >
                   All day
                 </div>
@@ -872,7 +881,7 @@ function EventCalendar({
                   aria-colspan={7}
                   className="relative col-span-7 grid grid-cols-7 gap-y-1 p-1"
                   style={{
-                    minHeight: `${allDayRowCount * 24 + 8}px`,
+                    minHeight: `${allDayRowCount * 28 + 8}px`,
                   }}
                 >
                   {weekLayout.allDaySegments.map((seg) => (
@@ -885,7 +894,7 @@ function EventCalendar({
                         gridRow: seg.lane + 1,
                       }}
                       className={cn(
-                        "flex h-5 items-center truncate border px-1.5 text-left text-[11px] font-medium transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                        "flex h-6 items-center truncate border px-1.5 text-left text-xs font-medium transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring",
                         seg.continuesBefore ? "rounded-l-none" : "rounded-l-sm",
                         seg.continuesAfter ? "rounded-r-none" : "rounded-r-sm",
                         getEventColorClass(seg.event.color)
@@ -917,7 +926,7 @@ function EventCalendar({
                     >
                       <div
                         role="rowheader"
-                        className="border-r px-2 pt-1 text-right text-[11px] text-muted-foreground tabular-nums"
+                        className="border-r px-2 pt-1 text-right text-xs text-muted-foreground tabular-nums"
                       >
                         {formatHourLabel(hour, locale, hourCycle)}
                       </div>
@@ -986,14 +995,14 @@ function EventCalendar({
                               width: `calc(${positioned.widthPercent}% - 2px)`,
                             }}
                             className={cn(
-                              "pointer-events-auto absolute z-10 flex flex-col overflow-hidden rounded-sm border px-1.5 py-0.5 text-left text-[11px] leading-tight shadow-xs transition-colors outline-none focus-visible:z-20 focus-visible:ring-2 focus-visible:ring-ring",
+                              "pointer-events-auto absolute z-10 flex flex-col overflow-hidden rounded-sm border px-1.5 py-0.5 text-left text-xs leading-tight shadow-xs transition-colors outline-none focus-visible:z-20 focus-visible:ring-2 focus-visible:ring-ring",
                               getEventColorClass(positioned.event.color)
                             )}
                           >
                             <span className="truncate font-semibold">
                               {positioned.event.title}
                             </span>
-                            <span className="truncate text-[10px] tabular-nums opacity-80">
+                            <span className="truncate tabular-nums">
                               {formatEventTimeLabel(
                                 positioned.event,
                                 locale,

@@ -510,7 +510,7 @@ export function KanbanBoard<T = Record<string, unknown>>({
             data-slot="kanban-column"
             data-column-id={column.id}
             aria-label={column.title}
-            className="flex w-72 shrink-0 snap-start flex-col gap-3 rounded-lg border border-border bg-muted/40 p-3 shadow-xs"
+            className="flex w-72 min-w-60 shrink snap-start flex-col gap-3 rounded-lg border border-border bg-muted/40 p-3 shadow-xs"
             onDragOver={(e) => handleColumnDragOver(e, column.id)}
             onDrop={(e) => handleDrop(e, column.id)}
           >

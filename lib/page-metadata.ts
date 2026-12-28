@@ -23,8 +23,15 @@ export function createPageMetadata({
   publishedTime?: string
 }): Metadata {
   const socialTitle = `${title} | ${siteConfig.name}`
-  const image = { ...IMAGE_SIZE, alt: imageAlt }
-  const coverImage = cover && { ...COVER_SIZE, url: cover.src, alt: cover.alt }
+  const images = [
+    cover
+      ? { ...COVER_SIZE, url: cover.src, alt: cover.alt }
+      : {
+          ...IMAGE_SIZE,
+          url: `${imageBasePath}/opengraph-image`,
+          alt: imageAlt,
+        },
+  ]
 
   return {
     title,
@@ -39,17 +46,13 @@ export function createPageMetadata({
       title: socialTitle,
       description,
       locale: "en_US",
-      images: [
-        coverImage ?? { url: `${imageBasePath}/opengraph-image`, ...image },
-      ],
+      images,
     },
     twitter: {
       card: "summary_large_image",
       title: socialTitle,
       description,
-      images: [
-        coverImage ?? { url: `${imageBasePath}/twitter-image`, ...image },
-      ],
+      images,
     },
   }
 }

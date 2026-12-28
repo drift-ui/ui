@@ -471,6 +471,7 @@ function VersionHistory({
               >
                 <TimelineIndicator
                   variant={isCurrent ? "current" : "default"}
+                  className="after:top-7 after:-bottom-3.5 after:left-[12.5px] after:z-10"
                 />
                 <TimelineContent className="gap-1">
                   <TimelineHeader>
@@ -483,48 +484,39 @@ function VersionHistory({
                           {initialsOf(version.author.name)}
                         </AvatarFallback>
                       </Avatar>
-                      <TimelineTitle className="truncate text-xs font-medium text-foreground">
+                      <TimelineTitle className="truncate text-sm font-medium text-foreground">
                         {version.name ?? version.author.name}
                       </TimelineTitle>
                       {isCurrent && (
-                        <Badge
-                          variant="default"
-                          className="h-4 px-1.5 text-[10px]"
-                        >
+                        <Badge variant="default" className="h-5 px-1.5 text-xs">
                           Current
                         </Badge>
                       )}
                       {isBase && (
-                        <Badge
-                          variant="outline"
-                          className="h-4 px-1.5 text-[10px]"
-                        >
+                        <Badge variant="outline" className="h-5 px-1.5 text-xs">
                           From
                         </Badge>
                       )}
                       {isTarget && !isCurrent && (
                         <Badge
                           variant="secondary"
-                          className="h-4 px-1.5 text-[10px]"
+                          className="h-5 px-1.5 text-xs"
                         >
                           To
                         </Badge>
                       )}
                     </div>
+                  </TimelineHeader>
+                  <div className="flex flex-wrap items-center gap-x-2 text-xs text-muted-foreground">
+                    {version.name && <span>{version.author.name}</span>}
                     <TimelineTime
                       dateTime={
                         parsedDate ? parsedDate.toISOString() : undefined
                       }
-                      className="text-[11px]"
                     >
                       {formattedTime}
                     </TimelineTime>
-                  </TimelineHeader>
-                  {version.name && (
-                    <span className="text-[11px] text-muted-foreground">
-                      {version.author.name}
-                    </span>
-                  )}
+                  </div>
                   {version.description && (
                     <TimelineDescription className="line-clamp-2 text-xs">
                       {version.description}
@@ -555,8 +547,10 @@ function VersionHistory({
               </span>
             )}
             {diffSummary && (
-              <span className="inline-flex items-center gap-1.5 font-mono text-[11px] tabular-nums">
-                <span className="text-chart-2">+{diffSummary.added}</span>
+              <span className="inline-flex items-center gap-1.5 font-mono text-xs tabular-nums">
+                <span className="text-[color-mix(in_oklab,var(--chart-2)_65%,var(--foreground))]">
+                  +{diffSummary.added}
+                </span>
                 <span className="text-destructive">-{diffSummary.removed}</span>
               </span>
             )}
@@ -574,7 +568,7 @@ function VersionHistory({
                 size="sm"
                 aria-pressed={currentDiffMode === "unified"}
                 onClick={() => setDiffMode("unified")}
-                className="h-6 px-2 text-xs"
+                className="h-7 px-2 text-xs"
               >
                 Unified
               </Button>
@@ -584,7 +578,7 @@ function VersionHistory({
                 size="sm"
                 aria-pressed={currentDiffMode === "split"}
                 onClick={() => setDiffMode("split")}
-                className="h-6 px-2 text-xs"
+                className="h-7 px-2 text-xs"
               >
                 Split
               </Button>

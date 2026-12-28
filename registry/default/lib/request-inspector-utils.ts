@@ -227,13 +227,15 @@ export function getStatusBadgeClass(status: number): {
   }
   if (status >= 200 && status < 300) {
     return {
-      className: "border-chart-2/30 bg-chart-2/15 text-chart-2",
+      className:
+        "border-chart-2/30 bg-chart-2/15 text-[color-mix(in_oklab,var(--chart-2)_65%,var(--foreground))]",
       label: "Success",
     }
   }
   if (status >= 300 && status < 400) {
     return {
-      className: "border-chart-4/30 bg-chart-4/15 text-chart-4",
+      className:
+        "border-chart-4/30 bg-chart-4/15 text-[color-mix(in_oklab,var(--chart-4)_45%,var(--foreground))]",
       label: "Redirection",
     }
   }

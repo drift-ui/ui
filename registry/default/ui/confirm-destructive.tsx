@@ -156,7 +156,7 @@ function ConfirmDestructive({
         showCloseButton={false}
         className={cn("sm:max-w-md", className)}
       >
-        <DialogHeader>
+        <DialogHeader className="text-left">
           <DialogTitle className="flex items-center gap-2">
             <AlertTriangleIcon
               aria-hidden

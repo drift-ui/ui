@@ -653,11 +653,11 @@ function SavedViews<T = unknown>({
       )}
       {...props}
     >
-      <div className="flex max-w-full items-center gap-1 overflow-x-auto rounded-lg border bg-muted/40 p-1">
+      <div className="flex max-w-full items-center gap-1 rounded-lg border bg-muted/40 p-1">
         <div
           role="tablist"
           aria-label={ariaLabel}
-          className="flex items-center gap-1"
+          className="flex min-w-0 [scrollbar-width:none] items-center gap-1 overflow-x-auto"
         >
           {views.map((view, index) => {
             if (editingId === view.id) return null
@@ -683,7 +683,7 @@ function SavedViews<T = unknown>({
                 }}
                 onKeyDown={(e) => handleTabKeyDown(e, index, view)}
                 className={cn(
-                  "flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring data-pending:opacity-60 motion-safe:data-pending:animate-pulse",
+                  "flex shrink-0 items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium whitespace-nowrap transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset data-pending:opacity-60 motion-safe:data-pending:animate-pulse",
                   isActive
                     ? "bg-background text-foreground shadow-xs"
                     : "text-muted-foreground hover:bg-background/50 hover:text-foreground"
@@ -754,7 +754,7 @@ function SavedViews<T = unknown>({
           <Popover open={createOpen} onOpenChange={setCreateOpen}>
             <PopoverTrigger
               type="button"
-              className="flex size-7 items-center justify-center rounded-md border border-dashed border-muted-foreground/30 text-muted-foreground transition-colors outline-none hover:border-foreground hover:bg-background hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+              className="flex size-7 shrink-0 items-center justify-center rounded-md border border-dashed border-muted-foreground/30 text-muted-foreground transition-colors outline-none hover:border-foreground hover:bg-background hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
               aria-label="Create new view"
             >
               <PlusIcon className="size-3.5" />
@@ -940,7 +940,7 @@ function ViewOptionsMenu({
         aria-expanded={open && !isPending}
         aria-disabled={isPending || undefined}
         aria-label={`Options for ${view.name}`}
-        className="flex size-7 items-center justify-center rounded-md text-muted-foreground opacity-70 transition-opacity outline-none hover:opacity-100 focus-visible:opacity-100 focus-visible:ring-1 focus-visible:ring-ring aria-disabled:opacity-40"
+        className="flex size-7 shrink-0 items-center justify-center rounded-md text-muted-foreground opacity-70 transition-opacity outline-none hover:opacity-100 focus-visible:opacity-100 focus-visible:ring-1 focus-visible:ring-ring aria-disabled:opacity-40"
       >
         <MoreHorizontalIcon className="size-3.5" />
       </PopoverTrigger>

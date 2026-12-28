@@ -121,6 +121,14 @@ describe("filterLogs", () => {
     expect(filterLogs(sampleLines, { level: "all" })).toEqual(sampleLines)
   })
 
+  it("leaves timestamps out of the search when matchTimestamps is false", () => {
+    const timestamp = new Date(2026, 0, 5, 10, 20, 30)
+    const lines: LogLine[] = [{ id: 1, timestamp, message: "boot" }]
+    const search = formatTimestamp(timestamp)
+    expect(filterLogs(lines, { search })).toHaveLength(1)
+    expect(filterLogs(lines, { search, matchTimestamps: false })).toEqual([])
+  })
+
   it("filters by log level case-insensitively", () => {
     const filtered = filterLogs(sampleLines, { level: "ERROR" })
     expect(filtered).toHaveLength(1)
@@ -147,15 +155,29 @@ describe("filterLogs", () => {
 })
 
 describe("getLogLevels", () => {
-  it("extracts unique lowercase levels in sorted order", () => {
+  it("extracts unique lowercase levels, most severe first", () => {
     const lines: LogLine[] = [
       { id: 1, level: "Info", message: "a" },
       { id: 2, level: "WARN", message: "b" },
       { id: 3, level: "info", message: "c" },
       { id: 4, message: "no level" },
       { id: 5, level: "error", message: "e" },
+      { id: 6, level: "audit", message: "f" },
+      { id: 7, level: "access", message: "g" },
+      { id: 8, level: "trace", message: "h" },
+      { id: 9, level: "debug", message: "i" },
+      { id: 10, level: "FATAL", message: "j" },
     ]
-    expect(getLogLevels(lines)).toEqual(["error", "info", "warn"])
+    expect(getLogLevels(lines)).toEqual([
+      "fatal",
+      "error",
+      "warn",
+      "info",
+      "debug",
+      "trace",
+      "access",
+      "audit",
+    ])
   })
 })
 
