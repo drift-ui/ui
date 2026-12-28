@@ -45,6 +45,137 @@ describe("FileDropzone", () => {
     ])
   })
 
+  it.each(["*/*", "  */*  "])(
+    "accepts every file when accept is %j",
+    (accept) => {
+      const onFilesAccepted = vi.fn()
+      const onFilesRejected = vi.fn()
+      render(
+        <FileDropzone
+          accept={accept}
+          onFilesAccepted={onFilesAccepted}
+          onFilesRejected={onFilesRejected}
+        />
+      )
+      const image = makeFile("a.png", "image/png")
+      const unknown = makeFile("notes.xyz", "")
+
+      fireEvent.drop(dropzone(), {
+        dataTransfer: { files: [image, unknown] },
+      })
+
+      expect(onFilesAccepted).toHaveBeenCalledTimes(1)
+      expect(onFilesAccepted).toHaveBeenCalledWith([image, unknown])
+      expect(onFilesRejected).not.toHaveBeenCalled()
+    }
+  )
+
+  it.each([".png,", " , .png , "])(
+    "ignores empty tokens when matching accept %j",
+    (accept) => {
+      const onFilesAccepted = vi.fn()
+      const onFilesRejected = vi.fn()
+      render(
+        <FileDropzone
+          accept={accept}
+          onFilesAccepted={onFilesAccepted}
+          onFilesRejected={onFilesRejected}
+        />
+      )
+      const png = makeFile("LOGO.PNG", "")
+      const unknown = makeFile("notes.xyz", "")
+      const jpg = makeFile("photo.jpg", "image/jpeg")
+
+      fireEvent.drop(dropzone(), {
+        dataTransfer: { files: [png, unknown, jpg] },
+      })
+
+      expect(onFilesAccepted).toHaveBeenCalledTimes(1)
+      expect(onFilesAccepted).toHaveBeenCalledWith([png])
+      expect(onFilesRejected).toHaveBeenCalledTimes(1)
+      expect(onFilesRejected).toHaveBeenCalledWith([
+        { file: unknown, reason: "type" },
+        { file: jpg, reason: "type" },
+      ])
+    }
+  )
+
+  it.each([",", " , ", "   ", ""])(
+    "accepts all files when accept %j has no tokens",
+    (accept) => {
+      const onFilesAccepted = vi.fn()
+      const onFilesRejected = vi.fn()
+      render(
+        <FileDropzone
+          accept={accept}
+          onFilesAccepted={onFilesAccepted}
+          onFilesRejected={onFilesRejected}
+        />
+      )
+      const unknown = makeFile("notes.xyz", "")
+      const pdf = makeFile("doc.pdf", "application/pdf")
+
+      fireEvent.drop(dropzone(), {
+        dataTransfer: { files: [unknown, pdf] },
+      })
+
+      expect(onFilesAccepted).toHaveBeenCalledTimes(1)
+      expect(onFilesAccepted).toHaveBeenCalledWith([unknown, pdf])
+      expect(onFilesRejected).not.toHaveBeenCalled()
+    }
+  )
+
+  it("continues to match mime wildcards and exact mime types", () => {
+    const onFilesAccepted = vi.fn()
+    const onFilesRejected = vi.fn()
+    const { rerender } = render(
+      <FileDropzone
+        accept="image/*"
+        onFilesAccepted={onFilesAccepted}
+        onFilesRejected={onFilesRejected}
+      />
+    )
+    const png = makeFile("logo.png", "image/png")
+    const jpg = makeFile("photo.jpg", "image/jpeg")
+    const text = makeFile("notes.txt", "text/plain")
+    const unknown = makeFile("notes.xyz", "")
+
+    fireEvent.drop(dropzone(), {
+      dataTransfer: { files: [png, jpg, text, unknown] },
+    })
+
+    expect(onFilesAccepted).toHaveBeenCalledTimes(1)
+    expect(onFilesAccepted).toHaveBeenCalledWith([png, jpg])
+    expect(onFilesRejected).toHaveBeenCalledTimes(1)
+    expect(onFilesRejected).toHaveBeenCalledWith([
+      { file: text, reason: "type" },
+      { file: unknown, reason: "type" },
+    ])
+
+    onFilesAccepted.mockClear()
+    onFilesRejected.mockClear()
+
+    rerender(
+      <FileDropzone
+        accept="image/png"
+        onFilesAccepted={onFilesAccepted}
+        onFilesRejected={onFilesRejected}
+      />
+    )
+
+    fireEvent.drop(dropzone(), {
+      dataTransfer: { files: [png, jpg, unknown] },
+    })
+
+    expect(onFilesAccepted).toHaveBeenCalledTimes(1)
+    expect(onFilesAccepted).toHaveBeenCalledWith([png])
+    expect(onFilesRejected).toHaveBeenCalledTimes(1)
+    expect(onFilesRejected).toHaveBeenCalledWith([
+      { file: jpg, reason: "type" },
+      { file: unknown, reason: "type" },
+    ])
+  })
+
   it("rejects files beyond maxFiles and keeps only the first when multiple is off", () => {
     const onFilesAccepted = vi.fn()
     const onFilesRejected = vi.fn()
