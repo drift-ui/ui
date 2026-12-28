@@ -46,7 +46,7 @@ The site runs at <http://localhost:3000>, and each component has a page at `/com
 
 ### Signing commits
 
-Every commit in a pull request should be marked Verified on GitHub. If one isn't, a bot comments and adds a label, which it removes once they all are. To sign with an SSH key you already have, run this in your clone:
+Every commit in a pull request should be marked Verified on GitHub. If one isn't, a bot comments and adds a label, which it removes on your next push once they all are. To sign with an SSH key you already have, you need Git 2.34 or newer. Run this in your clone, replacing the path if your public key has a different name:
 
 ```bash
 git config gpg.format ssh
@@ -54,7 +54,7 @@ git config user.signingkey ~/.ssh/id_ed25519.pub
 git config commit.gpgsign true
 ```
 
-Then add the same public key to your [GitHub SSH keys][ssh-keys] with the key type set to Signing Key. A key added only for authentication doesn't count. Your commit email also has to be a verified email on your GitHub account. GitHub's [signing guide][signing-guide] covers GPG and creating a new key.
+Then add the same public key to your [GitHub SSH keys][ssh-keys] with the key type set to Signing Key. A key added only for authentication doesn't count. If your commits were already signed when you added the key, close and reopen the pull request so the bot checks again. Your commit email also has to be a verified email on your GitHub account. GitHub's [signing guide][signing-guide] covers GPG and creating a new key.
 
 If you already have unsigned commits on your branch, sign them and update your fork:
 
