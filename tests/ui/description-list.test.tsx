@@ -81,6 +81,22 @@ describe("DescriptionList", () => {
     expect(screen.getByRole("status")).toHaveTextContent("Copied")
   })
 
+  it("copies a plain string value", async () => {
+    const user = userEvent.setup()
+    render(
+      <DescriptionList>
+        <DescriptionItem label="Name" copyable>
+          Ana
+        </DescriptionItem>
+      </DescriptionList>
+    )
+
+    await user.click(screen.getByRole("button", { name: "Copy Name" }))
+
+    expect(await navigator.clipboard.readText()).toBe("Ana")
+    expect(screen.getByRole("status")).toHaveTextContent("Copied")
+  })
+
   it("edits a row in place from the keyboard", async () => {
     const user = userEvent.setup()
     const onRename = vi.fn()
