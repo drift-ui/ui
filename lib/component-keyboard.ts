@@ -78,6 +78,21 @@ export const COMPONENT_KEYBOARD: Record<string, KeyBinding[]> = {
     { keys: [")"], action: "Step over a closing bracket" },
     { keys: ["Backspace"], action: "Remove an empty pair of brackets" },
   ],
+  "gantt-chart": [
+    { keys: UP_DOWN, action: "Move focus between visible tasks" },
+    {
+      keys: LEFT_RIGHT,
+      action: "Move task by one zoom unit (or toggle summary)",
+    },
+    {
+      keys: ["Shift+ArrowLeft", "Shift+ArrowRight"],
+      action: "Resize task end by one zoom unit",
+    },
+    {
+      keys: ["Enter", "Space"],
+      action: "Expand or collapse focused summary task",
+    },
+  ],
   "histogram-range": [
     { keys: ARROWS, action: "Adjust the focused thumb by step" },
     { keys: PAGE, action: "Adjust the focused thumb by larger step" },

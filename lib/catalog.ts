@@ -142,6 +142,13 @@ const ENTRY_LAYOUT: {
     stageClassName: "flex-col flex-nowrap items-stretch",
     isExpandable: true,
   },
+  {
+    slug: "gantt-chart",
+    category: "structure",
+    added: "2026-12-29",
+    stageClassName: "flex-col flex-nowrap items-stretch",
+    isExpandable: true,
+  },
   { slug: "json-viewer", category: "structure", added: "2026-10-30" },
   {
     slug: "kanban-board",

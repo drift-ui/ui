@@ -546,6 +546,31 @@ export function PriceRule({ onSave }: { onSave: (formula: string) => void }) {
   )
 }`,
   },
+  "gantt-chart": {
+    notes:
+      "Interactive project schedule combining a collapsible tree pane (role='tree') with a vertically locked, virtualized timeline (tested with 2,000 tasks via @/lib/virtual-list-utils). Supports controlled and uncontrolled tasks, dependencies, zoom ('day' | 'week' | 'month' | 'quarter'), and showCriticalPath. Pure working-day arithmetic (skipping weekends and holidays), all four dependency types ('finish-to-start', 'start-to-start', 'finish-to-finish', 'start-to-finish') with lag, cycle detection, cascade rescheduling, and CPM critical path live in @/lib/gantt-chart-utils with zero date-library dependencies. Drag bars to move, drag edges to resize, drag the progress handle, or drag from a bar's edge connector to add a finish-to-start link (cycles are refused and announced via aria-live). Keyboard navigation moves/resizes focused tasks by one zoom unit and announces updated dates.",
+    example: `"use client"
+
+import { useState } from "react"
+import { GanttChart, type GanttTask } from "@/components/ui/gantt-chart"
+
+export function Example() {
+  const [tasks, setTasks] = useState<GanttTask[]>([
+    { id: "design", name: "Design", start: "2027-01-04", end: "2027-01-12", progress: 0.6 },
+    { id: "build", name: "Build", start: "2027-01-13", end: "2027-01-22" },
+  ])
+  return (
+    <GanttChart
+      tasks={tasks}
+      dependencies={[{ from: "design", to: "build", type: "finish-to-start" }]}
+      workingDays={[1, 2, 3, 4, 5]}
+      holidays={["2027-01-26"]}
+      zoom="week"
+      onTasksChange={setTasks}
+    />
+  )
+}`,
+  },
   "histogram-range": {
     notes:
       "A dual-thumb range slider sitting below a distribution histogram bar chart, designed for filtering datasets where distribution matters such as price, file size, or duration. Values inside the active range default to bg-primary (customizable via barColor, e.g., bg-chart-1) while values outside default to bg-muted-foreground/20 (customizable via mutedBarColor). Bucketing logic in @/lib/histogram-range ensures values equal to max land strictly in the last bucket. Accessible thumb labeling (minThumbLabel, maxThumbLabel), aria-valuetext generated via formatValue, and decorative bars (aria-hidden) with screen-reader result announcements via an aria-live region. Supports controlled and uncontrolled states via use-controllable-state.",
