@@ -1,7 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { CheckIcon, CopyIcon, RouteIcon } from "lucide-react"
+import { CheckIcon, CopyIcon, RouteIcon, XIcon } from "lucide-react"
 
 import { useControllableState } from "@/registry/default/hooks/use-controllable-state"
 import { useCopyToClipboard } from "@/registry/default/hooks/use-copy-to-clipboard"
@@ -213,6 +213,10 @@ function JsonViewer({
   const [query, setQuery] = React.useState("")
   const deferredQuery = React.useDeferredValue(query)
   const { copied, copy } = useCopyToClipboard()
+  const [failed, setFailed] = React.useState<string | null>(null)
+  const failedTimerRef = React.useRef<ReturnType<typeof setTimeout>>(undefined)
+
+  React.useEffect(() => () => clearTimeout(failedTimerRef.current), [])
   const needle = deferredQuery.trim()
   const { matches, ancestors } = React.useMemo(
     () => searchJson(filteredData, needle),
@@ -278,11 +282,19 @@ function JsonViewer({
     }
   }
 
-  function copyEntry(entry: JsonEntry, target: CopyTarget) {
+  async function copyEntry(entry: JsonEntry, target: CopyTarget) {
     const text = target === "value" ? formatValue(entry.value) : entry.path
-    copy(text, `${target}:${entry.id}`).then(() =>
-      onCopy?.(entry.path, entry.value, target)
-    )
+    const key = `${target}:${entry.id}`
+    clearTimeout(failedTimerRef.current)
+    setFailed(null)
+    try {
+      await copy(text, key)
+    } catch {
+      setFailed(key)
+      failedTimerRef.current = setTimeout(() => setFailed(null), 1600)
+      return
+    }
+    onCopy?.(entry.path, entry.value, target)
   }
 
   function search(next: string) {
@@ -337,13 +349,22 @@ function JsonViewer({
               type="button"
               tabIndex={-1}
               aria-label={`Copy ${target}`}
+              data-state={
+                failed === `${target}:${entry.id}`
+                  ? "error"
+                  : copied === `${target}:${entry.id}`
+                    ? "copied"
+                    : "idle"
+              }
               onClick={(event) => {
                 event.stopPropagation()
                 copyEntry(entry, target)
               }}
               className="inline-flex size-6 items-center justify-center rounded-sm hover:bg-background"
             >
-              {copied === `${target}:${entry.id}` ? (
+              {failed === `${target}:${entry.id}` ? (
+                <XIcon />
+              ) : copied === `${target}:${entry.id}` ? (
                 <CheckIcon />
               ) : target === "value" ? (
                 <CopyIcon />
@@ -456,7 +477,11 @@ function JsonViewer({
         className="overflow-auto"
       />
       <span role="status" className="sr-only">
-        {copied ? `Copied ${copied.slice(0, copied.indexOf(":"))}` : ""}
+        {failed
+          ? "Copy failed"
+          : copied
+            ? `Copied ${copied.slice(0, copied.indexOf(":"))}`
+            : ""}
       </span>
     </div>
   )

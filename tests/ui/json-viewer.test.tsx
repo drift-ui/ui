@@ -1,6 +1,6 @@
-import { render, screen, within } from "@testing-library/react"
+import { act, render, screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
-import { describe, expect, it, vi } from "vitest"
+import { afterEach, describe, expect, it, vi } from "vitest"
 
 import { JsonViewer } from "@/registry/default/ui/json-viewer"
 
@@ -16,6 +16,11 @@ function row(name: RegExp) {
 }
 
 describe("JsonViewer", () => {
+  afterEach(() => {
+    vi.useRealTimers()
+    vi.restoreAllMocks()
+  })
+
   it("renders a labelled tree opened to defaultExpandDepth", () => {
     render(<JsonViewer aria-label="Payload" data={PAYLOAD} />)
 
@@ -75,6 +80,60 @@ describe("JsonViewer", () => {
       PAYLOAD.customer
     )
     expect(row(/^customer/)).toHaveAttribute("aria-expanded", "true")
+  })
+
+  it("shows and announces a failed button copy, resets, then a retry can succeed", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true })
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime })
+    const write = vi
+      .spyOn(navigator.clipboard, "writeText")
+      .mockRejectedValueOnce(new Error("denied"))
+    const onCopy = vi.fn()
+    render(<JsonViewer data={PAYLOAD} onCopy={onCopy} />)
+    const button = within(row(/^email/)).getByRole("button", {
+      name: "Copy value",
+      hidden: true,
+    })
+    const pathButton = within(row(/^email/)).getByRole("button", {
+      name: "Copy path",
+      hidden: true,
+    })
+
+    await user.click(button)
+    await waitFor(() => expect(button).toHaveAttribute("data-state", "error"))
+    expect(pathButton).toHaveAttribute("data-state", "idle")
+    expect(screen.getByText("Copy failed")).toBeInTheDocument()
+    expect(onCopy).not.toHaveBeenCalled()
+
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(1600)
+    })
+    expect(button).toHaveAttribute("data-state", "idle")
+    expect(screen.queryByText("Copy failed")).not.toBeInTheDocument()
+
+    write.mockResolvedValue(undefined)
+    await user.click(button)
+    await waitFor(() => expect(button).toHaveAttribute("data-state", "copied"))
+    expect(onCopy).toHaveBeenCalledWith(
+      "customer.email",
+      "ana@example.com",
+      "value"
+    )
+  })
+
+  it("announces a failed keyboard copy without calling onCopy", async () => {
+    const user = userEvent.setup()
+    vi.spyOn(navigator.clipboard, "writeText").mockRejectedValue(
+      new Error("denied")
+    )
+    const onCopy = vi.fn()
+    render(<JsonViewer data={PAYLOAD} onCopy={onCopy} />)
+
+    row(/^email/).focus()
+    await user.keyboard("{Control>}c{/Control}")
+
+    expect(await screen.findByText("Copy failed")).toBeInTheDocument()
+    expect(onCopy).not.toHaveBeenCalled()
   })
 
   it("highlights matches, counts them and opens their parents", async () => {
