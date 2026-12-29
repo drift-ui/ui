@@ -210,6 +210,20 @@ describe("GanttChart", () => {
     fireEvent.pointerDown(port1)
     fireEvent.pointerUp(t3Bar)
     expect(onDepsChange).toHaveBeenCalledTimes(1)
+    expect(onDepsChange).toHaveBeenLastCalledWith(
+      expect.arrayContaining([
+        { from: "t1", to: "t3", type: "finish-to-start" },
+      ]),
+      expect.objectContaining({
+        type: "dependency-add",
+        dependency: { from: "t1", to: "t3", type: "finish-to-start" },
+      })
+    )
+
+    // Duplicate link is ignored
+    fireEvent.pointerDown(port1)
+    fireEvent.pointerUp(t3Bar)
+    expect(onDepsChange).toHaveBeenCalledTimes(1)
 
     // Cycle refusal: t3 -> t1
     const port3 = t3Bar.querySelector<HTMLElement>(
@@ -221,6 +235,30 @@ describe("GanttChart", () => {
     expect(
       screen.getByText("Cannot add dependency: would create a cycle")
     ).toBeInTheDocument()
+
+    // Drag left snaps to working day & pointercancel clears stale listeners
+    onTasksChange.mockClear()
+    fireEvent.pointerDown(t1Bar, { clientX: 250 })
+    fireEvent.pointerCancel(window)
+    fireEvent.pointerUp(window, { clientX: 100 })
+    expect(onTasksChange).not.toHaveBeenCalled()
+
+    // Actual left drag invokes snapToPrevWorkingDay and emits move
+    fireEvent.pointerDown(t1Bar, { clientX: 250 })
+    fireEvent.pointerUp(window, { clientX: 110 })
+    expect(onTasksChange).toHaveBeenCalledWith(
+      expect.any(Array),
+      expect.objectContaining({ type: "move", taskId: "t1" })
+    )
+
+    // Clicking a task row focuses the tree and updates aria-activedescendant
+    const t2Item = document.querySelector<HTMLElement>(
+      '[data-slot="gantt-tree-item"][data-task-id="t2"]'
+    )!
+    fireEvent.click(t2Item)
+    const tree = screen.getByRole("tree", { name: "Project tasks" })
+    expect(tree).toHaveFocus()
+    expect(tree.getAttribute("aria-activedescendant")).toBe(t2Item.id)
   })
 
   it("virtualizes 2,000 tasks without rendering every row", () => {

@@ -86,7 +86,7 @@ export const COMPONENT_KEYBOARD: Record<string, KeyBinding[]> = {
     },
     {
       keys: ["Shift+ArrowLeft", "Shift+ArrowRight"],
-      action: "Resize task end by one zoom unit",
+      action: "Resize focused leaf task end by one zoom unit",
     },
     {
       keys: ["Enter", "Space"],

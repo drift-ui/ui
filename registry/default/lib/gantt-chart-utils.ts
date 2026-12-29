@@ -189,10 +189,16 @@ export function addWorkingDays(
   const step = delta > 0 ? 1 : -1
   let remaining = Math.abs(Math.trunc(delta))
   let cursor = iso
-  for (let i = 0; i < MAX_CALENDAR_ITERATIONS && remaining > 0; i++) {
+  let idleStreak = 0
+  while (remaining > 0) {
     cursor = addCalendarDays(cursor, step)
     if (isWorkingDay(cursor, calendar)) {
       remaining--
+      idleStreak = 0
+    } else if (++idleStreak > MAX_CALENDAR_ITERATIONS) {
+      throw new RangeError(
+        "Unable to advance working days: no working day found in calendar window"
+      )
     }
   }
   return cursor
@@ -207,8 +213,7 @@ export function countWorkingDays(
   if (diff < 0) return 0
   let count = 0
   let cursor = startIso
-  const limit = Math.min(diff + 1, MAX_CALENDAR_ITERATIONS)
-  for (let i = 0; i < limit; i++) {
+  for (let i = 0; i <= diff; i++) {
     if (isWorkingDay(cursor, calendar)) count++
     cursor = addCalendarDays(cursor, 1)
   }
@@ -440,10 +445,43 @@ export function rescheduleCascade(
 
   const map = new Map(tasks.map((t) => [t.id, { ...t }]))
   const outgoing = new Map<string, GanttDependency[]>()
+  const incoming = new Map<string, GanttDependency[]>()
   for (const dep of dependencies) {
-    const list = outgoing.get(dep.from)
-    if (list) list.push(dep)
+    const outList = outgoing.get(dep.from)
+    if (outList) outList.push(dep)
     else outgoing.set(dep.from, [dep])
+    const inList = incoming.get(dep.to)
+    if (inList) inList.push(dep)
+    else incoming.set(dep.to, [dep])
+  }
+
+  // Enforce incoming constraints on changedTaskId so moving earlier cannot violate predecessors
+  const changedTask = map.get(changedTaskId)
+  if (changedTask) {
+    const duration = countWorkingDays(
+      changedTask.start,
+      changedTask.end,
+      calendar
+    )
+    let clampedStart = changedTask.start
+    for (const dep of incoming.get(changedTaskId) ?? []) {
+      const fromTask = map.get(dep.from)
+      if (!fromTask) continue
+      const minStart = requiredStartForDependency(
+        dep,
+        fromTask,
+        duration,
+        calendar
+      )
+      if (minStart > clampedStart) clampedStart = minStart
+    }
+    if (clampedStart > changedTask.start) {
+      changedTask.start = clampedStart
+      changedTask.end =
+        duration <= 1
+          ? clampedStart
+          : addWorkingDays(clampedStart, duration - 1, calendar)
+    }
   }
 
   const affected = new Set<string>([changedTaskId])

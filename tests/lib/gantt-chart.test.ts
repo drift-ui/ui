@@ -63,6 +63,16 @@ describe("gantt-chart-utils", () => {
     expect(snapToPrevWorkingDay("2027-01-18", CALENDAR)).toBe("2027-01-15")
     expect(countWorkingDays("2027-01-15", "2027-01-19", CALENDAR)).toBe(2)
     expect(countWorkingDays("2027-01-19", "2027-01-15", CALENDAR)).toBe(0)
+
+    // Long schedules (> 4,000 calendar days) are not silently truncated
+    expect(
+      countWorkingDays("2020-01-01", "2032-12-31", {
+        workingDays: [1, 2, 3, 4, 5],
+      })
+    ).toBeGreaterThan(3000)
+    expect(
+      addWorkingDays("2020-01-01", 3000, { workingDays: [1, 2, 3, 4, 5] })
+    ).toBe("2031-07-02")
   })
 
   it("builds visible hierarchy with summary rollups and collapse state", () => {
@@ -136,8 +146,8 @@ describe("gantt-chart-utils", () => {
     const deps: GanttDependency[] = [
       { from: "a", to: "b", type: "finish-to-start", lag: 1 },
       { from: "a", to: "c", type: "start-to-start", lag: 1 },
-      { from: "a", to: "d", type: "finish-to-finish", lag: 0 },
-      { from: "a", to: "e", type: "start-to-finish", lag: 0 },
+      { from: "a", to: "d", type: "finish-to-finish", lag: 2 },
+      { from: "a", to: "e", type: "start-to-finish", lag: 1 },
     ]
 
     const { tasks: res, affectedIds } = rescheduleCascade(
@@ -150,11 +160,20 @@ describe("gantt-chart-utils", () => {
     // A ends Fri Jan 15 + 1 (FS) + 1 (lag), skipping Sat/Sun & Mon Jan 18 holiday -> Wed Jan 20
     expect(byId.get("b")!.start).toBe("2027-01-20")
     expect(byId.get("c")!.start).toBe("2027-01-12")
-    expect(byId.get("d")!.end).toBe("2027-01-15")
-    expect(byId.get("e")!.end).toBe("2027-01-11")
+    // FF lag=2 from Fri Jan 15 skips Sat/Sun & Mon Jan 18 holiday -> Wed Jan 20
+    expect(byId.get("d")!.end).toBe("2027-01-20")
+    // SF lag=1 from Mon Jan 11 -> Tue Jan 12
+    expect(byId.get("e")!.end).toBe("2027-01-12")
     expect(affectedIds).toEqual(
       expect.arrayContaining(["a", "b", "c", "d", "e"])
     )
+
+    // Moving dependent task earlier than its predecessor is clamped to predecessor constraint
+    const movedEarly = res.map((t) =>
+      t.id === "b" ? { ...t, start: "2027-01-04", end: "2027-01-06" } : t
+    )
+    const clamped = rescheduleCascade(movedEarly, deps, "b", CALENDAR)
+    expect(clamped.tasks.find((t) => t.id === "b")!.start).toBe("2027-01-20")
 
     // Cyclic graph refuses cascade
     const cyclic = rescheduleCascade(
@@ -169,7 +188,7 @@ describe("gantt-chart-utils", () => {
     expect(cyclic.affectedIds).toEqual([])
   })
 
-  it("computes the critical path accurately", () => {
+  it("computes the critical path accurately across all four dependency types", () => {
     const tasks: GanttTask[] = [
       { id: "p", name: "Phase", start: "2027-01-04", end: "2027-01-22" },
       {
@@ -210,6 +229,50 @@ describe("gantt-chart-utils", () => {
     const crit = computeCriticalPath(tasks, deps, CALENDAR)
     expect(Array.from(crit).sort()).toEqual(["a", "b", "d"])
     expect(computeCriticalPath([], [], CALENDAR).size).toBe(0)
+
+    // SS, FF, and SF dependencies distinguish critical vs slack tasks
+    const ssCrit = computeCriticalPath(
+      [
+        { id: "s1", name: "S1", start: "2027-01-04", end: "2027-01-08" }, // 5d
+        { id: "s2", name: "S2", start: "2027-01-06", end: "2027-01-13" }, // 6d, SS lag 2 -> ends 8
+        { id: "s3", name: "S3", start: "2027-01-04", end: "2027-01-05" }, // 2d slack
+      ],
+      [{ from: "s1", to: "s2", type: "start-to-start", lag: 2 }],
+      CALENDAR
+    )
+    expect(Array.from(ssCrit).sort()).toEqual(["s1", "s2"])
+
+    const ffCrit = computeCriticalPath(
+      [
+        { id: "f1", name: "F1", start: "2027-01-04", end: "2027-01-08" }, // 5d
+        { id: "f2", name: "F2", start: "2027-01-08", end: "2027-01-12" }, // 3d, FF lag 1 -> ends 6
+      ],
+      [{ from: "f1", to: "f2", type: "finish-to-finish", lag: 1 }],
+      CALENDAR
+    )
+    expect(Array.from(ffCrit).sort()).toEqual(["f1", "f2"])
+
+    const sfCrit = computeCriticalPath(
+      [
+        { id: "sf1", name: "SF1", start: "2027-01-04", end: "2027-01-05" }, // 2d
+        { id: "sf2", name: "SF2", start: "2027-01-04", end: "2027-01-08" }, // 5d, SF lag 6 -> ends 6
+      ],
+      [{ from: "sf1", to: "sf2", type: "start-to-finish", lag: 6 }],
+      CALENDAR
+    )
+    expect(Array.from(sfCrit).sort()).toEqual(["sf1", "sf2"])
+
+    // Cyclic graph returns empty critical path
+    expect(
+      computeCriticalPath(
+        tasks.slice(1, 3),
+        [
+          { from: "a", to: "b", type: "finish-to-start" },
+          { from: "b", to: "a", type: "finish-to-start" },
+        ],
+        CALENDAR
+      ).size
+    ).toBe(0)
   })
 
   it("computes bounds, ticks, coordinate math, zoom anchor, and SVG arrow paths", () => {
@@ -243,12 +306,42 @@ describe("gantt-chart-utils", () => {
       { x: 100, y: 50, width: 50, height: 24 },
       "finish-to-start"
     )
-    expect(straight).toContain("M 50 22")
+    expect(straight.startsWith("M 50 22")).toBe(true)
+    expect(straight.endsWith("L 100 62")).toBe(true)
+
     const routed = buildDependencyPath(
       { x: 100, y: 10, width: 50, height: 24 },
       { x: 20, y: 50, width: 50, height: 24 },
       "finish-to-start"
     )
+    expect(routed.startsWith("M 150 22")).toBe(true)
+    expect(routed.endsWith("L 20 62")).toBe(true)
     expect(routed.split("L").length).toBeGreaterThan(4)
+
+    const ssPath = buildDependencyPath(
+      { x: 20, y: 10, width: 50, height: 24 },
+      { x: 80, y: 50, width: 50, height: 24 },
+      "start-to-start"
+    )
+    expect(ssPath.startsWith("M 20 22")).toBe(true)
+    expect(ssPath.endsWith("L 80 62")).toBe(true)
+
+    const ffPath = buildDependencyPath(
+      { x: 20, y: 10, width: 50, height: 24 },
+      { x: 80, y: 50, width: 50, height: 24 },
+      "finish-to-finish"
+    )
+    expect(ffPath.startsWith("M 70 22")).toBe(true)
+    expect(ffPath.endsWith("L 130 62")).toBe(true)
+
+    const sfPath = buildDependencyPath(
+      { x: 100, y: 10, width: 50, height: 24 },
+      { x: 20, y: 50, width: 50, height: 24 },
+      "start-to-finish"
+    )
+    expect(sfPath.startsWith("M 100 22")).toBe(true)
+    expect(sfPath.endsWith("L 70 62")).toBe(true)
+    expect(buildTimelineTicks("bad", "2027-01-10", "month")).toEqual([])
+    expect(buildTimelineTicks("bad", "2027-01-10", "quarter")).toEqual([])
   })
 })

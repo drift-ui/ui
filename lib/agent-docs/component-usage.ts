@@ -565,7 +565,7 @@ export function Example() {
       dependencies={[{ from: "design", to: "build", type: "finish-to-start" }]}
       workingDays={[1, 2, 3, 4, 5]}
       holidays={["2027-01-26"]}
-      zoom="week"
+      defaultZoom="week"
       onTasksChange={setTasks}
     />
   )

@@ -21,6 +21,7 @@ import {
   scrollLeftForZoomAnchor,
   snapDeltaDays,
   snapToNextWorkingDay,
+  snapToPrevWorkingDay,
   wouldCreateCycle,
   ZOOM_PX_PER_DAY,
   ZOOM_SNAP_DAYS,
@@ -182,6 +183,7 @@ function GanttChart({
   const totalBodyHeight = rowOffsetsArr[visibleRows.length] ?? 0
 
   const scrollRef = React.useRef<HTMLDivElement>(null)
+  const treeRef = React.useRef<HTMLDivElement>(null)
   const dragCleanupRef = React.useRef<(() => void) | null>(null)
   const markerId = React.useId().replace(/:/g, "")
 
@@ -433,6 +435,7 @@ function GanttChart({
     const cleanup = () => {
       window.removeEventListener("pointermove", onMove)
       window.removeEventListener("pointerup", onUp)
+      window.removeEventListener("pointercancel", cleanup)
       if (dragCleanupRef.current === cleanup) {
         dragCleanupRef.current = null
       }
@@ -452,13 +455,11 @@ function GanttChart({
       if (snappedDays === 0) return
 
       if (mode === "move") {
+        const candidateStart = addCalendarDays(origStart, snappedDays)
         const nextStart =
           snappedDays > 0
-            ? snapToNextWorkingDay(
-                addCalendarDays(origStart, snappedDays),
-                calendar
-              )
-            : addCalendarDays(origStart, snappedDays)
+            ? snapToNextWorkingDay(candidateStart, calendar)
+            : snapToPrevWorkingDay(candidateStart, calendar)
         const nextEnd =
           origWorkingDuration <= 1
             ? nextStart
@@ -481,6 +482,7 @@ function GanttChart({
     dragCleanupRef.current = cleanup
     window.addEventListener("pointermove", onMove)
     window.addEventListener("pointerup", onUp)
+    window.addEventListener("pointercancel", cleanup)
   }
 
   const handleTreeKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
@@ -726,271 +728,289 @@ function GanttChart({
             </div>
           </div>
 
-          {/* Left sticky tree pane */}
-          <div
-            role="tree"
-            aria-label="Project tasks"
-            tabIndex={0}
-            onKeyDown={handleTreeKeyDown}
-            style={{
-              width: paneWidth,
-              height: totalBodyHeight,
-              top: headerHeight,
-              left: 0,
-            }}
-            className="sticky left-0 z-20 border-r border-border bg-background outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
-          >
-            {renderedIndices.map((idx) => {
-              const row = visibleRows[idx]!
-              const isFocused = focusedId === row.task.id
-              const isCritical = criticalIds.has(row.task.id)
-              return (
-                <div
-                  key={row.task.id}
-                  role="treeitem"
-                  aria-level={row.depth + 1}
-                  aria-selected={isFocused}
-                  aria-expanded={row.hasChildren ? row.isExpanded : undefined}
-                  data-slot="gantt-tree-item"
-                  data-task-id={row.task.id}
-                  data-focused={isFocused ? "true" : undefined}
-                  onClick={() => setFocusedId(row.task.id)}
-                  style={{
-                    top: rowOffsetsArr[idx]!,
-                    height: rowHeight,
-                    paddingLeft: 10 + row.depth * 16,
-                  }}
-                  className={cn(
-                    "absolute right-0 left-0 flex cursor-pointer items-center gap-1.5 border-b border-border pr-2 text-xs select-none",
-                    isFocused && "bg-primary/10 font-medium",
-                    row.isSummary && "font-semibold",
-                    isCritical && "text-destructive"
-                  )}
-                >
-                  {row.hasChildren ? (
-                    <button
-                      type="button"
-                      aria-label={
-                        row.isExpanded
-                          ? `Collapse ${row.task.name}`
-                          : `Expand ${row.task.name}`
-                      }
-                      onClick={(e) => {
-                        e.stopPropagation()
-                        toggleCollapse(row.task.id)
-                      }}
-                      className="flex size-4 shrink-0 items-center justify-center rounded-sm hover:bg-muted"
-                    >
-                      {row.isExpanded ? (
-                        <ChevronDownIcon className="size-3.5" />
-                      ) : (
-                        <ChevronRightIcon className="size-3.5" />
-                      )}
-                    </button>
-                  ) : (
-                    <span className="size-4 shrink-0" aria-hidden="true" />
-                  )}
-                  <span className="truncate">{row.task.name}</span>
-                </div>
-              )
-            })}
-          </div>
-
-          {/* Right timeline body */}
+          {/* Body row: horizontally sticky tree pane + timeline locked vertically */}
           <div
             style={{
-              left: paneWidth,
-              top: headerHeight,
-              width: timelineWidth,
+              width: paneWidth + timelineWidth,
               height: totalBodyHeight,
-              position: "absolute",
             }}
+            className="relative flex"
           >
-            {/* Weekend / holiday bands */}
-            {nonWorkingBands.map((band) => (
-              <div
-                key={band.iso}
-                aria-hidden="true"
-                style={{ left: band.x, width: pxPerDay }}
-                className="pointer-events-none absolute top-0 bottom-0 bg-muted/50"
-              />
-            ))}
-
-            {/* Horizontal row dividers */}
-            {renderedIndices.map((idx) => (
-              <div
-                key={`grid-${visibleRows[idx]!.task.id}`}
-                aria-hidden="true"
-                style={{ top: rowOffsetsArr[idx]!, height: rowHeight }}
-                className="pointer-events-none absolute right-0 left-0 border-b border-border"
-              />
-            ))}
-
-            {/* Dependency SVG arrows */}
-            <svg
-              aria-hidden="true"
-              width={timelineWidth}
-              height={totalBodyHeight}
-              className="pointer-events-none absolute inset-0 overflow-visible"
+            {/* Left horizontally-sticky tree pane */}
+            <div
+              ref={treeRef}
+              role="tree"
+              aria-label="Project tasks"
+              aria-activedescendant={
+                focusedId ? `gantt-item-${markerId}-${focusedId}` : undefined
+              }
+              tabIndex={0}
+              onKeyDown={handleTreeKeyDown}
+              style={{
+                width: paneWidth,
+                height: totalBodyHeight,
+                left: 0,
+              }}
+              className="sticky left-0 z-20 shrink-0 border-r border-border bg-background outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
             >
-              <defs>
-                <marker
-                  id={`arrow-${markerId}`}
-                  viewBox="0 0 8 8"
-                  refX="7"
-                  refY="4"
-                  markerWidth="6"
-                  markerHeight="6"
-                  orient="auto"
-                >
-                  <path
-                    d="M 0 0 L 8 4 L 0 8 z"
-                    className="fill-muted-foreground"
-                  />
-                </marker>
-                <marker
-                  id={`arrow-crit-${markerId}`}
-                  viewBox="0 0 8 8"
-                  refX="7"
-                  refY="4"
-                  markerWidth="6"
-                  markerHeight="6"
-                  orient="auto"
-                >
-                  <path d="M 0 0 L 8 4 L 0 8 z" className="fill-destructive" />
-                </marker>
-              </defs>
-              {visibleArrows.map((arrow) => (
-                <path
-                  key={arrow.key}
-                  d={arrow.d}
-                  fill="none"
-                  strokeWidth={arrow.critical ? 2 : 1.5}
-                  markerEnd={`url(#${arrow.critical ? `arrow-crit-${markerId}` : `arrow-${markerId}`})`}
-                  className={
-                    arrow.critical
-                      ? "stroke-destructive"
-                      : "stroke-muted-foreground/70"
-                  }
-                />
-              ))}
-            </svg>
-
-            {/* Task bars */}
-            {renderedIndices.map((idx) => {
-              const row = visibleRows[idx]!
-              const rect = barRectById.get(row.task.id)!
-              const isFocused = focusedId === row.task.id
-              const isCritical = criticalIds.has(row.task.id)
-              const progressPct = Math.round(row.effectiveProgress * 100)
-
-              return (
-                <div
-                  key={row.task.id}
-                  data-slot="gantt-bar"
-                  data-task-id={row.task.id}
-                  data-summary={row.isSummary ? "true" : undefined}
-                  data-critical={isCritical ? "true" : undefined}
-                  title={`${row.task.name}: ${row.effectiveStart} – ${row.effectiveEnd} (${progressPct}%)`}
-                  style={{
-                    left: rect.x,
-                    top: rect.y,
-                    width: rect.width,
-                    height: rect.height,
-                  }}
-                  onPointerDown={
-                    row.isSummary
-                      ? undefined
-                      : (e) => handleBarDragStart(e, row.task, "move")
-                  }
-                  onPointerUp={() => {
-                    if (linkingFromId && linkingFromId !== row.task.id) {
-                      addDependency(linkingFromId, row.task.id)
-                      setLinkingFromId(null)
-                    }
-                  }}
-                  className={cn(
-                    "group absolute flex items-center rounded-sm text-xs select-none",
-                    row.isSummary
-                      ? "h-3 bg-foreground/20"
-                      : "cursor-grab border border-primary/40 bg-primary/15 active:cursor-grabbing",
-                    isFocused && "ring-2 ring-ring",
-                    isCritical &&
-                      !row.isSummary &&
-                      "border-destructive bg-destructive/15 ring-1 ring-destructive"
-                  )}
-                >
-                  {/* Progress fill */}
+              {renderedIndices.map((idx) => {
+                const row = visibleRows[idx]!
+                const isFocused = focusedId === row.task.id
+                const isCritical = criticalIds.has(row.task.id)
+                return (
                   <div
-                    aria-hidden="true"
-                    style={{ width: `${progressPct}%` }}
+                    key={row.task.id}
+                    id={`gantt-item-${markerId}-${row.task.id}`}
+                    role="treeitem"
+                    aria-level={row.depth + 1}
+                    aria-selected={isFocused}
+                    aria-expanded={row.hasChildren ? row.isExpanded : undefined}
+                    data-slot="gantt-tree-item"
+                    data-task-id={row.task.id}
+                    data-focused={isFocused ? "true" : undefined}
+                    onClick={() => {
+                      setFocusedId(row.task.id)
+                      treeRef.current?.focus({ preventScroll: true })
+                    }}
+                    style={{
+                      top: rowOffsetsArr[idx]!,
+                      height: rowHeight,
+                      paddingLeft: 10 + row.depth * 16,
+                    }}
                     className={cn(
-                      "pointer-events-none h-full rounded-l-sm",
-                      row.isSummary
-                        ? "bg-foreground/50"
-                        : isCritical
-                          ? "bg-destructive/60"
-                          : "bg-primary/60"
+                      "absolute right-0 left-0 flex cursor-pointer items-center gap-1.5 border-b border-border pr-2 text-xs select-none",
+                      isFocused && "bg-primary/10 font-medium",
+                      row.isSummary && "font-semibold",
+                      isCritical && "text-destructive"
                     )}
-                  />
-
-                  {/* Bar label */}
-                  <span className="pointer-events-none absolute inset-x-2 truncate text-[11px] font-medium text-foreground">
-                    {row.task.name}
-                  </span>
-
-                  {/* Interactive handles for leaf bars */}
-                  {!row.isSummary && (
-                    <>
-                      <div
-                        role="separator"
-                        aria-orientation="vertical"
-                        data-slot="gantt-resize-start"
-                        aria-label={`Resize start of ${row.task.name}`}
-                        onPointerDown={(e) =>
-                          handleBarDragStart(e, row.task, "resize-start")
-                        }
-                        className="absolute top-0 left-0 h-full w-1.5 cursor-ew-resize"
-                      />
-                      <div
-                        role="separator"
-                        aria-orientation="vertical"
-                        data-slot="gantt-resize-end"
-                        aria-label={`Resize end of ${row.task.name}`}
-                        onPointerDown={(e) =>
-                          handleBarDragStart(e, row.task, "resize-end")
-                        }
-                        className="absolute top-0 right-0 h-full w-1.5 cursor-ew-resize"
-                      />
-                      <div
-                        role="slider"
-                        aria-valuemin={0}
-                        aria-valuemax={100}
-                        aria-valuenow={progressPct}
-                        tabIndex={-1}
-                        data-slot="gantt-progress-handle"
-                        aria-label={`Adjust progress of ${row.task.name}`}
-                        style={{ left: `${progressPct}%` }}
-                        onPointerDown={(e) =>
-                          handleBarDragStart(e, row.task, "progress")
-                        }
-                        className="absolute -bottom-1 size-2 -translate-x-1/2 cursor-ew-resize rounded-full bg-primary opacity-0 transition-opacity group-hover:opacity-100"
-                      />
+                  >
+                    {row.hasChildren ? (
                       <button
                         type="button"
-                        data-slot="gantt-dep-port"
-                        aria-label={`Link dependency from ${row.task.name}`}
-                        onPointerDown={(e) => {
+                        aria-label={
+                          row.isExpanded
+                            ? `Collapse ${row.task.name}`
+                            : `Expand ${row.task.name}`
+                        }
+                        onClick={(e) => {
                           e.stopPropagation()
-                          setLinkingFromId(row.task.id)
+                          toggleCollapse(row.task.id)
                         }}
-                        className="absolute top-1/2 -right-3 size-2.5 -translate-y-1/2 rounded-full border border-primary bg-background opacity-0 transition-opacity group-hover:opacity-100 focus:opacity-100"
-                      />
-                    </>
-                  )}
-                </div>
-              )
-            })}
+                        className="flex size-4 shrink-0 items-center justify-center rounded-sm hover:bg-muted"
+                      >
+                        {row.isExpanded ? (
+                          <ChevronDownIcon className="size-3.5" />
+                        ) : (
+                          <ChevronRightIcon className="size-3.5" />
+                        )}
+                      </button>
+                    ) : (
+                      <span className="size-4 shrink-0" aria-hidden="true" />
+                    )}
+                    <span className="truncate">{row.task.name}</span>
+                  </div>
+                )
+              })}
+            </div>
+
+            {/* Right timeline body */}
+            <div
+              style={{
+                width: timelineWidth,
+                height: totalBodyHeight,
+                position: "relative",
+              }}
+              className="shrink-0"
+            >
+              {/* Weekend / holiday bands */}
+              {nonWorkingBands.map((band) => (
+                <div
+                  key={band.iso}
+                  aria-hidden="true"
+                  style={{ left: band.x, width: pxPerDay }}
+                  className="pointer-events-none absolute top-0 bottom-0 bg-muted/50"
+                />
+              ))}
+
+              {/* Horizontal row dividers */}
+              {renderedIndices.map((idx) => (
+                <div
+                  key={`grid-${visibleRows[idx]!.task.id}`}
+                  aria-hidden="true"
+                  style={{ top: rowOffsetsArr[idx]!, height: rowHeight }}
+                  className="pointer-events-none absolute right-0 left-0 border-b border-border"
+                />
+              ))}
+
+              {/* Dependency SVG arrows */}
+              <svg
+                aria-hidden="true"
+                width={timelineWidth}
+                height={totalBodyHeight}
+                className="pointer-events-none absolute inset-0 overflow-visible"
+              >
+                <defs>
+                  <marker
+                    id={`arrow-${markerId}`}
+                    viewBox="0 0 8 8"
+                    refX="7"
+                    refY="4"
+                    markerWidth="6"
+                    markerHeight="6"
+                    orient="auto"
+                  >
+                    <path
+                      d="M 0 0 L 8 4 L 0 8 z"
+                      className="fill-muted-foreground"
+                    />
+                  </marker>
+                  <marker
+                    id={`arrow-crit-${markerId}`}
+                    viewBox="0 0 8 8"
+                    refX="7"
+                    refY="4"
+                    markerWidth="6"
+                    markerHeight="6"
+                    orient="auto"
+                  >
+                    <path
+                      d="M 0 0 L 8 4 L 0 8 z"
+                      className="fill-destructive"
+                    />
+                  </marker>
+                </defs>
+                {visibleArrows.map((arrow) => (
+                  <path
+                    key={arrow.key}
+                    d={arrow.d}
+                    fill="none"
+                    strokeWidth={arrow.critical ? 2 : 1.5}
+                    markerEnd={`url(#${arrow.critical ? `arrow-crit-${markerId}` : `arrow-${markerId}`})`}
+                    className={
+                      arrow.critical
+                        ? "stroke-destructive"
+                        : "stroke-muted-foreground/70"
+                    }
+                  />
+                ))}
+              </svg>
+
+              {/* Task bars */}
+              {renderedIndices.map((idx) => {
+                const row = visibleRows[idx]!
+                const rect = barRectById.get(row.task.id)!
+                const isFocused = focusedId === row.task.id
+                const isCritical = criticalIds.has(row.task.id)
+                const progressPct = Math.round(row.effectiveProgress * 100)
+
+                return (
+                  <div
+                    key={row.task.id}
+                    data-slot="gantt-bar"
+                    data-task-id={row.task.id}
+                    data-summary={row.isSummary ? "true" : undefined}
+                    data-critical={isCritical ? "true" : undefined}
+                    title={`${row.task.name}: ${row.effectiveStart} – ${row.effectiveEnd} (${progressPct}%)`}
+                    style={{
+                      left: rect.x,
+                      top: rect.y,
+                      width: rect.width,
+                      height: rect.height,
+                    }}
+                    onPointerDown={
+                      row.isSummary
+                        ? undefined
+                        : (e) => handleBarDragStart(e, row.task, "move")
+                    }
+                    onPointerUp={() => {
+                      if (linkingFromId && linkingFromId !== row.task.id) {
+                        addDependency(linkingFromId, row.task.id)
+                        setLinkingFromId(null)
+                      }
+                    }}
+                    className={cn(
+                      "group absolute flex items-center rounded-sm text-xs select-none",
+                      row.isSummary
+                        ? "h-3 bg-foreground/20"
+                        : "cursor-grab border border-primary/40 bg-primary/15 active:cursor-grabbing",
+                      isFocused && "ring-2 ring-ring",
+                      isCritical &&
+                        !row.isSummary &&
+                        "border-destructive bg-destructive/15 ring-1 ring-destructive"
+                    )}
+                  >
+                    {/* Progress fill */}
+                    <div
+                      aria-hidden="true"
+                      style={{ width: `${progressPct}%` }}
+                      className={cn(
+                        "pointer-events-none h-full rounded-l-sm",
+                        row.isSummary
+                          ? "bg-foreground/50"
+                          : isCritical
+                            ? "bg-destructive/60"
+                            : "bg-primary/60"
+                      )}
+                    />
+
+                    {/* Bar label */}
+                    <span className="pointer-events-none absolute inset-x-2 truncate text-[11px] font-medium text-foreground">
+                      {row.task.name}
+                    </span>
+
+                    {/* Interactive handles for leaf bars */}
+                    {!row.isSummary && (
+                      <>
+                        <div
+                          role="separator"
+                          aria-orientation="vertical"
+                          data-slot="gantt-resize-start"
+                          aria-label={`Resize start of ${row.task.name}`}
+                          onPointerDown={(e) =>
+                            handleBarDragStart(e, row.task, "resize-start")
+                          }
+                          className="absolute top-0 left-0 h-full w-1.5 cursor-ew-resize"
+                        />
+                        <div
+                          role="separator"
+                          aria-orientation="vertical"
+                          data-slot="gantt-resize-end"
+                          aria-label={`Resize end of ${row.task.name}`}
+                          onPointerDown={(e) =>
+                            handleBarDragStart(e, row.task, "resize-end")
+                          }
+                          className="absolute top-0 right-0 h-full w-1.5 cursor-ew-resize"
+                        />
+                        <div
+                          role="slider"
+                          aria-valuemin={0}
+                          aria-valuemax={100}
+                          aria-valuenow={progressPct}
+                          tabIndex={-1}
+                          data-slot="gantt-progress-handle"
+                          aria-label={`Adjust progress of ${row.task.name}`}
+                          style={{ left: `${progressPct}%` }}
+                          onPointerDown={(e) =>
+                            handleBarDragStart(e, row.task, "progress")
+                          }
+                          className="absolute -bottom-1 size-2 -translate-x-1/2 cursor-ew-resize rounded-full bg-primary opacity-0 transition-opacity group-hover:opacity-100"
+                        />
+                        <button
+                          type="button"
+                          data-slot="gantt-dep-port"
+                          aria-label={`Link dependency from ${row.task.name}`}
+                          onPointerDown={(e) => {
+                            e.stopPropagation()
+                            setLinkingFromId(row.task.id)
+                          }}
+                          className="absolute top-1/2 -right-3 size-2.5 -translate-y-1/2 rounded-full border border-primary bg-background opacity-0 transition-opacity group-hover:opacity-100 focus:opacity-100"
+                        />
+                      </>
+                    )}
+                  </div>
+                )
+              })}
+            </div>
           </div>
         </div>
       </div>
