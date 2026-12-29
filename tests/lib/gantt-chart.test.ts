@@ -168,6 +168,22 @@ describe("gantt-chart-utils", () => {
       expect.arrayContaining(["a", "b", "c", "d", "e"])
     )
 
+    // Zero-lag default branches for SS, FF, and SF
+    const zeroLagRes = rescheduleCascade(
+      base,
+      [
+        { from: "a", to: "c", type: "start-to-start" },
+        { from: "a", to: "d", type: "finish-to-finish" },
+        { from: "a", to: "e", type: "start-to-finish" },
+      ],
+      "a",
+      CALENDAR
+    )
+    const zeroById = new Map(zeroLagRes.tasks.map((t) => [t.id, t]))
+    expect(zeroById.get("c")!.start).toBe("2027-01-11")
+    expect(zeroById.get("d")!.end).toBe("2027-01-15")
+    expect(zeroById.get("e")!.end).toBe("2027-01-11")
+
     // Moving dependent task earlier than its predecessor is clamped to predecessor constraint
     const movedEarly = res.map((t) =>
       t.id === "b" ? { ...t, start: "2027-01-04", end: "2027-01-06" } : t
