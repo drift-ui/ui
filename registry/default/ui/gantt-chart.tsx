@@ -8,6 +8,7 @@ import {
   addCalendarDays,
   addWorkingDays,
   buildDependencyPath,
+  buildTimelineGroups,
   buildTimelineTicks,
   buildVisibleRows,
   computeCriticalPath,
@@ -15,19 +16,20 @@ import {
   dateToX,
   DEFAULT_WORKING_DAYS,
   diffCalendarDays,
+  formatDateRange,
   getTimelineBounds,
   isWorkingDay,
   rescheduleCascade,
+  resolveDragDates,
   scrollLeftForZoomAnchor,
   snapDeltaDays,
-  snapToNextWorkingDay,
-  snapToPrevWorkingDay,
   wouldCreateCycle,
   ZOOM_PX_PER_DAY,
   ZOOM_SNAP_DAYS,
   type GanttBarRect,
   type GanttCalendar,
   type GanttChange,
+  type GanttDateDragMode,
   type GanttDependency,
   type GanttTask,
   type GanttZoom,
@@ -85,6 +87,22 @@ const ZOOM_OPTIONS: { value: GanttZoom; label: string }[] = [
 ]
 
 const BAR_HEIGHT = 24
+const SUMMARY_BAR_HEIGHT = 8
+const MIN_BAR_WIDTH = 8
+const LABEL_CHAR_WIDTH = 6
+const LABEL_PADDING = 20
+const INITIAL_SCROLL_GAP = 24
+const MAX_PANE_RATIO = 0.4
+
+function estimateLabelWidth(label: string) {
+  return label.length * LABEL_CHAR_WIDTH + LABEL_PADDING
+}
+
+interface GanttDragPreview {
+  taskId: string
+  mode: GanttDateDragMode | "progress"
+  tasks: GanttTask[]
+}
 
 function GanttChart({
   tasks: tasksProp,
@@ -102,8 +120,8 @@ function GanttChart({
   defaultShowCriticalPath = false,
   onShowCriticalPathChange,
   rowHeight = 38,
-  headerHeight = 40,
-  paneWidth = 240,
+  headerHeight = 48,
+  paneWidth: maxPaneWidth = 200,
   height = 420,
   overscan = 6,
   className,
@@ -144,9 +162,20 @@ function GanttChart({
   const [announcement, setAnnouncement] = React.useState("")
   const [linkingFromId, setLinkingFromId] = React.useState<string | null>(null)
 
-  const visibleRows = React.useMemo(
+  const [dragPreview, setDragPreview] = React.useState<GanttDragPreview | null>(
+    null
+  )
+
+  const committedRows = React.useMemo(
     () => buildVisibleRows(tasks, collapsedIds),
     [tasks, collapsedIds]
+  )
+  const visibleRows = React.useMemo(
+    () =>
+      dragPreview
+        ? buildVisibleRows(dragPreview.tasks, collapsedIds)
+        : committedRows,
+    [dragPreview, collapsedIds, committedRows]
   )
 
   const focusedId = React.useMemo(() => {
@@ -167,12 +196,15 @@ function GanttChart({
 
   const pxPerDay = ZOOM_PX_PER_DAY[zoom]
   const bounds = React.useMemo(
-    () => getTimelineBounds(visibleRows, zoom),
-    [visibleRows, zoom]
+    () => getTimelineBounds(committedRows, zoom),
+    [committedRows, zoom]
   )
-  const timelineWidth = Math.max(400, bounds.totalDays * pxPerDay)
   const ticks = React.useMemo(
     () => buildTimelineTicks(bounds.start, bounds.end, zoom),
+    [bounds.start, bounds.end, zoom]
+  )
+  const tickGroups = React.useMemo(
+    () => buildTimelineGroups(bounds.start, bounds.end, zoom),
     [bounds.start, bounds.end, zoom]
   )
 
@@ -193,6 +225,52 @@ function GanttChart({
     height: typeof height === "number" ? height : 420,
     width: 800,
   })
+
+  const paneWidth = Math.min(
+    maxPaneWidth,
+    Math.round(scrollState.width * MAX_PANE_RATIO)
+  )
+  const timelineWidth = Math.max(
+    scrollState.width - paneWidth,
+    bounds.totalDays * pxPerDay
+  )
+  const bodyHeight = Math.max(
+    totalBodyHeight,
+    scrollState.height - headerHeight
+  )
+  const firstTaskX =
+    bounds.firstTaskStart === null
+      ? null
+      : dateToX(bounds.firstTaskStart, bounds.start, pxPerDay)
+
+  const scaleRef = React.useRef<{ start: string; pxPerDay: number } | null>(
+    null
+  )
+  React.useLayoutEffect(() => {
+    const el = scrollRef.current
+    if (!el) return
+    if (firstTaskX === null) {
+      scaleRef.current = null
+      return
+    }
+    const previous = scaleRef.current
+    scaleRef.current = { start: bounds.start, pxPerDay }
+    if (!previous) {
+      el.scrollLeft = Math.max(0, firstTaskX - INITIAL_SCROLL_GAP)
+      return
+    }
+    if (previous.start === bounds.start && previous.pxPerDay === pxPerDay) {
+      return
+    }
+    const originShift =
+      diffCalendarDays(bounds.start, previous.start) * previous.pxPerDay
+    el.scrollLeft = scrollLeftForZoomAnchor(
+      scrollState.left + originShift,
+      Math.max(0, el.clientWidth - paneWidth) / 2,
+      previous.pxPerDay,
+      pxPerDay
+    )
+  }, [bounds.start, pxPerDay, firstTaskX, paneWidth, scrollState.left])
 
   React.useEffect(() => {
     return () => {
@@ -255,7 +333,6 @@ function GanttChart({
 
   const barRectById = React.useMemo(() => {
     const map = new Map<string, GanttBarRect>()
-    const topOffset = Math.round((rowHeight - BAR_HEIGHT) / 2)
     for (let i = 0; i < visibleRows.length; i++) {
       const row = visibleRows[i]!
       const x = dateToX(row.effectiveStart, bounds.start, pxPerDay)
@@ -263,16 +340,27 @@ function GanttChart({
         1,
         diffCalendarDays(row.effectiveStart, row.effectiveEnd) + 1
       )
-      const width = Math.max(8, days * pxPerDay)
+      const barHeight = row.isSummary ? SUMMARY_BAR_HEIGHT : BAR_HEIGHT
       map.set(row.task.id, {
         x,
-        y: rowOffsetsArr[i]! + topOffset,
-        width,
-        height: BAR_HEIGHT,
+        y: rowOffsetsArr[i]! + Math.round((rowHeight - barHeight) / 2),
+        width: Math.max(MIN_BAR_WIDTH, days * pxPerDay),
+        height: barHeight,
       })
     }
     return map
   }, [visibleRows, bounds.start, pxPerDay, rowHeight, rowOffsetsArr])
+
+  const rescheduleTask = React.useCallback(
+    (taskId: string, dates: { start: string; end: string }) =>
+      rescheduleCascade(
+        tasks.map((t) => (t.id === taskId ? { ...t, ...dates } : t)),
+        dependencies,
+        taskId,
+        calendar
+      ),
+    [tasks, dependencies, calendar]
+  )
 
   const updateTaskDates = React.useCallback(
     (
@@ -281,15 +369,10 @@ function GanttChart({
       nextEnd: string,
       changeType: GanttChange["type"]
     ) => {
-      const updated = tasks.map((t) =>
-        t.id === taskId ? { ...t, start: nextStart, end: nextEnd } : t
-      )
-      const { tasks: cascaded, affectedIds } = rescheduleCascade(
-        updated,
-        dependencies,
-        taskId,
-        calendar
-      )
+      const { tasks: cascaded, affectedIds } = rescheduleTask(taskId, {
+        start: nextStart,
+        end: nextEnd,
+      })
       const target = cascaded.find((t) => t.id === taskId)
       if (target) {
         setAnnouncement(
@@ -303,7 +386,7 @@ function GanttChart({
         affectedIds,
       })
     },
-    [tasks, dependencies, calendar, setTasks, onTasksChange]
+    [rescheduleTask, setTasks, onTasksChange]
   )
 
   const updateTaskProgress = React.useCallback(
@@ -388,33 +471,16 @@ function GanttChart({
   const handleZoomSelect = React.useCallback(
     (nextZoom: GanttZoom) => {
       if (nextZoom === zoom) return
-      const el = scrollRef.current
-      const oldPx = ZOOM_PX_PER_DAY[zoom]
-      const newPx = ZOOM_PX_PER_DAY[nextZoom]
-      if (el) {
-        const viewportTimelineWidth = Math.max(0, el.clientWidth - paneWidth)
-        const nextLeft = scrollLeftForZoomAnchor(
-          el.scrollLeft,
-          viewportTimelineWidth / 2,
-          oldPx,
-          newPx
-        )
-        setZoom(nextZoom)
-        requestAnimationFrame(() => {
-          if (scrollRef.current) scrollRef.current.scrollLeft = nextLeft
-        })
-      } else {
-        setZoom(nextZoom)
-      }
+      setZoom(nextZoom)
       setAnnouncement(`Zoom set to ${nextZoom}`)
     },
-    [zoom, paneWidth, setZoom]
+    [zoom, setZoom]
   )
 
   const handleBarDragStart = (
     e: React.PointerEvent<HTMLElement>,
     task: GanttTask,
-    mode: "move" | "resize-start" | "resize-end" | "progress"
+    mode: GanttDateDragMode | "progress"
   ) => {
     e.preventDefault()
     e.stopPropagation()
@@ -422,20 +488,42 @@ function GanttChart({
     setFocusedId(task.id)
 
     const startX = e.clientX
-    const origStart = task.start
-    const origEnd = task.end
     const origProgress = task.progress ?? 0
-    const origDurationDays = Math.max(0, diffCalendarDays(origStart, origEnd))
-    const origWorkingDuration = countWorkingDays(origStart, origEnd, calendar)
     const barWidth = barRectById.get(task.id)?.width ?? 40
+    const progressAt = (dx: number) =>
+      Math.max(0, Math.min(1, origProgress + dx / barWidth))
+    let previewedDays = 0
 
-    const onMove = () => {
-      // Visual preview could be added; final snap applies on pointerup
+    const onMove = (moveEvent: PointerEvent) => {
+      const dx = moveEvent.clientX - startX
+      if (mode === "progress") {
+        const progress = progressAt(dx)
+        setDragPreview({
+          taskId: task.id,
+          mode,
+          tasks: tasks.map((t) => (t.id === task.id ? { ...t, progress } : t)),
+        })
+        return
+      }
+      const deltaDays = snapDeltaDays(dx / pxPerDay, zoom)
+      if (deltaDays === previewedDays) return
+      previewedDays = deltaDays
+      if (deltaDays === 0) {
+        setDragPreview(null)
+        return
+      }
+      const dates = resolveDragDates(task, mode, deltaDays, calendar)
+      setDragPreview({
+        taskId: task.id,
+        mode,
+        tasks: rescheduleTask(task.id, dates).tasks,
+      })
     }
     const cleanup = () => {
       window.removeEventListener("pointermove", onMove)
       window.removeEventListener("pointerup", onUp)
       window.removeEventListener("pointercancel", cleanup)
+      setDragPreview(null)
       if (dragCleanupRef.current === cleanup) {
         dragCleanupRef.current = null
       }
@@ -446,37 +534,14 @@ function GanttChart({
       if (Math.abs(dx) < 2) return
 
       if (mode === "progress") {
-        updateTaskProgress(task.id, origProgress + dx / barWidth)
+        updateTaskProgress(task.id, progressAt(dx))
         return
       }
 
-      const rawDays = dx / pxPerDay
-      const snappedDays = snapDeltaDays(rawDays, zoom)
-      if (snappedDays === 0) return
-
-      if (mode === "move") {
-        const candidateStart = addCalendarDays(origStart, snappedDays)
-        const nextStart =
-          snappedDays > 0
-            ? snapToNextWorkingDay(candidateStart, calendar)
-            : snapToPrevWorkingDay(candidateStart, calendar)
-        const nextEnd =
-          origWorkingDuration <= 1
-            ? nextStart
-            : addWorkingDays(nextStart, origWorkingDuration - 1, calendar)
-        updateTaskDates(task.id, nextStart, nextEnd, "move")
-      } else if (mode === "resize-end") {
-        const candidateEnd = addCalendarDays(origEnd, snappedDays)
-        const nextEnd = candidateEnd < origStart ? origStart : candidateEnd
-        updateTaskDates(task.id, origStart, nextEnd, "resize-end")
-      } else {
-        const candidateStart = addCalendarDays(origStart, snappedDays)
-        const nextStart =
-          candidateStart > origEnd
-            ? addCalendarDays(origStart, Math.max(0, origDurationDays))
-            : candidateStart
-        updateTaskDates(task.id, nextStart, origEnd, "resize-start")
-      }
+      const deltaDays = snapDeltaDays(dx / pxPerDay, zoom)
+      if (deltaDays === 0) return
+      const dates = resolveDragDates(task, mode, deltaDays, calendar)
+      updateTaskDates(task.id, dates.start, dates.end, mode)
     }
 
     dragCleanupRef.current = cleanup
@@ -634,18 +699,19 @@ function GanttChart({
   return (
     <div
       data-slot="gantt-chart"
+      data-linking={linkingFromId ? "true" : undefined}
       className={cn(
-        "flex w-full flex-col overflow-hidden rounded-box border border-border bg-background text-foreground",
+        "group/gantt flex w-full flex-col overflow-hidden rounded-box border border-border bg-background text-foreground",
         className
       )}
       {...props}
     >
       {/* Toolbar */}
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border bg-muted/40 px-3 py-2">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border p-2">
         <div
           role="group"
           aria-label="Timeline zoom"
-          className="flex items-center gap-1"
+          className="flex items-center rounded-md bg-muted p-0.5"
         >
           {ZOOM_OPTIONS.map((opt) => (
             <button
@@ -654,10 +720,10 @@ function GanttChart({
               aria-pressed={zoom === opt.value}
               onClick={() => handleZoomSelect(opt.value)}
               className={cn(
-                "rounded-md px-2.5 py-1 text-xs font-medium transition-colors",
+                "h-6 rounded-sm px-2.5 text-xs font-medium transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:h-9",
                 zoom === opt.value
-                  ? "bg-primary text-primary-foreground"
-                  : "text-muted-foreground hover:bg-muted hover:text-foreground"
+                  ? "bg-background text-foreground shadow-xs dark:bg-input"
+                  : "text-muted-foreground hover:text-foreground"
               )}
             >
               {opt.label}
@@ -670,10 +736,10 @@ function GanttChart({
           aria-pressed={showCriticalPath}
           onClick={() => setShowCriticalPath(!showCriticalPath)}
           className={cn(
-            "rounded-md border px-2.5 py-1 text-xs font-medium transition-colors",
+            "h-7 rounded-md border px-2.5 text-xs font-medium transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:h-10",
             showCriticalPath
-              ? "border-destructive bg-destructive/10 text-destructive"
-              : "border-border text-muted-foreground hover:bg-muted hover:text-foreground"
+              ? "border-destructive/40 bg-destructive/10 text-foreground"
+              : "border-transparent text-muted-foreground hover:bg-muted hover:text-foreground"
           )}
         >
           Critical path
@@ -692,12 +758,12 @@ function GanttChart({
             left: el.scrollLeft,
           }))
         }}
-        className="relative overflow-auto outline-none"
+        className="group/viewport relative overflow-auto outline-none"
       >
         <div
           style={{
             width: paneWidth + timelineWidth,
-            height: headerHeight + totalBodyHeight,
+            height: headerHeight + bodyHeight,
             position: "relative",
           }}
         >
@@ -707,20 +773,39 @@ function GanttChart({
               height: headerHeight,
               width: paneWidth + timelineWidth,
             }}
-            className="sticky top-0 z-30 flex border-b border-border bg-muted"
+            className="sticky top-0 z-30 flex border-b border-border bg-background"
           >
             <div
-              style={{ width: paneWidth, height: headerHeight, left: 0 }}
-              className="sticky left-0 z-40 flex shrink-0 items-center border-r border-border bg-muted px-3 text-xs font-medium text-muted-foreground"
+              style={{ width: paneWidth, left: 0 }}
+              className="sticky left-0 z-40 flex h-full shrink-0 items-center border-r border-border bg-background px-3 text-xs font-medium text-muted-foreground"
             >
               Task
             </div>
             <div className="relative h-full flex-1">
+              {tickGroups.map((group) => (
+                <div
+                  key={group.iso}
+                  style={{ left: group.x, width: group.width }}
+                  className="absolute top-0 flex h-1/2 items-end"
+                >
+                  {estimateLabelWidth(group.label) <= group.width && (
+                    <span
+                      style={{ left: paneWidth }}
+                      className="sticky max-w-full truncate px-2 text-xs font-medium text-foreground"
+                    >
+                      {group.label}
+                    </span>
+                  )}
+                </div>
+              ))}
               {ticks.map((tick) => (
                 <div
                   key={tick.iso}
                   style={{ left: tick.x, width: tick.width }}
-                  className="absolute top-0 flex h-full items-center border-r border-border px-2 text-xs font-medium whitespace-nowrap text-muted-foreground"
+                  className={cn(
+                    "absolute bottom-0 flex h-1/2 items-center overflow-hidden text-[11px] whitespace-nowrap text-muted-foreground tabular-nums",
+                    zoom === "day" ? "justify-center" : "px-2"
+                  )}
                 >
                   {tick.label}
                 </div>
@@ -732,7 +817,7 @@ function GanttChart({
           <div
             style={{
               width: paneWidth + timelineWidth,
-              height: totalBodyHeight,
+              height: bodyHeight,
             }}
             className="relative flex"
           >
@@ -748,15 +833,14 @@ function GanttChart({
               onKeyDown={handleTreeKeyDown}
               style={{
                 width: paneWidth,
-                height: totalBodyHeight,
+                height: bodyHeight,
                 left: 0,
               }}
-              className="sticky left-0 z-20 shrink-0 border-r border-border bg-background outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
+              className="group/tree sticky left-0 z-20 shrink-0 border-r border-border bg-background outline-none"
             >
               {renderedIndices.map((idx) => {
                 const row = visibleRows[idx]!
                 const isFocused = focusedId === row.task.id
-                const isCritical = criticalIds.has(row.task.id)
                 return (
                   <div
                     key={row.task.id}
@@ -778,10 +862,10 @@ function GanttChart({
                       paddingLeft: 10 + row.depth * 16,
                     }}
                     className={cn(
-                      "absolute right-0 left-0 flex cursor-pointer items-center gap-1.5 border-b border-border pr-2 text-xs select-none",
-                      isFocused && "bg-primary/10 font-medium",
-                      row.isSummary && "font-semibold",
-                      isCritical && "text-destructive"
+                      "absolute right-0 left-0 flex cursor-pointer items-center gap-1.5 border-b border-border/50 pr-2 text-xs select-none hover:bg-muted/60",
+                      isFocused &&
+                        "group-focus-within/viewport:bg-muted group-focus-visible/tree:ring-2 group-focus-visible/tree:ring-ring group-focus-visible/tree:ring-inset",
+                      row.isSummary && "font-medium"
                     )}
                   >
                     {row.hasChildren ? (
@@ -796,7 +880,7 @@ function GanttChart({
                           e.stopPropagation()
                           toggleCollapse(row.task.id)
                         }}
-                        className="flex size-4 shrink-0 items-center justify-center rounded-sm hover:bg-muted"
+                        className="flex size-4 shrink-0 items-center justify-center rounded-sm text-muted-foreground hover:bg-accent hover:text-foreground"
                       >
                         {row.isExpanded ? (
                           <ChevronDownIcon className="size-3.5" />
@@ -817,7 +901,7 @@ function GanttChart({
             <div
               style={{
                 width: timelineWidth,
-                height: totalBodyHeight,
+                height: bodyHeight,
                 position: "relative",
               }}
               className="shrink-0"
@@ -828,9 +912,19 @@ function GanttChart({
                   key={band.iso}
                   aria-hidden="true"
                   style={{ left: band.x, width: pxPerDay }}
-                  className="pointer-events-none absolute top-0 bottom-0 bg-muted/50"
+                  className="pointer-events-none absolute top-0 bottom-0 bg-muted/60"
                 />
               ))}
+
+              {zoom !== "day" &&
+                ticks.map((tick) => (
+                  <div
+                    key={tick.iso}
+                    aria-hidden="true"
+                    style={{ left: tick.x }}
+                    className="pointer-events-none absolute top-0 bottom-0 border-l border-border/50"
+                  />
+                ))}
 
               {/* Horizontal row dividers */}
               {renderedIndices.map((idx) => (
@@ -838,7 +932,7 @@ function GanttChart({
                   key={`grid-${visibleRows[idx]!.task.id}`}
                   aria-hidden="true"
                   style={{ top: rowOffsetsArr[idx]!, height: rowHeight }}
-                  className="pointer-events-none absolute right-0 left-0 border-b border-border"
+                  className="pointer-events-none absolute right-0 left-0 border-b border-border/50"
                 />
               ))}
 
@@ -846,7 +940,7 @@ function GanttChart({
               <svg
                 aria-hidden="true"
                 width={timelineWidth}
-                height={totalBodyHeight}
+                height={bodyHeight}
                 className="pointer-events-none absolute inset-0 overflow-visible"
               >
                 <defs>
@@ -855,8 +949,8 @@ function GanttChart({
                     viewBox="0 0 8 8"
                     refX="7"
                     refY="4"
-                    markerWidth="6"
-                    markerHeight="6"
+                    markerWidth="5"
+                    markerHeight="5"
                     orient="auto"
                   >
                     <path
@@ -869,8 +963,8 @@ function GanttChart({
                     viewBox="0 0 8 8"
                     refX="7"
                     refY="4"
-                    markerWidth="6"
-                    markerHeight="6"
+                    markerWidth="5"
+                    markerHeight="5"
                     orient="auto"
                   >
                     <path
@@ -884,7 +978,7 @@ function GanttChart({
                     key={arrow.key}
                     d={arrow.d}
                     fill="none"
-                    strokeWidth={arrow.critical ? 2 : 1.5}
+                    strokeWidth={1.25}
                     markerEnd={`url(#${arrow.critical ? `arrow-crit-${markerId}` : `arrow-${markerId}`})`}
                     className={
                       arrow.critical
@@ -902,6 +996,17 @@ function GanttChart({
                 const isFocused = focusedId === row.task.id
                 const isCritical = criticalIds.has(row.task.id)
                 const progressPct = Math.round(row.effectiveProgress * 100)
+                const isDragging = dragPreview?.taskId === row.task.id
+                const dateRange = formatDateRange(
+                  row.effectiveStart,
+                  row.effectiveEnd
+                )
+                const dragLabel =
+                  dragPreview?.mode === "progress"
+                    ? `${progressPct}%`
+                    : dateRange
+                const label = isDragging ? dragLabel : row.task.name
+                const isLabelInside = estimateLabelWidth(label) <= rect.width
 
                 return (
                   <div
@@ -910,7 +1015,8 @@ function GanttChart({
                     data-task-id={row.task.id}
                     data-summary={row.isSummary ? "true" : undefined}
                     data-critical={isCritical ? "true" : undefined}
-                    title={`${row.task.name}: ${row.effectiveStart} – ${row.effectiveEnd} (${progressPct}%)`}
+                    data-dragging={isDragging ? "true" : undefined}
+                    title={`${row.task.name}: ${dateRange} (${progressPct}%)`}
                     style={{
                       left: rect.x,
                       top: rect.y,
@@ -929,34 +1035,47 @@ function GanttChart({
                       }
                     }}
                     className={cn(
-                      "group absolute flex items-center rounded-sm text-xs select-none",
+                      "group absolute flex items-center text-xs select-none",
                       row.isSummary
-                        ? "h-3 bg-foreground/20"
-                        : "cursor-grab border border-primary/40 bg-primary/15 active:cursor-grabbing",
-                      isFocused && "ring-2 ring-ring",
-                      isCritical &&
-                        !row.isSummary &&
-                        "border-destructive bg-destructive/15 ring-1 ring-destructive"
+                        ? "rounded-full"
+                        : "cursor-grab rounded-sm group-data-linking/gantt:hover:ring-2 group-data-linking/gantt:hover:ring-ring active:cursor-grabbing data-dragging:z-10 data-dragging:shadow-md",
+                      isFocused &&
+                        "group-focus-within/viewport:ring-2 group-focus-within/viewport:ring-ring"
                     )}
                   >
-                    {/* Progress fill */}
                     <div
                       aria-hidden="true"
-                      style={{ width: `${progressPct}%` }}
-                      className={cn(
-                        "pointer-events-none h-full rounded-l-sm",
-                        row.isSummary
-                          ? "bg-foreground/50"
-                          : isCritical
-                            ? "bg-destructive/60"
-                            : "bg-primary/60"
-                      )}
-                    />
+                      className="pointer-events-none absolute inset-0 overflow-hidden rounded-[inherit] bg-background"
+                    >
+                      <div
+                        className={cn(
+                          "absolute inset-0",
+                          isCritical ? "bg-destructive/20" : "bg-primary/15"
+                        )}
+                      />
+                      <div
+                        style={{ width: `${progressPct}%` }}
+                        className={cn(
+                          "absolute inset-y-0 left-0",
+                          isCritical ? "bg-destructive/30" : "bg-primary/20",
+                          row.isSummary &&
+                            (isCritical ? "bg-destructive" : "bg-primary/70")
+                        )}
+                      />
+                    </div>
 
-                    {/* Bar label */}
-                    <span className="pointer-events-none absolute inset-x-2 truncate text-[11px] font-medium text-foreground">
-                      {row.task.name}
-                    </span>
+                    {!row.isSummary && (
+                      <span
+                        className={cn(
+                          "pointer-events-none absolute truncate text-[11px] font-medium text-foreground tabular-nums",
+                          isLabelInside
+                            ? "inset-x-2.5"
+                            : "left-full ml-4 rounded-sm bg-background/80 px-1"
+                        )}
+                      >
+                        {label}
+                      </span>
+                    )}
 
                     {/* Interactive handles for leaf bars */}
                     {!row.isSummary && (
@@ -969,7 +1088,7 @@ function GanttChart({
                           onPointerDown={(e) =>
                             handleBarDragStart(e, row.task, "resize-start")
                           }
-                          className="absolute top-0 left-0 h-full w-1.5 cursor-ew-resize"
+                          className="absolute top-0 left-0 flex h-full w-2 cursor-ew-resize items-center justify-center opacity-0 transition-opacity group-hover:opacity-100 after:h-3 after:w-0.5 after:rounded-full after:bg-foreground/50"
                         />
                         <div
                           role="separator"
@@ -979,7 +1098,7 @@ function GanttChart({
                           onPointerDown={(e) =>
                             handleBarDragStart(e, row.task, "resize-end")
                           }
-                          className="absolute top-0 right-0 h-full w-1.5 cursor-ew-resize"
+                          className="absolute top-0 right-0 flex h-full w-2 cursor-ew-resize items-center justify-center opacity-0 transition-opacity group-hover:opacity-100 after:h-3 after:w-0.5 after:rounded-full after:bg-foreground/50"
                         />
                         <div
                           role="slider"
@@ -993,7 +1112,7 @@ function GanttChart({
                           onPointerDown={(e) =>
                             handleBarDragStart(e, row.task, "progress")
                           }
-                          className="absolute -bottom-1 size-2 -translate-x-1/2 cursor-ew-resize rounded-full bg-primary opacity-0 transition-opacity group-hover:opacity-100"
+                          className="absolute -bottom-1 size-2 -translate-x-1/2 cursor-ew-resize rounded-full bg-primary opacity-0 ring-2 ring-background transition-opacity group-hover:opacity-100"
                         />
                         <button
                           type="button"
