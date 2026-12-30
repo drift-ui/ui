@@ -1664,6 +1664,129 @@ export const COMPONENT_API: Record<string, ApiPart[]> = {
         "The built-in function definitions. Exported from @/lib/formula-functions.",
     },
   ],
+  "gantt-chart": [
+    {
+      name: "GanttChart",
+      description:
+        "Interactive project timeline pairing a collapsible task tree with a vertically synchronized, virtualized bar chart (scale target: 2,000 tasks via virtual-list-utils). Supports working-day scheduling, holidays, all four dependency types with lag, cycle detection, critical path highlighting, zoom anchoring (day/week/month/quarter), drag move/resize/progress/link, and keyboard scheduling.",
+      rest: "<div>",
+      props: [
+        {
+          name: "tasks",
+          type: "GanttTask[]",
+          description:
+            "Controlled list of tasks ({ id, name, start, end, progress?, parent? }).",
+        },
+        {
+          name: "defaultTasks",
+          type: "GanttTask[]",
+          default: "[]",
+          description: "Initial tasks when uncontrolled.",
+        },
+        {
+          name: "onTasksChange",
+          type: "(tasks: GanttTask[], change?: GanttChange) => void",
+          description:
+            "Called after moves, resizes, progress updates, or dependency cascades.",
+        },
+        {
+          name: "dependencies",
+          type: "GanttDependency[]",
+          description:
+            "Controlled dependency links ({ from, to, type, lag? }).",
+        },
+        {
+          name: "defaultDependencies",
+          type: "GanttDependency[]",
+          default: "[]",
+          description: "Initial dependencies when uncontrolled.",
+        },
+        {
+          name: "onDependenciesChange",
+          type: "(dependencies: GanttDependency[], change?: GanttChange) => void",
+          description: "Called when a new non-cyclic dependency is linked.",
+        },
+        {
+          name: "workingDays",
+          type: "number[]",
+          default: "[1, 2, 3, 4, 5]",
+          description:
+            "Weekday indices treated as working days (0 = Sunday .. 6 = Saturday).",
+        },
+        {
+          name: "holidays",
+          type: "string[]",
+          default: "[]",
+          description:
+            "ISO YYYY-MM-DD dates excluded from working-day scheduling.",
+        },
+        {
+          name: "zoom",
+          type: '"day" | "week" | "month" | "quarter"',
+          description: "Controlled zoom level.",
+        },
+        {
+          name: "defaultZoom",
+          type: '"day" | "week" | "month" | "quarter"',
+          default: '"week"',
+          description: "Initial zoom level when uncontrolled.",
+        },
+        {
+          name: "onZoomChange",
+          type: "(zoom: GanttZoom) => void",
+          description: "Called when the zoom level changes.",
+        },
+        {
+          name: "showCriticalPath",
+          type: "boolean",
+          description:
+            "Controlled toggle for highlighting critical-path tasks and links.",
+        },
+        {
+          name: "defaultShowCriticalPath",
+          type: "boolean",
+          default: "false",
+          description:
+            "Initial critical-path highlight state when uncontrolled.",
+        },
+        {
+          name: "onShowCriticalPathChange",
+          type: "(show: boolean) => void",
+          description: "Called when the critical-path toggle changes.",
+        },
+        {
+          name: "rowHeight",
+          type: "number",
+          default: "38",
+          description: "Fixed row height in pixels.",
+        },
+        {
+          name: "headerHeight",
+          type: "number",
+          default: "40",
+          description: "Sticky timeline header height in pixels.",
+        },
+        {
+          name: "paneWidth",
+          type: "number",
+          default: "240",
+          description: "Sticky left task-tree pane width in pixels.",
+        },
+        {
+          name: "height",
+          type: "number | string",
+          default: "420",
+          description: "Scrollable viewport height.",
+        },
+        {
+          name: "overscan",
+          type: "number",
+          default: "6",
+          description: "Extra rows rendered above and below the viewport.",
+        },
+      ],
+    },
+  ],
   "histogram-range": [
     {
       name: "HistogramRange",
