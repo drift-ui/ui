@@ -4,17 +4,20 @@ import {
   addCalendarDays,
   addWorkingDays,
   buildDependencyPath,
+  buildTimelineGroups,
   buildTimelineTicks,
   buildVisibleRows,
   computeCriticalPath,
   countWorkingDays,
   dateToX,
   diffCalendarDays,
+  formatDateRange,
   formatIsoDate,
   getTimelineBounds,
   isWorkingDay,
   parseIsoDate,
   rescheduleCascade,
+  resolveDragDates,
   scrollLeftForZoomAnchor,
   snapDeltaDays,
   snapToNextWorkingDay,
@@ -359,5 +362,79 @@ describe("gantt-chart-utils", () => {
     expect(sfPath.endsWith("L 70 62")).toBe(true)
     expect(buildTimelineTicks("bad", "2027-01-10", "month")).toEqual([])
     expect(buildTimelineTicks("bad", "2027-01-10", "quarter")).toEqual([])
+  })
+
+  it("labels ticks beneath their month or year group", () => {
+    const labels = (ticks: { label: string }[]) => ticks.map((t) => t.label)
+    const range = ["2026-12-28", "2027-02-07"] as const
+    expect(labels(buildTimelineTicks(...range, "week"))).toEqual([
+      "28",
+      "4",
+      "11",
+      "18",
+      "25",
+      "1",
+    ])
+    expect(labels(buildTimelineTicks(...range, "day"))[0]).toBe("M 28")
+    expect(labels(buildTimelineTicks(...range, "month"))).toEqual([
+      "Dec",
+      "Jan",
+      "Feb",
+    ])
+    expect(labels(buildTimelineTicks(...range, "quarter"))).toEqual([
+      "Q4",
+      "Q1",
+    ])
+    expect(labels(buildTimelineGroups(...range, "week"))).toEqual([
+      "Dec 2026",
+      "Jan 2027",
+      "Feb 2027",
+    ])
+    expect(labels(buildTimelineGroups(...range, "month"))).toEqual([
+      "2026",
+      "2027",
+    ])
+  })
+
+  it("starts the week timeline on a Monday", () => {
+    const rows = buildVisibleRows([
+      { id: "a", name: "A", start: "2027-01-07", end: "2027-01-08" },
+    ])
+    expect(getTimelineBounds(rows, "week").start).toBe("2026-12-28")
+  })
+
+  it("resolves dragged dates and clamps resizes to one day", () => {
+    const task = { start: "2027-01-11", end: "2027-01-15" }
+    expect(resolveDragDates(task, "move", 7, CALENDAR)).toEqual({
+      start: "2027-01-19",
+      end: "2027-01-25",
+    })
+    expect(resolveDragDates(task, "move", -1, CALENDAR)).toEqual({
+      start: "2027-01-08",
+      end: "2027-01-14",
+    })
+    expect(resolveDragDates(task, "resize-start", 30, CALENDAR)).toEqual({
+      start: "2027-01-15",
+      end: "2027-01-15",
+    })
+    expect(resolveDragDates(task, "resize-end", -30, CALENDAR)).toEqual({
+      start: "2027-01-11",
+      end: "2027-01-11",
+    })
+    expect(formatDateRange("2027-01-11", "2027-01-15")).toBe("Jan 11 to Jan 15")
+    expect(formatDateRange("2027-01-11", "2027-01-11")).toBe("Jan 11")
+    expect(formatDateRange("bad", "2027-01-11")).toBe("bad to Jan 11")
+  })
+
+  it("drops a link into the next bar when there is no gap between them", () => {
+    const from = { x: 0, y: 10, width: 50, height: 24 }
+    const below = { x: 50, y: 50, width: 50, height: 24 }
+    const above = { ...below, y: -40 }
+    expect(
+      buildDependencyPath(from, below, "finish-to-start").endsWith("L 60 50")
+    ).toBe(true)
+    expect(
+      buildDependencyPath(from, above, "finish-to-start").endsWith("L 60 -16")
+    ).toBe(true)
   })
 })

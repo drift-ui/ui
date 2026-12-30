@@ -1763,14 +1763,15 @@ export const COMPONENT_API: Record<string, ApiPart[]> = {
         {
           name: "headerHeight",
           type: "number",
-          default: "40",
+          default: "48",
           description: "Sticky timeline header height in pixels.",
         },
         {
           name: "paneWidth",
           type: "number",
-          default: "240",
-          description: "Sticky left task-tree pane width in pixels.",
+          default: "200",
+          description:
+            "Sticky left task-tree pane width in pixels, capped at 40% of the chart width.",
         },
         {
           name: "height",

@@ -10,15 +10,15 @@ describe("GanttChart previews", () => {
   it("renders release plan in GanttChartPreview", async () => {
     const user = userEvent.setup()
     render(<GanttChartPreview />)
-    expect(screen.getAllByText("Phase 1: Core Release").length).toBeGreaterThan(
-      0
-    )
-    expect(screen.getAllByText("Design & Spec").length).toBeGreaterThan(0)
+    expect(screen.getAllByText("Discovery").length).toBeGreaterThan(0)
+    expect(screen.getAllByText("Interviews").length).toBeGreaterThan(0)
 
     const tree = screen.getByRole("tree", { name: "Project tasks" })
     tree.focus()
     await user.keyboard("{ArrowDown}{ArrowRight}")
-    expect(screen.getByText(/move \(\d+ affected\)/)).toBeInTheDocument()
+    expect(
+      screen.getByText(/Interviews rescheduled, along with \d+ dependent/)
+    ).toBeInTheDocument()
   })
 
   it("renders virtualized 2,000-task plan in GanttChartScalePreview", () => {

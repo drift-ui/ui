@@ -56,6 +56,8 @@ export interface GanttTick {
   width: number
 }
 
+export type GanttDateDragMode = "move" | "resize-start" | "resize-end"
+
 export const DEFAULT_WORKING_DAYS = [1, 2, 3, 4, 5]
 
 export const ZOOM_PX_PER_DAY: Record<GanttZoom, number> = {
@@ -75,6 +77,10 @@ export const ZOOM_SNAP_DAYS: Record<GanttZoom, number> = {
 const DAY_MS = 24 * 60 * 60 * 1000
 const ISO_DATE_RE = /^(\d{4})-(\d{2})-(\d{2})$/
 const MAX_CALENDAR_ITERATIONS = 4000
+
+const LINK_LANE = 10
+const LINK_CORNER_RADIUS = 5
+const WEEKDAY_LETTERS = ["S", "M", "T", "W", "T", "F", "S"]
 
 const MONTH_NAMES_SHORT = [
   "Jan",
@@ -612,14 +618,29 @@ export function computeCriticalPath(
   return critical
 }
 
+function startOfWeek(iso: string): string {
+  const daysSinceMonday = ((parseIsoDate(iso)?.getUTCDay() ?? 1) + 6) % 7
+  return addCalendarDays(iso, -daysSinceMonday)
+}
+
 export function getTimelineBounds(
   rows: GanttVisibleRow[],
   zoom: GanttZoom
-): { start: string; end: string; totalDays: number } {
+): {
+  start: string
+  end: string
+  totalDays: number
+  firstTaskStart: string | null
+} {
   if (rows.length === 0) {
     const start = "2027-01-01"
     const end = "2027-02-01"
-    return { start, end, totalDays: diffCalendarDays(start, end) + 1 }
+    return {
+      start,
+      end,
+      totalDays: diffCalendarDays(start, end) + 1,
+      firstTaskStart: null,
+    }
   }
   let minStart = rows[0]!.effectiveStart
   let maxEnd = rows[0]!.effectiveEnd
@@ -628,12 +649,14 @@ export function getTimelineBounds(
     if (row.effectiveEnd > maxEnd) maxEnd = row.effectiveEnd
   }
   const pad = zoom === "day" ? 3 : zoom === "week" ? 7 : 14
-  const start = addCalendarDays(minStart, -pad)
+  const paddedStart = addCalendarDays(minStart, -pad)
+  const start = zoom === "week" ? startOfWeek(paddedStart) : paddedStart
   const end = addCalendarDays(maxEnd, pad)
   return {
     start,
     end,
     totalDays: Math.max(1, diffCalendarDays(start, end) + 1),
+    firstTaskStart: minStart,
   }
 }
 
@@ -671,99 +694,174 @@ export function scrollLeftForZoomAnchor(
   return Math.max(0, daysAtPointer * newPxPerDay - pointerOffsetX)
 }
 
+function buildPeriodTicks(
+  startIso: string,
+  endIso: string,
+  pxPerDay: number,
+  monthsPerPeriod: number,
+  formatLabel: (year: number, month: number) => string
+): GanttTick[] {
+  const ticks: GanttTick[] = []
+  const end = parseIsoDate(endIso)
+  let cursor = parseIsoDate(startIso)
+  while (cursor && end && cursor <= end) {
+    const year = cursor.getUTCFullYear()
+    const month = cursor.getUTCMonth()
+    const next = new Date(0)
+    next.setUTCFullYear(
+      year,
+      (Math.floor(month / monthsPerPeriod) + 1) * monthsPerPeriod,
+      1
+    )
+    const iso = formatIsoDate(cursor)
+    const periodEndMs = Math.min(next.getTime(), end.getTime() + DAY_MS)
+    const spanDays = Math.round((periodEndMs - cursor.getTime()) / DAY_MS)
+    ticks.push({
+      iso,
+      label: formatLabel(year, month),
+      x: diffCalendarDays(startIso, iso) * pxPerDay,
+      width: spanDays * pxPerDay,
+    })
+    cursor = next
+  }
+  return ticks
+}
+
+export function buildTimelineGroups(
+  startIso: string,
+  endIso: string,
+  zoom: GanttZoom
+): GanttTick[] {
+  const pxPerDay = ZOOM_PX_PER_DAY[zoom]
+  if (zoom === "day" || zoom === "week") {
+    return buildPeriodTicks(
+      startIso,
+      endIso,
+      pxPerDay,
+      1,
+      (year, month) => `${MONTH_NAMES_SHORT[month]} ${year}`
+    )
+  }
+  return buildPeriodTicks(startIso, endIso, pxPerDay, 12, String)
+}
+
 export function buildTimelineTicks(
   startIso: string,
   endIso: string,
   zoom: GanttZoom
 ): GanttTick[] {
   const pxPerDay = ZOOM_PX_PER_DAY[zoom]
-  const totalDays = Math.max(1, diffCalendarDays(startIso, endIso) + 1)
-  const ticks: GanttTick[] = []
-
-  if (zoom === "day") {
-    for (let d = 0; d < totalDays; d++) {
-      const iso = addCalendarDays(startIso, d)
-      const parsed = parseIsoDate(iso)
-      const label = parsed
-        ? `${MONTH_NAMES_SHORT[parsed.getUTCMonth()]} ${parsed.getUTCDate()}`
-        : iso
-      ticks.push({ iso, label, x: d * pxPerDay, width: pxPerDay })
+  switch (zoom) {
+    case "day":
+    case "week": {
+      const stepDays = zoom === "day" ? 1 : 7
+      const totalDays = Math.max(1, diffCalendarDays(startIso, endIso) + 1)
+      const ticks: GanttTick[] = []
+      for (let day = 0; day < totalDays; day += stepDays) {
+        const iso = addCalendarDays(startIso, day)
+        const date = parseIsoDate(iso)
+        const dayOfMonth = date ? String(date.getUTCDate()) : iso
+        ticks.push({
+          iso,
+          label:
+            date && zoom === "day"
+              ? `${WEEKDAY_LETTERS[date.getUTCDay()]} ${dayOfMonth}`
+              : dayOfMonth,
+          x: day * pxPerDay,
+          width: Math.min(stepDays, totalDays - day) * pxPerDay,
+        })
+      }
+      return ticks
     }
-    return ticks
-  }
-
-  if (zoom === "week") {
-    for (let d = 0; d < totalDays; d += 7) {
-      const iso = addCalendarDays(startIso, d)
-      const span = Math.min(7, totalDays - d)
-      const parsed = parseIsoDate(iso)
-      const label = parsed
-        ? `${MONTH_NAMES_SHORT[parsed.getUTCMonth()]} ${parsed.getUTCDate()}`
-        : iso
-      ticks.push({ iso, label, x: d * pxPerDay, width: span * pxPerDay })
-    }
-    return ticks
-  }
-
-  if (zoom === "month") {
-    let cursor = parseIsoDate(startIso)
-    if (!cursor) return ticks
-    let guard = 0
-    while (guard++ < 240) {
-      const y = cursor.getUTCFullYear()
-      const m = cursor.getUTCMonth()
-      const tickIso = formatIsoDate(cursor)
-      const nextMonth = new Date(0)
-      nextMonth.setUTCFullYear(y, m + 1, 1)
-      const endMs = parseIsoDate(endIso)?.getTime() ?? cursor.getTime()
-      const spanDays = Math.max(
+    case "month":
+      return buildPeriodTicks(
+        startIso,
+        endIso,
+        pxPerDay,
         1,
-        Math.round(
-          (Math.min(nextMonth.getTime(), endMs + DAY_MS) - cursor.getTime()) /
-            DAY_MS
-        )
+        (_year, month) => MONTH_NAMES_SHORT[month]!
       )
-      ticks.push({
-        iso: tickIso,
-        label: `${MONTH_NAMES_SHORT[m]} ${y}`,
-        x: diffCalendarDays(startIso, tickIso) * pxPerDay,
-        width: spanDays * pxPerDay,
-      })
-      if (nextMonth.getTime() > endMs) break
-      cursor = nextMonth
-    }
-    return ticks
+    case "quarter":
+      return buildPeriodTicks(
+        startIso,
+        endIso,
+        pxPerDay,
+        3,
+        (_year, month) => `Q${Math.floor(month / 3) + 1}`
+      )
   }
+}
 
-  // Quarter zoom
-  let cursor = parseIsoDate(startIso)
-  if (!cursor) return ticks
-  let guard = 0
-  while (guard++ < 120) {
-    const y = cursor.getUTCFullYear()
-    const m = cursor.getUTCMonth()
-    const q = Math.floor(m / 3)
-    const tickIso = formatIsoDate(cursor)
-    const nextQuarter = new Date(0)
-    nextQuarter.setUTCFullYear(y, (q + 1) * 3, 1)
-    const endMs = parseIsoDate(endIso)?.getTime() ?? cursor.getTime()
-    const spanDays = Math.max(
-      1,
-      Math.round(
-        (Math.min(nextQuarter.getTime(), endMs + DAY_MS) - cursor.getTime()) /
-          DAY_MS
-      )
-    )
-    ticks.push({
-      iso: tickIso,
-      label: `Q${q + 1} ${y}`,
-      x: diffCalendarDays(startIso, tickIso) * pxPerDay,
-      width: spanDays * pxPerDay,
-    })
-    if (nextQuarter.getTime() > endMs) break
-    cursor = nextQuarter
+export function formatDateRange(startIso: string, endIso: string): string {
+  const formatDay = (iso: string) => {
+    const date = parseIsoDate(iso)
+    if (!date) return iso
+    return `${MONTH_NAMES_SHORT[date.getUTCMonth()]} ${date.getUTCDate()}`
   }
-  return ticks
+  if (startIso === endIso) return formatDay(startIso)
+  return `${formatDay(startIso)} to ${formatDay(endIso)}`
+}
+
+export function resolveDragDates(
+  task: Pick<GanttTask, "start" | "end">,
+  mode: GanttDateDragMode,
+  deltaDays: number,
+  calendar?: GanttCalendar
+): { start: string; end: string } {
+  switch (mode) {
+    case "move": {
+      const candidate = addCalendarDays(task.start, deltaDays)
+      const start =
+        deltaDays > 0
+          ? snapToNextWorkingDay(candidate, calendar)
+          : snapToPrevWorkingDay(candidate, calendar)
+      const workingDuration = countWorkingDays(task.start, task.end, calendar)
+      const end =
+        workingDuration <= 1
+          ? start
+          : addWorkingDays(start, workingDuration - 1, calendar)
+      return { start, end }
+    }
+    case "resize-start": {
+      const candidate = addCalendarDays(task.start, deltaDays)
+      return {
+        start: candidate > task.end ? task.end : candidate,
+        end: task.end,
+      }
+    }
+    case "resize-end": {
+      const candidate = addCalendarDays(task.end, deltaDays)
+      return {
+        start: task.start,
+        end: candidate < task.start ? task.start : candidate,
+      }
+    }
+  }
+}
+
+type Point = [x: number, y: number]
+
+function roundedPath(points: Point[]): string {
+  const [startX, startY] = points[0]!
+  const [endX, endY] = points[points.length - 1]!
+  const commands = [`M ${startX} ${startY}`]
+  for (let i = 1; i < points.length - 1; i++) {
+    const [prevX, prevY] = points[i - 1]!
+    const [x, y] = points[i]!
+    const [nextX, nextY] = points[i + 1]!
+    const radius = Math.min(
+      LINK_CORNER_RADIUS,
+      Math.hypot(x - prevX, y - prevY) / 2,
+      Math.hypot(nextX - x, nextY - y) / 2
+    )
+    const inX = x + Math.sign(prevX - x) * radius
+    const inY = y + Math.sign(prevY - y) * radius
+    const outX = x + Math.sign(nextX - x) * radius
+    const outY = y + Math.sign(nextY - y) * radius
+    commands.push(`L ${inX} ${inY}`, `Q ${x} ${y} ${outX} ${outY}`)
+  }
+  commands.push(`L ${endX} ${endY}`)
+  return commands.join(" ")
 }
 
 export function buildDependencyPath(
@@ -773,24 +871,50 @@ export function buildDependencyPath(
 ): string {
   const fromEnd = type === "finish-to-start" || type === "finish-to-finish"
   const toStart = type === "finish-to-start" || type === "start-to-start"
-
   const x1 = fromEnd ? fromRect.x + fromRect.width : fromRect.x
   const y1 = fromRect.y + fromRect.height / 2
   const x2 = toStart ? toRect.x : toRect.x + toRect.width
   const y2 = toRect.y + toRect.height / 2
+  const isDownward = y1 <= y2
+  const laneThrough = (laneX: number) =>
+    roundedPath([
+      [x1, y1],
+      [laneX, y1],
+      [laneX, y2],
+      [x2, y2],
+    ])
 
-  const outX = fromEnd ? x1 + 12 : x1 - 12
-  const inX = toStart ? x2 - 12 : x2 + 12
-
-  if (
-    (fromEnd && toStart && outX <= inX) ||
-    (!fromEnd && !toStart && outX >= inX)
-  ) {
-    const midX = (x1 + x2) / 2
-    return `M ${x1} ${y1} L ${midX} ${y1} L ${midX} ${y2} L ${x2} ${y2}`
+  if (type === "start-to-start") {
+    return laneThrough(Math.min(x1, x2) - LINK_LANE)
+  }
+  if (type === "finish-to-finish") {
+    return laneThrough(Math.max(x1, x2) + LINK_LANE)
   }
 
-  // Route around bars via a horizontal channel between rows
-  const midY = y1 <= y2 ? fromRect.y + fromRect.height + 6 : fromRect.y - 6
-  return `M ${x1} ${y1} L ${outX} ${y1} L ${outX} ${midY} L ${inX} ${midY} L ${inX} ${y2} L ${x2} ${y2}`
+  const direction = fromEnd ? 1 : -1
+  const gap = (x2 - x1) * direction
+  if (gap >= LINK_LANE) {
+    return laneThrough(x1 + direction * Math.min(LINK_LANE, gap / 2))
+  }
+
+  if (gap >= 0) {
+    const entryX = x2 + direction * Math.min(LINK_LANE, toRect.width / 2)
+    return roundedPath([
+      [x1, y1],
+      [entryX, y1],
+      [entryX, isDownward ? toRect.y : toRect.y + toRect.height],
+    ])
+  }
+
+  const channelY = isDownward
+    ? fromRect.y + fromRect.height + 6
+    : fromRect.y - 6
+  return roundedPath([
+    [x1, y1],
+    [x1 + direction * LINK_LANE, y1],
+    [x1 + direction * LINK_LANE, channelY],
+    [x2 - direction * LINK_LANE, channelY],
+    [x2 - direction * LINK_LANE, y2],
+    [x2, y2],
+  ])
 }
