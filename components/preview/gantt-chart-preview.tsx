@@ -86,7 +86,8 @@ const INITIAL_DEPS: GanttDependency[] = [
 
 const WORKING_DAYS = [1, 2, 3, 4, 5]
 const HOLIDAYS = ["2027-01-26"]
-const HINT = "Drag a bar to move it, or drag its edges to resize."
+const HINT =
+  "Drag a bar to move it or its edges to resize it, or use the arrow keys in the task list."
 
 function describeChange(tasks: GanttTask[], change: GanttChange) {
   const task = tasks.find(({ id }) => id === change.taskId)

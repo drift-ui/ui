@@ -100,7 +100,7 @@ function estimateLabelWidth(label: string) {
 
 interface GanttDragPreview {
   taskId: string
-  label: string
+  mode: GanttDateDragMode | "progress"
   tasks: GanttTask[]
 }
 
@@ -500,7 +500,7 @@ function GanttChart({
         const progress = progressAt(dx)
         setDragPreview({
           taskId: task.id,
-          label: `${Math.round(progress * 100)}%`,
+          mode,
           tasks: tasks.map((t) => (t.id === task.id ? { ...t, progress } : t)),
         })
         return
@@ -515,7 +515,7 @@ function GanttChart({
       const dates = resolveDragDates(task, mode, deltaDays, calendar)
       setDragPreview({
         taskId: task.id,
-        label: formatDateRange(dates.start, dates.end),
+        mode,
         tasks: rescheduleTask(task.id, dates).tasks,
       })
     }
@@ -997,7 +997,15 @@ function GanttChart({
                 const isCritical = criticalIds.has(row.task.id)
                 const progressPct = Math.round(row.effectiveProgress * 100)
                 const isDragging = dragPreview?.taskId === row.task.id
-                const label = isDragging ? dragPreview.label : row.task.name
+                const dateRange = formatDateRange(
+                  row.effectiveStart,
+                  row.effectiveEnd
+                )
+                const dragLabel =
+                  dragPreview?.mode === "progress"
+                    ? `${progressPct}%`
+                    : dateRange
+                const label = isDragging ? dragLabel : row.task.name
                 const isLabelInside = estimateLabelWidth(label) <= rect.width
 
                 return (
@@ -1008,7 +1016,7 @@ function GanttChart({
                     data-summary={row.isSummary ? "true" : undefined}
                     data-critical={isCritical ? "true" : undefined}
                     data-dragging={isDragging ? "true" : undefined}
-                    title={`${row.task.name}: ${formatDateRange(row.effectiveStart, row.effectiveEnd)} (${progressPct}%)`}
+                    title={`${row.task.name}: ${dateRange} (${progressPct}%)`}
                     style={{
                       left: rect.x,
                       top: rect.y,

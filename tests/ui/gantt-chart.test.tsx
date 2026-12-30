@@ -270,6 +270,7 @@ describe("GanttChart", () => {
       )!
     const startLeft = bar("t1").style.left
     const dependentLeft = bar("t2").style.left
+    const transitiveLeft = bar("t3").style.left
 
     fireEvent.pointerDown(bar("t1"), { clientX: 100 })
     fireEvent.pointerMove(window, { clientX: 226 })
@@ -277,6 +278,7 @@ describe("GanttChart", () => {
     expect(bar("t1")).toHaveTextContent("Jan 11 to Jan 15")
     expect(bar("t1").style.left).not.toBe(startLeft)
     expect(bar("t2").style.left).not.toBe(dependentLeft)
+    expect(bar("t3").style.left).not.toBe(transitiveLeft)
     expect(onTasksChange).not.toHaveBeenCalled()
 
     fireEvent.pointerMove(window, { clientX: 100 })
@@ -286,7 +288,14 @@ describe("GanttChart", () => {
     fireEvent.pointerCancel(window)
     expect(bar("t1").style.left).toBe(startLeft)
     expect(bar("t2").style.left).toBe(dependentLeft)
+    expect(bar("t3").style.left).toBe(transitiveLeft)
     expect(onTasksChange).not.toHaveBeenCalled()
+
+    fireEvent.pointerDown(bar("t2"), { clientX: 300 })
+    fireEvent.pointerMove(window, { clientX: 174 })
+    expect(bar("t2")).toHaveTextContent("Jan 11 to Jan 15")
+    expect(bar("t2").style.left).toBe(dependentLeft)
+    fireEvent.pointerCancel(window)
 
     const progressHandle = bar("t1").querySelector<HTMLElement>(
       '[data-slot="gantt-progress-handle"]'
