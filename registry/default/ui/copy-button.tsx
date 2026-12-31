@@ -28,34 +28,24 @@ function CopyButton({
   const { copied, copy } = useCopyToClipboard()
   const [failed, setFailed] = React.useState(false)
   const failedTimerRef = React.useRef<ReturnType<typeof setTimeout>>(undefined)
-  const latestCopyRef = React.useRef(0)
   const hasLabel = React.Children.toArray(children).length > 0
 
-  React.useEffect(
-    () => () => {
-      latestCopyRef.current += 1
-      clearTimeout(failedTimerRef.current)
-    },
-    []
-  )
+  React.useEffect(() => () => clearTimeout(failedTimerRef.current), [])
 
   async function handleClick(event: React.MouseEvent<HTMLButtonElement>) {
     onClick?.(event)
     if (event.defaultPrevented) return
 
-    const attempt = ++latestCopyRef.current
     clearTimeout(failedTimerRef.current)
     setFailed(false)
     try {
       await copy(value)
     } catch (error) {
-      if (attempt === latestCopyRef.current) {
-        setFailed(true)
-        failedTimerRef.current = setTimeout(
-          () => setFailed(false),
-          ERROR_RESET_MS
-        )
-      }
+      setFailed(true)
+      failedTimerRef.current = setTimeout(
+        () => setFailed(false),
+        ERROR_RESET_MS
+      )
       onError?.(error)
       return
     }
