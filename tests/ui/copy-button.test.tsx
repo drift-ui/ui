@@ -141,6 +141,65 @@ describe("CopyButton", () => {
     )
   })
 
+  it("stays copied when an earlier write rejects after a later one succeeds", async () => {
+    const user = setup()
+    const error = new DOMException("Denied", "NotAllowedError")
+    let rejectFirst!: (reason: unknown) => void
+    const write = vi
+      .spyOn(navigator.clipboard, "writeText")
+      .mockReturnValueOnce(
+        new Promise<void>((_, reject) => {
+          rejectFirst = reject
+        })
+      )
+      .mockResolvedValueOnce(undefined)
+    const onCopy = vi.fn()
+    const onError = vi.fn()
+    render(<CopyButton value={COMMAND} onCopy={onCopy} onError={onError} />)
+
+    const button = screen.getByRole("button", { name: "Copy" })
+    await user.click(button)
+    await user.click(button)
+    expect(write).toHaveBeenCalledTimes(2)
+    await waitFor(() => expect(button).toHaveAttribute("data-state", "copied"))
+
+    await act(async () => {
+      rejectFirst(error)
+      await vi.advanceTimersByTimeAsync(0)
+    })
+
+    expect(onError).toHaveBeenCalledTimes(1)
+    expect(onError).toHaveBeenCalledWith(error)
+    expect(onCopy).toHaveBeenCalledTimes(1)
+    expect(button).toHaveAttribute("data-state", "copied")
+    expect(screen.getByText("Copied")).toHaveAttribute("aria-live", "polite")
+    expect(screen.queryByText("Copy failed")).not.toBeInTheDocument()
+  })
+
+  it("starts no timer when a write rejects after unmount", async () => {
+    const user = setup()
+    let rejectWrite!: (reason: unknown) => void
+    vi.spyOn(navigator.clipboard, "writeText").mockReturnValueOnce(
+      new Promise<void>((_, reject) => {
+        rejectWrite = reject
+      })
+    )
+    const onError = vi.fn()
+    const { unmount } = render(<CopyButton value={COMMAND} onError={onError} />)
+
+    await user.click(screen.getByRole("button", { name: "Copy" }))
+    unmount()
+    const timersAfterUnmount = vi.getTimerCount()
+
+    await act(async () => {
+      rejectWrite(new Error("no"))
+      await vi.advanceTimersByTimeAsync(0)
+    })
+
+    expect(onError).toHaveBeenCalledTimes(1)
+    expect(vi.getTimerCount()).toBe(timersAfterUnmount)
+  })
+
   it("skips copying when onClick prevents default", async () => {
     const user = setup()
     const write = vi.spyOn(navigator.clipboard, "writeText")
