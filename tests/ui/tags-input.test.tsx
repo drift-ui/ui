@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react"
+import { fireEvent, render, screen } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { describe, expect, it, vi } from "vitest"
 
@@ -129,6 +129,48 @@ describe("TagsInput", () => {
 
     expect(document.querySelector("[data-active]")).toHaveTextContent("b")
     expect(input).toHaveValue("draft")
+  })
+
+  it("ignores Enter, comma and Backspace while an IME is composing", () => {
+    const onKeyDown = vi.fn()
+    const onValueChange = vi.fn()
+    render(
+      <TagsInput
+        aria-label="Tags"
+        defaultValue={["billing", "canary"]}
+        onKeyDown={onKeyDown}
+        onValueChange={onValueChange}
+      />
+    )
+    const input = screen.getByLabelText("Tags")
+
+    // Empty draft with the caret at the start: Backspace and ArrowLeft would
+    // normally select or remove tags, but not while composing.
+    fireEvent.keyDown(input, { key: "Backspace", isComposing: true })
+    fireEvent.keyDown(input, { key: "Backspace", isComposing: true })
+    fireEvent.keyDown(input, { key: "ArrowLeft", isComposing: true })
+    expect(tagTexts()).toEqual(["billing", "canary"])
+    expect(document.querySelector("[data-active]")).toBeNull()
+
+    // The confirming Enter, a comma, and a Safari-style keyCode 229 Enter
+    // must not add the composing word.
+    fireEvent.change(input, { target: { value: "にほ" } })
+    fireEvent.keyDown(input, { key: "Enter", isComposing: true })
+    fireEvent.keyDown(input, { key: ",", isComposing: true })
+    fireEvent.keyDown(input, { key: "Enter", keyCode: 229 })
+    expect(tagTexts()).toEqual(["billing", "canary"])
+    expect(input).toHaveValue("にほ")
+    expect(onValueChange).not.toHaveBeenCalled()
+
+    // The caller's onKeyDown still runs for every key, composing or not.
+    expect(onKeyDown).toHaveBeenCalledTimes(6)
+
+    // Once composition is over, Enter adds the tag.
+    fireEvent.keyDown(input, { key: "Enter" })
+    expect(tagTexts()).toEqual(["billing", "canary", "にほ"])
+    expect(input).toHaveValue("")
+    expect(onValueChange).toHaveBeenCalledWith(["billing", "canary", "にほ"])
+    expect(onKeyDown).toHaveBeenCalledTimes(7)
   })
 
   it("reports changes and removes tags with the remove button", async () => {
