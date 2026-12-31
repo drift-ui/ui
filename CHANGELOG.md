@@ -19,7 +19,7 @@ Notable changes to drift-ui. The format follows [Keep a Changelog](https://keepa
 
 ### Added
 
-- `mention-textarea` draws mentions in color. Style them with `mentionClassName` (#221).
+- `mention-textarea` draws mentions in color, except while an IME is composing. Style them with `mentionClassName` (#221).
 - `cron-input` accepts `@yearly`, `@annually`, `@monthly`, `@weekly`, `@daily`, `@midnight` and `@hourly` (#189).
 - `cron-input` and `recurrence-editor` warn when a schedule has no matching dates, such as Feb 30 (#189, #191).
 - Docs: an introduction, an installation guide and a themes page (#204), plus an Expand button on the previews of large components.
