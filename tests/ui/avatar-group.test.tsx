@@ -60,4 +60,19 @@ describe("AvatarGroup", () => {
     expect(items[0]).toHaveTextContent("Tomás Ruiz")
     expect(items[1]).toHaveTextContent("Lea Becker")
   })
+
+  it("shows initials for emoji and CJK names", () => {
+    render(
+      <AvatarGroup aria-label="Mixed">
+        <AvatarGroupItem name="🦊 Fox" />
+        <AvatarGroupItem name="𠮷田 Aki" />
+        <AvatarGroupItem name="Ada Lovelace" />
+      </AvatarGroup>
+    )
+
+    const group = screen.getByRole("group", { name: "Mixed" })
+    expect(within(group).getByText("🦊F")).toBeInTheDocument()
+    expect(within(group).getByText("𠮷A")).toBeInTheDocument()
+    expect(within(group).getByText("AL")).toBeInTheDocument()
+  })
 })
