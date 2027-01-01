@@ -388,6 +388,28 @@
       ]
     },
     {
+      "name": "dock-layout",
+      "type": "registry:ui",
+      "title": "Dock Layout",
+      "description": "IDE-style split-and-tab dock layout with persistent portal hosts so moving panels never unmounts them, drop-zone splitting, keyboard resizing, maximize/restore, and JSON-serializable state.",
+      "dependencies": ["lucide-react"],
+      "registryDependencies": [
+        "utils",
+        "@drift-ui/use-controllable-state",
+        "@drift-ui/shape"
+      ],
+      "files": [
+        {
+          "path": "registry/default/ui/dock-layout.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/default/lib/dock-layout-utils.ts",
+          "type": "registry:lib"
+        }
+      ]
+    },
+    {
       "name": "duration-input",
       "type": "registry:ui",
       "title": "Duration Input",

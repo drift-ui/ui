@@ -1237,6 +1237,59 @@ export const COMPONENT_API: Record<string, ApiPart[]> = {
       rest: "<div>",
     },
   ],
+  "dock-layout": [
+    {
+      name: "DockLayout",
+      description:
+        "IDE-style split-and-tab workspace with a plain JSON-serializable layout tree. Open panels render via top-level React portals keyed by panel id so moving, splitting, reordering, or maximizing panels never unmounts them. Follows WAI-ARIA tabs and window splitter patterns, plus a keyboard-accessible tab actions menu.",
+      rest: "<div>",
+      props: [
+        {
+          name: "panels",
+          type: "Record<string, DockPanelDefinition>",
+          required: true,
+          description:
+            "Map of panel ids to { title, render, closable? } definitions.",
+        },
+        {
+          name: "layout",
+          type: "DockNode | null",
+          description: "Controlled JSON layout tree (split or group root).",
+        },
+        {
+          name: "defaultLayout",
+          type: "DockNode | null",
+          default: "null",
+          description: "Initial JSON layout tree when uncontrolled.",
+        },
+        {
+          name: "onLayoutChange",
+          type: "(layout: DockNode | null) => void",
+          description:
+            "Called with the normalized layout tree after splits, moves, resizes, reorders, or closes.",
+        },
+        {
+          name: "minPaneSize",
+          type: "number",
+          default: "10",
+          description:
+            "Minimum pane size percentage enforced while resizing splitters.",
+        },
+        {
+          name: "height",
+          type: "number | string",
+          default: "420",
+          description: "Container height for the dock workspace.",
+        },
+        {
+          name: "emptyContent",
+          type: "ReactNode",
+          default: '"No panels open"',
+          description: "Fallback shown when all closable panels are closed.",
+        },
+      ],
+    },
+  ],
   "duration-input": [
     {
       name: "DurationInput",

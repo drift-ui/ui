@@ -393,6 +393,40 @@ export function RevisionDiff({ before, after }: { before: string; after: string 
   )
 }`,
   },
+  "dock-layout": {
+    notes:
+      "IDE-style dockable workspace whose layout prop is a plain JSON tree of row/column splits and tab groups (safe to persist in localStorage or saved-views). Open panels render via top-level React portals into persistent detached host elements keyed by panel id so moving, splitting, reordering, or maximizing a panel never unmounts it or loses editor state/cursor/scroll. Supports controlled (layout + onLayoutChange) and uncontrolled (defaultLayout) state, edge drop zones (left/right/top/bottom split, center join, tab reorder), pointer and keyboard window-splitter resizing (minPaneSize), double-click maximize/restore, Ctrl+Tab tab cycling, F6 group cycling, and a keyboard-accessible tab menu ('Split right/down/left/up', 'Move to group', 'Maximize/Restore', 'Close'). Pure tree operations live in @/lib/dock-layout-utils.",
+    example: `"use client"
+
+import { useState } from "react"
+import { DockLayout, type DockNode } from "@/components/ui/dock-layout"
+
+const initial: DockNode = {
+  type: "split",
+  id: "root",
+  direction: "row",
+  sizes: [30, 70],
+  children: [
+    { type: "group", id: "left", tabs: ["schema"], activeTab: "schema" },
+    { type: "group", id: "right", tabs: ["editor", "results"], activeTab: "editor" },
+  ],
+}
+
+export function Example() {
+  const [layout, setLayout] = useState<DockNode | null>(initial)
+  return (
+    <DockLayout
+      layout={layout}
+      onLayoutChange={setLayout}
+      panels={{
+        schema: { title: "Schema", closable: false, render: () => <div>Schema</div> },
+        editor: { title: "query.sql", render: () => <textarea /> },
+        results: { title: "Results", render: () => <div>Results</div> },
+      }}
+    />
+  )
+}`,
+  },
   "duration-input": {
     notes:
       "Segmented editor for durations and time intervals stored as milliseconds. value and onValueChange take number | null. units (default ['h', 'm', 's']) configures visible segments from ['w', 'd', 'h', 'm', 's', 'ms']. Accepts typed shorthand (entering 90 in minutes or 90m normalizes to 1h 30m), unit jump keys (h, m, s, d), and pasting duration strings or ISO 8601 durations (PT1H30M). Segments auto-advance after two digits, so values of 100 or more need the unit key (120h). A pasted bare number uses the focused segment's unit, and pasted values round to the smallest visible unit. Arrow keys step values, Home/End set segment boundaries, and Backspace clears.",
