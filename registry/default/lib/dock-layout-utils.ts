@@ -37,10 +37,6 @@ export function normalizeSizes(sizes: number[], count: number): number[] {
   const maxVal = Math.max(...safe)
   const scaled = safe.map((v) => v / maxVal)
   const total = scaled.reduce((acc, v) => acc + v, 0)
-  if (!Number.isFinite(total) || total <= 0) {
-    const equal = 100 / count
-    return Array.from({ length: count }, () => equal)
-  }
 
   const normalized = scaled.map((v) => (v / total) * 100)
   const rounded = normalized.map((v) => Math.round(v * 100) / 100)

@@ -222,6 +222,28 @@ describe("DockLayout", () => {
     expect(screen.queryByRole("menu")).not.toBeInTheDocument()
     expect(notesMenuTrigger).toHaveFocus()
 
+    // Clicking trigger while open toggles menu closed; outside pointerdown closes; Tab/blur closes
+    await user.click(notesMenuTrigger)
+    expect(screen.getByRole("menu")).toBeInTheDocument()
+    await user.click(notesMenuTrigger)
+    expect(screen.queryByRole("menu")).not.toBeInTheDocument()
+
+    await user.click(notesMenuTrigger)
+    expect(screen.getByRole("menu")).toBeInTheDocument()
+    fireEvent.pointerDown(document.body)
+    expect(screen.queryByRole("menu")).not.toBeInTheDocument()
+
+    await user.click(notesMenuTrigger)
+    expect(screen.getByRole("menu")).toBeInTheDocument()
+    await user.tab()
+    expect(screen.queryByRole("menu")).not.toBeInTheDocument()
+
+    // Focus leaving menu programmatically closes it
+    await user.click(notesMenuTrigger)
+    const menuEl = screen.getByRole("menu")
+    fireEvent.blur(menuEl, { relatedTarget: editorTab })
+    expect(screen.queryByRole("menu")).not.toBeInTheDocument()
+
     // Maximize via menu item and close via menu item
     await user.click(
       screen.getByRole("button", { name: "Tab actions for Notes" })
@@ -294,6 +316,7 @@ describe("DockLayout", () => {
     render(<Harness onLayoutChange={onLayoutChange} />)
 
     const notesTab = screen.getByRole("tab", { name: "Notes" })
+    const editorTab = screen.getByRole("tab", { name: "Editor" })
     const resultsGroup = document.querySelector<HTMLElement>(
       '[data-slot="dock-group"][data-group-id="g2"]'
     )!
@@ -320,25 +343,87 @@ describe("DockLayout", () => {
       effectAllowed: "",
     }
 
-    const dragStart = createEvent.dragStart(notesTab)
-    Object.defineProperty(dragStart, "dataTransfer", { value: dataTransfer })
-    fireEvent(notesTab, dragStart)
+    // Drag-and-drop reorder within group: drop Notes onto Editor tab
+    const reorderStart = createEvent.dragStart(notesTab)
+    Object.defineProperty(reorderStart, "dataTransfer", { value: dataTransfer })
+    fireEvent(notesTab, reorderStart)
 
+    const reorderOver = createEvent.dragOver(editorTab)
+    Object.defineProperty(reorderOver, "dataTransfer", { value: dataTransfer })
+    fireEvent(editorTab, reorderOver)
+
+    const reorderDrop = createEvent.drop(editorTab)
+    Object.defineProperty(reorderDrop, "dataTransfer", { value: dataTransfer })
+    fireEvent(editorTab, reorderDrop)
+
+    const afterReorder = onLayoutChange.mock.calls.at(-1)?.[0] as DockNode
+    expect(afterReorder.type).toBe("split")
+    if (afterReorder.type === "split") {
+      const g1 = afterReorder.children[0]!
+      expect(g1.type).toBe("group")
+      if (g1.type === "group") {
+        expect(g1.tabs).toEqual(["notes", "editor"])
+      }
+    }
+
+    // Dropping an unknown panel id on a group is safely ignored
+    const invalidDrop = createEvent.drop(resultsGroup)
+    Object.defineProperty(invalidDrop, "dataTransfer", {
+      value: { getData: () => "unknown-panel" },
+    })
+    const callsBeforeInvalid = onLayoutChange.mock.calls.length
+    fireEvent(resultsGroup, invalidDrop)
+    expect(onLayoutChange.mock.calls.length).toBe(callsBeforeInvalid)
+
+    // Drag over with no active drag is a no-op
+    fireEvent.dragOver(resultsGroup)
+    expect(
+      document.querySelector('[data-slot="dock-drop-indicator"]')
+    ).not.toBeInTheDocument()
+
+    // Drag start + hover all zones (center, left, top, bottom, right) + dragLeave + dragEnd
+    const movedNotesTab = screen.getByRole("tab", { name: "Notes" })
+    const dragStart = createEvent.dragStart(movedNotesTab)
+    Object.defineProperty(dragStart, "dataTransfer", { value: dataTransfer })
+    fireEvent(movedNotesTab, dragStart)
+
+    const hoverZones = [
+      { x: 100, y: 100, expected: "center" },
+      { x: 5, y: 100, expected: "left" },
+      { x: 100, y: 5, expected: "top" },
+      { x: 100, y: 195, expected: "bottom" },
+      { x: 195, y: 100, expected: "right" },
+    ]
+    for (const { x, y, expected } of hoverZones) {
+      const over = createEvent.dragOver(resultsGroup)
+      Object.defineProperty(over, "dataTransfer", { value: dataTransfer })
+      Object.defineProperty(over, "clientX", { value: x })
+      Object.defineProperty(over, "clientY", { value: y })
+      fireEvent(resultsGroup, over)
+      expect(
+        document.querySelector('[data-slot="dock-drop-indicator"]')
+      ).toHaveAttribute("data-zone", expected)
+    }
+
+    fireEvent.dragLeave(resultsGroup, { relatedTarget: document.body })
+    expect(
+      document.querySelector('[data-slot="dock-drop-indicator"]')
+    ).not.toBeInTheDocument()
+
+    // Re-enter right zone and drop to split
     const dragOver = createEvent.dragOver(resultsGroup)
     Object.defineProperty(dragOver, "dataTransfer", { value: dataTransfer })
     Object.defineProperty(dragOver, "clientX", { value: 195 })
     Object.defineProperty(dragOver, "clientY", { value: 100 })
     fireEvent(resultsGroup, dragOver)
 
-    expect(
-      document.querySelector('[data-slot="dock-drop-indicator"]')
-    ).toHaveAttribute("data-zone", "right")
-
     const drop = createEvent.drop(resultsGroup)
     Object.defineProperty(drop, "dataTransfer", { value: dataTransfer })
     Object.defineProperty(drop, "clientX", { value: 195 })
     Object.defineProperty(drop, "clientY", { value: 100 })
     fireEvent(resultsGroup, drop)
+
+    fireEvent.dragEnd(movedNotesTab)
 
     const lastAfterDrop = onLayoutChange.mock.calls.at(-1)?.[0] as DockNode
     expect(lastAfterDrop.type).toBe("split")
@@ -351,11 +436,42 @@ describe("DockLayout", () => {
       }
     }
 
+    // Center drop merges Notes into Results group
+    const notesTabAfterSplit = screen.getByRole("tab", { name: "Notes" })
+    const centerStart = createEvent.dragStart(notesTabAfterSplit)
+    Object.defineProperty(centerStart, "dataTransfer", { value: dataTransfer })
+    fireEvent(notesTabAfterSplit, centerStart)
+    const centerDrop = createEvent.drop(resultsGroup)
+    Object.defineProperty(centerDrop, "dataTransfer", { value: dataTransfer })
+    Object.defineProperty(centerDrop, "clientX", { value: 100 })
+    Object.defineProperty(centerDrop, "clientY", { value: 100 })
+    fireEvent(resultsGroup, centerDrop)
+    const mergedAfterCenter = onLayoutChange.mock.calls.at(-1)?.[0] as DockNode
+    expect(mergedAfterCenter.type).toBe("split")
+    if (mergedAfterCenter.type === "split") {
+      expect(mergedAfterCenter.children).toHaveLength(2)
+    }
+
     // Pointer resize splitter: verify NEW call with updated split sizes
     const callsBeforeResize = onLayoutChange.mock.calls.length
     const splitter = document.querySelector<HTMLElement>(
       '[data-slot="dock-resizer"]'
     )!
+    // Zero-size split rect is safely ignored
+    vi.spyOn(splitter.parentElement!, "getBoundingClientRect").mockReturnValue({
+      left: 0,
+      top: 0,
+      width: 0,
+      height: 0,
+      right: 0,
+      bottom: 0,
+      x: 0,
+      y: 0,
+      toJSON: () => {},
+    } as DOMRect)
+    fireEvent.pointerDown(splitter, { clientX: 200 })
+    expect(onLayoutChange.mock.calls.length).toBe(callsBeforeResize)
+
     vi.spyOn(splitter.parentElement!, "getBoundingClientRect").mockReturnValue({
       left: 0,
       top: 0,
@@ -376,6 +492,116 @@ describe("DockLayout", () => {
     if (resized.type === "split") {
       expect(resized.sizes[0]).toBeGreaterThan(33)
     }
+  })
+
+  it("supports vertical column splitter resize, dynamic panel sync, non-string titles, and missing panels", async () => {
+    const user = userEvent.setup()
+    const onLayoutChange = vi.fn()
+
+    function ColumnHarness() {
+      const [layout, setLayout] = React.useState<DockNode | null>({
+        type: "split",
+        id: "col-root",
+        direction: "column",
+        sizes: [50, 50],
+        children: [
+          {
+            type: "group",
+            id: "top",
+            tabs: ["topPanel", "missingPanel"],
+            activeTab: "topPanel",
+          },
+          {
+            type: "group",
+            id: "bottom",
+            tabs: ["bottomPanel"],
+            activeTab: "bottomPanel",
+          },
+        ],
+      })
+      const [extraOpen, setExtraOpen] = React.useState(false)
+      return (
+        <div>
+          <button
+            type="button"
+            onClick={() => {
+              setExtraOpen(true)
+              setLayout({
+                type: "group",
+                id: "top",
+                tabs: ["topPanel", "extraPanel"],
+                activeTab: "extraPanel",
+              })
+            }}
+          >
+            Add extra
+          </button>
+          <DockLayout
+            layout={layout}
+            onLayoutChange={(next) => {
+              setLayout(next)
+              onLayoutChange(next)
+            }}
+            panels={{
+              topPanel: {
+                title: <span>Top JSX</span>,
+                render: () => <div>Top body</div>,
+              },
+              bottomPanel: {
+                title: "Bottom",
+                render: () => <div>Bottom body</div>,
+              },
+              ...(extraOpen
+                ? {
+                    extraPanel: {
+                      title: "Extra",
+                      render: () => <div>Extra body</div>,
+                    },
+                  }
+                : {}),
+            }}
+          />
+        </div>
+      )
+    }
+
+    render(<ColumnHarness />)
+    expect(screen.getByText("Top body")).toBeInTheDocument()
+    expect(
+      screen.getByRole("button", { name: "Tab actions for topPanel" })
+    ).toBeInTheDocument()
+
+    const splitter = screen.getByRole("separator", { name: "Resize rows" })
+    expect(splitter).toHaveAttribute("aria-orientation", "horizontal")
+    splitter.focus()
+    await user.keyboard("{ArrowDown}")
+    expect(splitter).toHaveAttribute("aria-valuenow", "52")
+    await user.keyboard("{ArrowUp}")
+    expect(splitter).toHaveAttribute("aria-valuenow", "50")
+
+    vi.spyOn(splitter.parentElement!, "getBoundingClientRect").mockReturnValue({
+      left: 0,
+      top: 0,
+      width: 300,
+      height: 400,
+      right: 300,
+      bottom: 400,
+      x: 0,
+      y: 0,
+      toJSON: () => {},
+    } as DOMRect)
+    fireEvent.pointerDown(splitter, { clientY: 200 })
+    fireEvent.pointerMove(window, { clientY: 240 })
+    fireEvent.pointerUp(window)
+    const afterDrag = onLayoutChange.mock.calls.at(-1)?.[0] as DockNode
+    expect(afterDrag.type).toBe("split")
+    if (afterDrag.type === "split") {
+      expect(afterDrag.sizes[0]).toBe(60)
+    }
+
+    // Dynamically adding a new panel allocates a host and renders its content
+    await user.click(screen.getByRole("button", { name: "Add extra" }))
+    expect(screen.getByText("Extra body")).toBeInTheDocument()
   })
 
   it("handles prototype-named panel IDs safely via Map hosts", () => {

@@ -15,18 +15,37 @@ describe("DockLayout previews", () => {
     expect(screen.getByRole("tab", { name: "Results" })).toBeInTheDocument()
 
     const editor = screen.getByRole("textbox", { name: "SQL query editor" })
+    const initialSql = (editor as HTMLTextAreaElement).value
     await user.type(editor, " -- edited")
     await user.click(screen.getByRole("tab", { name: "Notes" }))
     const notes = screen.getByRole("textbox", { name: "Notes" })
+    const initialNotes = (notes as HTMLTextAreaElement).value
     await user.type(notes, " updated")
 
-    // Maximize then Reset layout must clear maximized state too
+    // Switch away and back to confirm both textarea values persist
+    await user.click(screen.getByRole("tab", { name: "query.sql" }))
+    expect(
+      screen.getByRole("textbox", { name: "SQL query editor" })
+    ).toHaveValue(`${initialSql} -- edited`)
+    await user.click(screen.getByRole("tab", { name: "Notes" }))
+    expect(screen.getByRole("textbox", { name: "Notes" })).toHaveValue(
+      `${initialNotes} updated`
+    )
+
+    // Switch back to query.sql, close it, and maximize another group
+    await user.click(screen.getByRole("tab", { name: "query.sql" }))
+    await user.click(screen.getByRole("button", { name: "Close query.sql" }))
+    expect(
+      screen.queryByRole("tab", { name: "query.sql" })
+    ).not.toBeInTheDocument()
+
     const maxButtons = screen.getAllByRole("button", { name: "Maximize panel" })
     await user.click(maxButtons[0]!)
     expect(
       document.querySelector('[data-slot="dock-group"][data-maximized="true"]')
     ).toBeInTheDocument()
 
+    // Reset layout must clear maximized state and restore the closed tab
     await user.click(screen.getByRole("button", { name: "Reset layout" }))
     expect(
       document.querySelector('[data-slot="dock-group"][data-maximized="true"]')

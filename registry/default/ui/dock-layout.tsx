@@ -476,6 +476,8 @@ function DockLayout({
     } else if (e.key === "End") {
       e.preventDefault()
       items[items.length - 1]!.focus()
+    } else if (e.key === "Tab") {
+      setMenuState(null)
     }
   }
 
@@ -695,6 +697,20 @@ function DockLayout({
                   role="menu"
                   data-slot="dock-tab-menu"
                   onKeyDown={handleMenuKeyDown}
+                  onBlur={(e) => {
+                    const nextFocus = e.relatedTarget as HTMLElement | null
+                    if (
+                      nextFocus &&
+                      (e.currentTarget.contains(nextFocus) ||
+                        nextFocus ===
+                          e.currentTarget.parentElement?.querySelector(
+                            'button[data-slot="dock-tab-menu"]'
+                          ))
+                    ) {
+                      return
+                    }
+                    setMenuState(null)
+                  }}
                   className="absolute top-full right-0 z-50 mt-0.5 min-w-36 rounded-md border border-border bg-popover p-1 text-xs text-popover-foreground shadow-md"
                 >
                   {(
