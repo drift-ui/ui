@@ -448,6 +448,16 @@ describe("DockLayout", () => {
     fireEvent(resultsGroup, centerDrop)
     const mergedAfterCenter = onLayoutChange.mock.calls.at(-1)?.[0] as DockNode
     expect(mergedAfterCenter.type).toBe("split")
+    expect(mergedAfterCenter).toMatchObject({
+      type: "split",
+      children: expect.arrayContaining([
+        expect.objectContaining({
+          type: "group",
+          id: "g2",
+          tabs: ["results", "notes"],
+        }),
+      ]),
+    })
     if (mergedAfterCenter.type === "split") {
       expect(mergedAfterCenter.children).toHaveLength(2)
     }
@@ -470,6 +480,8 @@ describe("DockLayout", () => {
       toJSON: () => {},
     } as DOMRect)
     fireEvent.pointerDown(splitter, { clientX: 200 })
+    fireEvent.pointerMove(window, { clientX: 240 })
+    fireEvent.pointerUp(window)
     expect(onLayoutChange.mock.calls.length).toBe(callsBeforeResize)
 
     vi.spyOn(splitter.parentElement!, "getBoundingClientRect").mockReturnValue({
@@ -567,6 +579,10 @@ describe("DockLayout", () => {
 
     render(<ColumnHarness />)
     expect(screen.getByText("Top body")).toBeInTheDocument()
+    expect(screen.getByRole("tab", { name: "Top JSX" })).toBeInTheDocument()
+    expect(
+      screen.queryByRole("tab", { name: "missingPanel" })
+    ).not.toBeInTheDocument()
     expect(
       screen.getByRole("button", { name: "Tab actions for topPanel" })
     ).toBeInTheDocument()

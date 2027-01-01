@@ -238,12 +238,13 @@ describe("dock-layout-utils", () => {
       ],
     }
     const nestedResized = resizeSplit(nested, "inner", 0, 30, 10)
-    if (
+    expect(nestedResized?.type).toBe("split")
+    expect(
       nestedResized?.type === "split" &&
-      nestedResized.children[1]?.type === "split"
-    ) {
-      expect(nestedResized.children[1].sizes).toEqual([30, 70])
-    }
+        nestedResized.children[1]?.type === "split"
+        ? nestedResized.children[1].sizes
+        : null
+    ).toEqual([30, 70])
 
     expect(resizeSplit(SAMPLE, "root", 99, 50)).toEqual(SAMPLE)
     expect(resizeSplit(null, "root", 0, 50)).toBeNull()
