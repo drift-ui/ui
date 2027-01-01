@@ -31,13 +31,17 @@ const SAMPLE: DockNode = {
 }
 
 describe("dock-layout-utils", () => {
-  it("normalizes sizes to sum to 100 and collapses invalid/nested splits", () => {
+  it("normalizes sizes safely (including huge finite values) and flattens splits", () => {
     expect(normalizeSizes([], 0)).toEqual([])
     expect(normalizeSizes([50], 1)).toEqual([100])
+    expect(normalizeSizes([1e308, 1e308], 2)).toEqual([50, 50])
     const s = normalizeSizes([1, 1, 1], 3)
     expect(s.reduce((acc, v) => acc + v, 0)).toBeCloseTo(100, 2)
 
-    // Unwraps single-child split & removes empty group
+    // Invalid/non-positive sizes fall back to equal shares
+    expect(normalizeSizes([0, -5], 2)).toEqual([50, 50])
+
+    // Unwraps single-child split, removes empty group, and enforces global tab uniqueness
     const single = normalizeDockLayout({
       type: "split",
       id: "s1",
@@ -46,6 +50,7 @@ describe("dock-layout-utils", () => {
       children: [
         { type: "group", id: "empty", tabs: [] },
         { type: "group", id: "only", tabs: ["x", "x"], activeTab: "missing" },
+        { type: "group", id: "dup", tabs: ["x"] },
       ],
     })
     expect(single).toEqual({
@@ -93,23 +98,28 @@ describe("dock-layout-utils", () => {
 
     const activated = activateTab(SAMPLE, "b")
     expect(findGroupById(activated, "g1")?.activeTab).toBe("b")
+    expect(activateTab(null, "a")).toBeNull()
 
     const reordered = reorderTabInGroup(SAMPLE, "g1", 0, 1)
     expect(findGroupById(reordered, "g1")?.tabs).toEqual(["b", "a"])
     expect(reorderTabInGroup(SAMPLE, "g1", 0, 5)).toEqual(SAMPLE)
+    expect(reorderTabInGroup(null, "g1", 0, 1)).toBeNull()
 
     // Move sole tab of g2 into g1 -> unwraps root split to just g1
     const merged = moveTabToGroup(SAMPLE, "c", "g1", 1)
     expect(merged?.type).toBe("group")
-    if (merged?.type === "group") {
-      expect(merged.tabs).toEqual(["a", "c", "b"])
-      expect(merged.activeTab).toBe("c")
-    }
+    expect(merged).toEqual({
+      type: "group",
+      id: "g1",
+      tabs: ["a", "c", "b"],
+      activeTab: "c",
+    })
 
     // Move within same group reorders
     const movedWithin = moveTabToGroup(SAMPLE, "a", "g1", 1)
     expect(findGroupById(movedWithin, "g1")?.tabs).toEqual(["b", "a"])
     expect(moveTabToGroup(SAMPLE, "a", "missing")).toEqual(SAMPLE)
+    expect(moveTabToGroup(null, "a", "g1")).toBeNull()
 
     // Split g2 right with b (flattens into 3-child row split)
     const splitRight = splitGroupWithTab(SAMPLE, "g2", "b", "right", "g3", "s3")
@@ -132,6 +142,21 @@ describe("dock-layout-utils", () => {
       }
     }
 
+    // Default generated IDs avoid collisions with existing tree IDs
+    const colliding: DockNode = {
+      type: "split",
+      id: "split-1",
+      direction: "row",
+      sizes: [50, 50],
+      children: [
+        { type: "group", id: "group-1", tabs: ["a", "b"], activeTab: "a" },
+        { type: "group", id: "group-2", tabs: ["c"], activeTab: "c" },
+      ],
+    }
+    const afterSplit = splitGroupWithTab(colliding, "group-2", "b", "bottom")
+    const groupIds = listGroups(afterSplit).map((g) => g.id)
+    expect(new Set(groupIds).size).toBe(3)
+
     // No-op splitting single-tab group with itself
     const solo: DockNode = {
       type: "group",
@@ -140,27 +165,38 @@ describe("dock-layout-utils", () => {
       activeTab: "x",
     }
     expect(splitGroupWithTab(solo, "solo", "x", "left")).toEqual(solo)
+    expect(splitGroupWithTab(SAMPLE, "missing", "a", "left")).toEqual(SAMPLE)
+    expect(splitGroupWithTab(null, "g1", "a", "left")).toBeNull()
 
     // Close sole tab in g2 -> unwraps split to g1
     const afterClose = closeTab(SAMPLE, "c")
     expect(afterClose?.type).toBe("group")
     expect(closeTab(solo, "x")).toBeNull()
+    expect(closeTab(null, "x")).toBeNull()
   })
 
   it("resizes split handles respecting minSize and preserving sum=100", () => {
     const resized = resizeSplit(SAMPLE, "root", 0, 25, 10)
-    if (resized?.type === "split") {
-      expect(resized.sizes).toEqual([25, 75])
-    }
+    expect(resized).toMatchObject({
+      type: "split",
+      id: "root",
+      direction: "row",
+      sizes: [25, 75],
+    })
+
     const clamped = resizeSplit(SAMPLE, "root", 0, 2, 15)
-    if (clamped?.type === "split") {
-      expect(clamped.sizes).toEqual([15, 85])
-    }
+    expect(clamped).toMatchObject({
+      type: "split",
+      id: "root",
+      direction: "row",
+      sizes: [15, 85],
+    })
+
     expect(resizeSplit(SAMPLE, "root", 99, 50)).toEqual(SAMPLE)
     expect(resizeSplit(null, "root", 0, 50)).toBeNull()
   })
 
-  it("detects edge and center drop zones and cycles groups/tabs", () => {
+  it("detects edge and center drop zones and cycles 3+ groups/tabs both directions", () => {
     const rect = { left: 0, top: 0, width: 200, height: 100 }
     expect(detectDropZone(rect, 100, 50)).toBe("center")
     expect(detectDropZone(rect, 10, 50)).toBe("left")
@@ -171,14 +207,26 @@ describe("dock-layout-utils", () => {
       "center"
     )
 
-    expect(cycleGroupId(SAMPLE, "g1")).toBe("g2")
-    expect(cycleGroupId(SAMPLE, "g1", true)).toBe("g2")
-    expect(cycleGroupId(SAMPLE, null)).toBe("g1")
+    const threeGroups: DockNode = {
+      type: "split",
+      id: "root",
+      direction: "row",
+      sizes: [34, 33, 33],
+      children: [
+        { type: "group", id: "g1", tabs: ["t1", "t2", "t3"], activeTab: "t1" },
+        { type: "group", id: "g2", tabs: ["t4"], activeTab: "t4" },
+        { type: "group", id: "g3", tabs: ["t5"], activeTab: "t5" },
+      ],
+    }
+
+    expect(cycleGroupId(threeGroups, "g1")).toBe("g2")
+    expect(cycleGroupId(threeGroups, "g1", true)).toBe("g3")
+    expect(cycleGroupId(threeGroups, null)).toBe("g1")
     expect(cycleGroupId(null, null)).toBeNull()
 
-    const g1 = findGroupById(SAMPLE, "g1")!
-    expect(cycleTabInGroup(g1)).toBe("b")
-    expect(cycleTabInGroup(g1, true)).toBe("b")
+    const g1 = findGroupById(threeGroups, "g1")!
+    expect(cycleTabInGroup(g1)).toBe("t2")
+    expect(cycleTabInGroup(g1, true)).toBe("t3")
     expect(cycleTabInGroup({ type: "group", id: "e", tabs: [] })).toBeNull()
   })
 })

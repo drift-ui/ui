@@ -1241,7 +1241,7 @@ export const COMPONENT_API: Record<string, ApiPart[]> = {
     {
       name: "DockLayout",
       description:
-        "IDE-style split-and-tab workspace with a plain JSON-serializable layout tree. Open panels render via top-level React portals keyed by panel id so moving, splitting, reordering, or maximizing panels never unmounts them. Follows WAI-ARIA tabs and window splitter patterns, plus a keyboard-accessible tab actions menu.",
+        "IDE-style split-and-tab workspace with a plain JSON-serializable layout tree. Open panels render via top-level React portals keyed by panel id so moving, splitting, reordering, or maximizing panels never unmounts them. Follows WAI-ARIA tabs, window splitter, and menu patterns (ArrowUp/ArrowDown/Home/End roving menu focus, Escape and activation restoring trigger focus).",
       rest: "<div>",
       props: [
         {
@@ -1285,7 +1285,8 @@ export const COMPONENT_API: Record<string, ApiPart[]> = {
           name: "emptyContent",
           type: "ReactNode",
           default: '"No panels open"',
-          description: "Fallback shown when all closable panels are closed.",
+          description:
+            "Fallback shown when no tabs remain and the normalized layout is null.",
         },
       ],
     },

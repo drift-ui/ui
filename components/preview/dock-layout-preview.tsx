@@ -64,6 +64,7 @@ function NotesPanel() {
 
 export function DockLayoutPreview() {
   const [layout, setLayout] = React.useState<DockNode | null>(INITIAL_LAYOUT)
+  const [resetKey, setResetKey] = React.useState(0)
 
   const panels = React.useMemo(
     () => ({
@@ -106,6 +107,7 @@ export function DockLayoutPreview() {
   return (
     <div className="flex w-full max-w-3xl flex-col gap-2">
       <DockLayout
+        key={resetKey}
         layout={layout}
         onLayoutChange={setLayout}
         panels={panels}
@@ -118,7 +120,10 @@ export function DockLayoutPreview() {
         </span>
         <button
           type="button"
-          onClick={() => setLayout(INITIAL_LAYOUT)}
+          onClick={() => {
+            setLayout(INITIAL_LAYOUT)
+            setResetKey((k) => k + 1)
+          }}
           className="rounded-sm px-2 py-0.5 font-medium text-foreground hover:bg-muted"
         >
           Reset layout

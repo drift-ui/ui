@@ -62,8 +62,12 @@ export const COMPONENT_KEYBOARD: Record<string, KeyBinding[]> = {
       action: "Move focus to the next or previous group (Shift)",
     },
     {
-      keys: ARROWS,
-      action: "Resize focused splitter handle (Shift for larger step)",
+      keys: LEFT_RIGHT,
+      action: "Resize focused vertical splitter (Shift for larger step)",
+    },
+    {
+      keys: UP_DOWN,
+      action: "Resize focused horizontal splitter (Shift for larger step)",
     },
     { keys: ["Escape"], action: "Close an open tab actions menu" },
   ],

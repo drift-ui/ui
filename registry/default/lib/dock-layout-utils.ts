@@ -34,33 +34,65 @@ export function normalizeSizes(sizes: number[], count: number): number[] {
     const val = sizes[idx]
     return typeof val === "number" && Number.isFinite(val) && val > 0 ? val : 1
   })
-  const total = safe.reduce((acc, v) => acc + v, 0)
-  if (total <= 0) {
+  const maxVal = Math.max(...safe)
+  const scaled = safe.map((v) => v / maxVal)
+  const total = scaled.reduce((acc, v) => acc + v, 0)
+  if (!Number.isFinite(total) || total <= 0) {
     const equal = 100 / count
     return Array.from({ length: count }, () => equal)
   }
 
-  const normalized = safe.map((v) => (v / total) * 100)
+  const normalized = scaled.map((v) => (v / total) * 100)
   const rounded = normalized.map((v) => Math.round(v * 100) / 100)
   const sumExceptLast = rounded.slice(0, -1).reduce((acc, v) => acc + v, 0)
   rounded[count - 1] = Math.round((100 - sumExceptLast) * 100) / 100
   return rounded
 }
 
-export function normalizeDockLayout(root: DockNode | null): DockNode | null {
+function collectNodeIds(
+  root: DockNode | null,
+  out = new Set<string>()
+): Set<string> {
+  if (!root) return out
+  out.add(root.id)
+  if (root.type === "split") {
+    for (const child of root.children) collectNodeIds(child, out)
+  }
+  return out
+}
+
+function uniqueDockId(prefix: string, existingIds: Set<string>): string {
+  let candidate = createDockId(prefix)
+  while (existingIds.has(candidate)) {
+    candidate = createDockId(prefix)
+  }
+  existingIds.add(candidate)
+  return candidate
+}
+
+function normalizeNode(
+  root: DockNode | null,
+  seenTabs: Set<string>
+): DockNode | null {
   if (!root) return null
 
   if (root.type === "group") {
-    const dedupedTabs = Array.from(new Set(root.tabs))
-    if (dedupedTabs.length === 0) return null
+    const uniqueTabs: string[] = []
+    for (const tab of root.tabs) {
+      if (!seenTabs.has(tab)) {
+        seenTabs.add(tab)
+        uniqueTabs.push(tab)
+      }
+    }
+    if (uniqueTabs.length === 0) return null
     const activeTab =
-      root.activeTab && dedupedTabs.includes(root.activeTab)
+      root.activeTab && uniqueTabs.includes(root.activeTab)
         ? root.activeTab
-        : dedupedTabs[0]!
+        : uniqueTabs[0]!
     return {
       type: "group",
       id: root.id,
-      tabs: dedupedTabs,
+      tabs: uniqueTabs,
       activeTab,
     }
   }
@@ -71,7 +103,7 @@ export function normalizeDockLayout(root: DockNode | null): DockNode | null {
   const flattenedSizes: number[] = []
 
   for (let i = 0; i < root.children.length; i++) {
-    const child = normalizeDockLayout(root.children[i]!)
+    const child = normalizeNode(root.children[i]!, seenTabs)
     if (!child) continue
     const weight = rawSizes[i]!
 
@@ -97,6 +129,10 @@ export function normalizeDockLayout(root: DockNode | null): DockNode | null {
     children: flattenedChildren,
     sizes: normalizeSizes(flattenedSizes, flattenedChildren.length),
   }
+}
+
+export function normalizeDockLayout(root: DockNode | null): DockNode | null {
+  return normalizeNode(root, new Set<string>())
 }
 
 export function findGroupById(
@@ -275,8 +311,8 @@ export function splitGroupWithTab(
   targetGroupId: string,
   panelId: string,
   zone: Exclude<DockDropZone, "center">,
-  newGroupId: string = createDockId("group"),
-  newSplitId: string = createDockId("split")
+  newGroupId?: string,
+  newSplitId?: string
 ): DockNode | null {
   if (!root) return null
   const target = findGroupById(root, targetGroupId)
@@ -287,13 +323,17 @@ export function splitGroupWithTab(
     return normalizeDockLayout(root)
   }
 
+  const existingIds = collectNodeIds(root)
+  const resolvedGroupId = newGroupId ?? uniqueDockId("group", existingIds)
+  const resolvedSplitId = newSplitId ?? uniqueDockId("split", existingIds)
+
   const direction: DockDirection =
     zone === "left" || zone === "right" ? "row" : "column"
   const insertBefore = zone === "left" || zone === "top"
 
   const newGroup: DockGroupNode = {
     type: "group",
-    id: newGroupId,
+    id: resolvedGroupId,
     tabs: [panelId],
     activeTab: panelId,
   }
@@ -318,7 +358,7 @@ export function splitGroupWithTab(
         : [cleanedGroup, newGroup]
       return {
         type: "split",
-        id: newSplitId,
+        id: resolvedSplitId,
         direction,
         children,
         sizes: [50, 50],

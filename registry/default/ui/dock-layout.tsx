@@ -16,6 +16,7 @@ import {
   cycleGroupId,
   cycleTabInGroup,
   detectDropZone,
+  findGroupContainingTab,
   listAllTabs,
   listGroups,
   moveTabToGroup,
@@ -69,6 +70,18 @@ function createHostElement(panelId: string): HTMLDivElement {
   return host
 }
 
+function findByDataset(
+  root: HTMLElement | null,
+  selector: string,
+  key: string,
+  value: string
+): HTMLElement | undefined {
+  if (!root) return undefined
+  return Array.from(root.querySelectorAll<HTMLElement>(selector)).find(
+    (el) => el.dataset[key] === value
+  )
+}
+
 function DockLayout({
   layout: layoutProp,
   defaultLayout = null,
@@ -117,8 +130,18 @@ function DockLayout({
   const [focusedGroupId, setFocusedGroupId] = React.useState<string | null>(
     null
   )
-  // Persistent portal host DOM nodes stored in state (zero ref reads during render)
-  const [hosts, setHosts] = React.useState<Record<string, HTMLDivElement>>({})
+  // Persistent portal host DOM nodes stored in a Map (safe against prototype keys)
+  const [hosts, setHosts] = React.useState<Map<string, HTMLDivElement>>(() => {
+    const initial = new Map<string, HTMLDivElement>()
+    if (typeof document !== "undefined") {
+      for (const id of openPanelIds) {
+        if (Object.prototype.hasOwnProperty.call(panels, id)) {
+          initial.set(id, createHostElement(id))
+        }
+      }
+    }
+    return initial
+  })
 
   const effectiveMaximizedId = React.useMemo(() => {
     if (!maximizedGroupId) return null
@@ -132,6 +155,7 @@ function DockLayout({
   const dragCleanupRef = React.useRef<(() => void) | null>(null)
   const rootRef = React.useRef<HTMLDivElement>(null)
   const pendingTabFocusRef = React.useRef<string | null>(null)
+  const pendingMenuFocusGroupRef = React.useRef<string | null>(null)
   const idPrefix = React.useId().replace(/:/g, "")
 
   React.useEffect(() => {
@@ -140,9 +164,23 @@ function DockLayout({
     }
   }, [])
 
-  // Close tab action menu on outside click or Escape
+  const restoreMenuTriggerFocus = React.useCallback((groupId: string) => {
+    const groupEl = findByDataset(
+      rootRef.current,
+      '[data-slot="dock-group"]',
+      "groupId",
+      groupId
+    )
+    const trigger = groupEl?.querySelector<HTMLElement>(
+      'button[data-slot="dock-tab-menu"]'
+    )
+    trigger?.focus()
+  }, [])
+
+  // Close tab action menu on outside click or Escape, restoring trigger focus
   React.useEffect(() => {
     if (!menuState) return
+    const activeGroupId = menuState.groupId
     const onPointerDown = (e: PointerEvent) => {
       const target = e.target as HTMLElement | null
       if (!target?.closest('[data-slot="dock-tab-menu"]')) {
@@ -151,7 +189,9 @@ function DockLayout({
     }
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
+        e.preventDefault()
         setMenuState(null)
+        restoreMenuTriggerFocus(activeGroupId)
       }
     }
     window.addEventListener("pointerdown", onPointerDown)
@@ -160,6 +200,24 @@ function DockLayout({
       window.removeEventListener("pointerdown", onPointerDown)
       window.removeEventListener("keydown", onKey)
     }
+  }, [menuState, restoreMenuTriggerFocus])
+
+  // Move focus into the first menuitem when a tab actions menu opens
+  React.useEffect(() => {
+    if (!menuState) return
+    const groupId = pendingMenuFocusGroupRef.current
+    if (!groupId) return
+    pendingMenuFocusGroupRef.current = null
+    const groupEl = findByDataset(
+      rootRef.current,
+      '[data-slot="dock-group"]',
+      "groupId",
+      groupId
+    )
+    const firstItem = groupEl?.querySelector<HTMLElement>(
+      '[role="menu"] [role="menuitem"]'
+    )
+    firstItem?.focus()
   }, [menuState])
 
   // Sync persistent portal host elements when open panels change
@@ -169,18 +227,19 @@ function DockLayout({
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setHosts((prev) => {
       let changed = false
-      const next: Record<string, HTMLDivElement> = {}
+      const next = new Map<string, HTMLDivElement>()
       for (const id of openPanelIds) {
-        if (prev[id]) {
-          next[id] = prev[id]
-        } else if (panels[id]) {
-          next[id] = createHostElement(id)
+        const existing = prev.get(id)
+        if (existing) {
+          next.set(id, existing)
+        } else if (Object.prototype.hasOwnProperty.call(panels, id)) {
+          next.set(id, createHostElement(id))
           changed = true
         }
       }
-      for (const id of Object.keys(prev)) {
+      for (const [id, el] of prev) {
         if (!openSet.has(id)) {
-          prev[id]?.remove()
+          el.remove()
           changed = true
         }
       }
@@ -197,7 +256,7 @@ function DockLayout({
       ? groups.filter((g) => g.id === effectiveMaximizedId)
       : groups
     for (const g of visibleGroups) {
-      if (g.activeTab && hosts[g.activeTab]) {
+      if (g.activeTab && hosts.has(g.activeTab)) {
         activeByGroup.set(g.id, g.activeTab)
       }
     }
@@ -205,7 +264,7 @@ function DockLayout({
     const activePanels = new Set(activeByGroup.values())
     for (const [groupId, panelId] of activeByGroup) {
       const slot = slotsRef.current.get(groupId)
-      const host = hosts[panelId]
+      const host = hosts.get(panelId)
       if (slot && host && host.parentElement !== slot) {
         slot.appendChild(host)
       }
@@ -214,7 +273,7 @@ function DockLayout({
     const park = parkRef.current
     if (park) {
       for (const panelId of openPanelIds) {
-        const host = hosts[panelId]
+        const host = hosts.get(panelId)
         if (host && !activePanels.has(panelId) && host.parentElement !== park) {
           park.appendChild(host)
         }
@@ -223,8 +282,11 @@ function DockLayout({
 
     const pendingTab = pendingTabFocusRef.current
     if (pendingTab) {
-      const tabEl = rootRef.current?.querySelector<HTMLElement>(
-        `[role="tab"][data-panel-id="${pendingTab}"]`
+      const tabEl = findByDataset(
+        rootRef.current,
+        '[role="tab"]',
+        "panelId",
+        pendingTab
       )
       if (tabEl) {
         pendingTabFocusRef.current = null
@@ -248,14 +310,37 @@ function DockLayout({
     [layout, commitLayout]
   )
 
+  const handleCloseTab = React.useCallback(
+    (panelId: string) => {
+      const sourceGroup = findGroupContainingTab(layout, panelId)
+      const nextLayout = closeTab(layout, panelId)
+      if (nextLayout && sourceGroup) {
+        const remaining = listGroups(nextLayout)
+        const updatedGroup =
+          remaining.find((g) => g.id === sourceGroup.id) ?? remaining[0]
+        if (updatedGroup?.activeTab) {
+          pendingTabFocusRef.current = updatedGroup.activeTab
+        }
+      }
+      commitLayout(nextLayout)
+    },
+    [layout, commitLayout]
+  )
+
   const handleToggleMaximize = React.useCallback((groupId: string) => {
     setMaximizedGroupId((prev) => (prev === groupId ? null : groupId))
   }, [])
 
   const focusGroupTablist = React.useCallback((groupId: string) => {
     setFocusedGroupId(groupId)
-    const el = rootRef.current?.querySelector<HTMLElement>(
-      `[data-slot="dock-group"][data-group-id="${groupId}"] [role="tab"][aria-selected="true"]`
+    const groupEl = findByDataset(
+      rootRef.current,
+      '[data-slot="dock-group"]',
+      "groupId",
+      groupId
+    )
+    const el = groupEl?.querySelector<HTMLElement>(
+      '[role="tab"][aria-selected="true"]'
     )
     el?.focus()
   }, [])
@@ -337,6 +422,8 @@ function DockLayout({
     const sizes = normalizeSizes(split.sizes, split.children.length)
     const sizeA = sizes[handleIndex]!
     const sizeB = sizes[handleIndex + 1]!
+    const pairTotal = sizeA + sizeB
+    const effectiveMin = Math.min(minPaneSize, pairTotal / 2)
     const step = e.shiftKey ? 10 : 2
 
     if ((isRow && e.key === "ArrowLeft") || (!isRow && e.key === "ArrowUp")) {
@@ -355,7 +442,7 @@ function DockLayout({
     } else if (e.key === "Home") {
       e.preventDefault()
       commitLayout(
-        resizeSplit(layout, split.id, handleIndex, minPaneSize, minPaneSize)
+        resizeSplit(layout, split.id, handleIndex, effectiveMin, minPaneSize)
       )
     } else if (e.key === "End") {
       e.preventDefault()
@@ -364,10 +451,31 @@ function DockLayout({
           layout,
           split.id,
           handleIndex,
-          sizeA + sizeB - minPaneSize,
+          pairTotal - effectiveMin,
           minPaneSize
         )
       )
+    }
+  }
+
+  const handleMenuKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    const items = Array.from(
+      e.currentTarget.querySelectorAll<HTMLElement>('[role="menuitem"]')
+    )
+    if (items.length === 0) return
+    const currentIdx = items.indexOf(document.activeElement as HTMLElement)
+    if (e.key === "ArrowDown") {
+      e.preventDefault()
+      items[(currentIdx + 1) % items.length]!.focus()
+    } else if (e.key === "ArrowUp") {
+      e.preventDefault()
+      items[(currentIdx - 1 + items.length) % items.length]!.focus()
+    } else if (e.key === "Home") {
+      e.preventDefault()
+      items[0]!.focus()
+    } else if (e.key === "End") {
+      e.preventDefault()
+      items[items.length - 1]!.focus()
     }
   }
 
@@ -386,6 +494,8 @@ function DockLayout({
       activeTabId !== undefined &&
       menuState?.groupId === group.id &&
       menuState.panelId === activeTabId
+    const hasPortalHost =
+      isHydrated && activeTabId !== undefined && hosts.has(activeTabId)
 
     return (
       <div
@@ -419,7 +529,10 @@ function DockLayout({
           e.preventDefault()
           const droppedId =
             e.dataTransfer.getData("text/x-dock-panel") || draggingTabId
-          if (!droppedId || !panels[droppedId]) {
+          if (
+            !droppedId ||
+            !Object.prototype.hasOwnProperty.call(panels, droppedId)
+          ) {
             setHoverTarget(null)
             setDraggingTabId(null)
             return
@@ -444,7 +557,9 @@ function DockLayout({
             className="flex min-w-0 items-center overflow-x-auto"
           >
             {group.tabs.map((panelId, tabIdx) => {
-              const def = panels[panelId]
+              const def = Object.prototype.hasOwnProperty.call(panels, panelId)
+                ? panels[panelId]
+                : undefined
               if (!def) return null
               const isSelected = panelId === activeTabId
               const tabDomId = `${idPrefix}-tab-${panelId}`
@@ -482,7 +597,10 @@ function DockLayout({
                     const droppedId =
                       e.dataTransfer.getData("text/x-dock-panel") ||
                       draggingTabId
-                    if (droppedId && panels[droppedId]) {
+                    if (
+                      droppedId &&
+                      Object.prototype.hasOwnProperty.call(panels, droppedId)
+                    ) {
                       commitLayout(
                         moveTabToGroup(layout, droppedId, group.id, tabIdx)
                       )
@@ -535,13 +653,14 @@ function DockLayout({
                 aria-expanded={isMenuOpen}
                 aria-haspopup="menu"
                 data-slot="dock-tab-menu"
-                onClick={() =>
-                  setMenuState(
-                    isMenuOpen
-                      ? null
-                      : { groupId: group.id, panelId: activeTabId }
-                  )
-                }
+                onClick={() => {
+                  if (isMenuOpen) {
+                    setMenuState(null)
+                  } else {
+                    pendingMenuFocusGroupRef.current = group.id
+                    setMenuState({ groupId: group.id, panelId: activeTabId })
+                  }
+                }}
                 className="flex size-6 items-center justify-center rounded-sm text-muted-foreground hover:bg-muted hover:text-foreground"
               >
                 <MoreVerticalIcon className="size-3.5" />
@@ -564,7 +683,7 @@ function DockLayout({
                 <button
                   type="button"
                   aria-label={`Close ${activeLabel}`}
-                  onClick={() => commitLayout(closeTab(layout, activeTabId))}
+                  onClick={() => handleCloseTab(activeTabId)}
                   className="flex size-6 items-center justify-center rounded-sm text-muted-foreground hover:bg-muted hover:text-foreground"
                 >
                   <XIcon className="size-3.5" />
@@ -575,6 +694,7 @@ function DockLayout({
                 <div
                   role="menu"
                   data-slot="dock-tab-menu"
+                  onKeyDown={handleMenuKeyDown}
                   className="absolute top-full right-0 z-50 mt-0.5 min-w-36 rounded-md border border-border bg-popover p-1 text-xs text-popover-foreground shadow-md"
                 >
                   {(
@@ -589,6 +709,7 @@ function DockLayout({
                       key={item.zone}
                       type="button"
                       role="menuitem"
+                      tabIndex={-1}
                       onClick={() => {
                         commitLayout(
                           splitGroupWithTab(
@@ -599,8 +720,9 @@ function DockLayout({
                           )
                         )
                         setMenuState(null)
+                        restoreMenuTriggerFocus(group.id)
                       }}
-                      className="flex w-full items-center rounded-sm px-2 py-1.5 text-left hover:bg-muted"
+                      className="flex w-full items-center rounded-sm px-2 py-1.5 text-left outline-none hover:bg-muted focus-visible:bg-muted"
                     >
                       {item.label}
                     </button>
@@ -610,13 +732,15 @@ function DockLayout({
                       key={target.id}
                       type="button"
                       role="menuitem"
+                      tabIndex={-1}
                       onClick={() => {
                         commitLayout(
                           moveTabToGroup(layout, activeTabId, target.id)
                         )
                         setMenuState(null)
+                        restoreMenuTriggerFocus(group.id)
                       }}
-                      className="flex w-full items-center rounded-sm px-2 py-1.5 text-left hover:bg-muted"
+                      className="flex w-full items-center rounded-sm px-2 py-1.5 text-left outline-none hover:bg-muted focus-visible:bg-muted"
                     >
                       {`Move to group ${idx + 1}`}
                     </button>
@@ -624,11 +748,13 @@ function DockLayout({
                   <button
                     type="button"
                     role="menuitem"
+                    tabIndex={-1}
                     onClick={() => {
                       handleToggleMaximize(group.id)
                       setMenuState(null)
+                      restoreMenuTriggerFocus(group.id)
                     }}
-                    className="flex w-full items-center gap-1.5 rounded-sm px-2 py-1.5 text-left hover:bg-muted"
+                    className="flex w-full items-center gap-1.5 rounded-sm px-2 py-1.5 text-left outline-none hover:bg-muted focus-visible:bg-muted"
                   >
                     {isMaximized ? (
                       <>
@@ -646,11 +772,12 @@ function DockLayout({
                     <button
                       type="button"
                       role="menuitem"
+                      tabIndex={-1}
                       onClick={() => {
-                        commitLayout(closeTab(layout, activeTabId))
+                        handleCloseTab(activeTabId)
                         setMenuState(null)
                       }}
-                      className="flex w-full items-center rounded-sm px-2 py-1.5 text-left text-destructive hover:bg-destructive/10"
+                      className="flex w-full items-center rounded-sm px-2 py-1.5 text-left text-destructive outline-none hover:bg-destructive/10 focus-visible:bg-destructive/10"
                     >
                       Close
                     </button>
@@ -675,8 +802,8 @@ function DockLayout({
           }}
           className="relative min-h-0 flex-1 overflow-auto"
         >
-          {!isHydrated && activeTabId && panels[activeTabId]
-            ? panels[activeTabId]!.render()
+          {!hasPortalHost && activeTabId && activeDef
+            ? activeDef.render()
             : null}
         </div>
 
@@ -720,31 +847,34 @@ function DockLayout({
         }
         className={cn("flex min-h-0 min-w-0", isRow ? "flex-row" : "flex-col")}
       >
-        {node.children.map((child, idx) => (
-          <React.Fragment key={child.id}>
-            {renderNode(child, sizes[idx])}
-            {idx < node.children.length - 1 && (
-              <div
-                role="separator"
-                aria-orientation={isRow ? "vertical" : "horizontal"}
-                aria-valuemin={minPaneSize}
-                aria-valuemax={Math.round(
-                  sizes[idx]! + sizes[idx + 1]! - minPaneSize
-                )}
-                aria-valuenow={Math.round(sizes[idx]!)}
-                aria-label={isRow ? "Resize columns" : "Resize rows"}
-                tabIndex={0}
-                data-slot="dock-resizer"
-                onPointerDown={(e) => handleResizePointerDown(e, node, idx)}
-                onKeyDown={(e) => handleResizeKeyDown(e, node, idx)}
-                className={cn(
-                  "shrink-0 bg-border transition-colors outline-none hover:bg-primary/60 focus-visible:bg-primary focus-visible:ring-2 focus-visible:ring-ring",
-                  isRow ? "w-1 cursor-col-resize" : "h-1 cursor-row-resize"
-                )}
-              />
-            )}
-          </React.Fragment>
-        ))}
+        {node.children.map((child, idx) => {
+          const pairTotal =
+            idx < node.children.length - 1 ? sizes[idx]! + sizes[idx + 1]! : 100
+          const effectiveMin = Math.min(minPaneSize, pairTotal / 2)
+          return (
+            <React.Fragment key={child.id}>
+              {renderNode(child, sizes[idx])}
+              {idx < node.children.length - 1 && (
+                <div
+                  role="separator"
+                  aria-orientation={isRow ? "vertical" : "horizontal"}
+                  aria-valuemin={Math.round(effectiveMin)}
+                  aria-valuemax={Math.round(pairTotal - effectiveMin)}
+                  aria-valuenow={Math.round(sizes[idx]!)}
+                  aria-label={isRow ? "Resize columns" : "Resize rows"}
+                  tabIndex={0}
+                  data-slot="dock-resizer"
+                  onPointerDown={(e) => handleResizePointerDown(e, node, idx)}
+                  onKeyDown={(e) => handleResizeKeyDown(e, node, idx)}
+                  className={cn(
+                    "shrink-0 bg-border transition-colors outline-none hover:bg-primary/60 focus-visible:bg-primary focus-visible:ring-2 focus-visible:ring-ring",
+                    isRow ? "w-1 cursor-col-resize" : "h-1 cursor-row-resize"
+                  )}
+                />
+              )}
+            </React.Fragment>
+          )
+        })}
       </div>
     )
   }
@@ -781,8 +911,10 @@ function DockLayout({
       {/* Top-level portals keyed by panelId guarantee zero unmount across moves */}
       {isHydrated &&
         openPanelIds.map((panelId) => {
-          const def = panels[panelId]
-          const host = hosts[panelId]
+          const def = Object.prototype.hasOwnProperty.call(panels, panelId)
+            ? panels[panelId]
+            : undefined
+          const host = hosts.get(panelId)
           if (!def || !host) return null
           return createPortal(def.render(), host, panelId)
         })}
