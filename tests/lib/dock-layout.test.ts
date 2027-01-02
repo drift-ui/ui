@@ -2,12 +2,14 @@ import { describe, expect, it } from "vitest"
 
 import {
   activateTab,
+  applyDockDrop,
   closeTab,
   cycleGroupId,
   cycleTabInGroup,
   detectDropZone,
   findGroupById,
   findGroupContainingTab,
+  isDockDropNoop,
   listAllTabs,
   listGroups,
   moveTabToGroup,
@@ -15,6 +17,7 @@ import {
   normalizeSizes,
   reorderTabInGroup,
   resizeSplit,
+  resolveTabInsertion,
   splitGroupWithTab,
   type DockNode,
 } from "@/registry/default/lib/dock-layout-utils"
@@ -286,5 +289,75 @@ describe("dock-layout-utils", () => {
       "y"
     )
     expect(cycleTabInGroup({ type: "group", id: "e", tabs: [] })).toBeNull()
+  })
+
+  it("finds the tab a drop lands in front of", () => {
+    const tabs = [
+      { panelId: "a", center: 40 },
+      { panelId: "b", center: 120 },
+    ]
+    expect(resolveTabInsertion(tabs, 10)).toBe("a")
+    expect(resolveTabInsertion(tabs, 41)).toBe("b")
+    expect(resolveTabInsertion(tabs, 121)).toBeNull()
+    expect(resolveTabInsertion([], 0)).toBeNull()
+  })
+
+  it("recognizes drops that leave the layout as it is", () => {
+    const tab = (groupId: string, beforePanelId: string | null) =>
+      ({ type: "tab", groupId, beforePanelId }) as const
+    const zone = (groupId: string, name: "center" | "left") =>
+      ({ type: "zone", groupId, zone: name }) as const
+
+    expect(isDockDropNoop(SAMPLE, "a", tab("g1", "a"))).toBe(true)
+    expect(isDockDropNoop(SAMPLE, "a", tab("g1", "b"))).toBe(true)
+    expect(isDockDropNoop(SAMPLE, "a", tab("g1", null))).toBe(false)
+    expect(isDockDropNoop(SAMPLE, "b", tab("g1", null))).toBe(true)
+    expect(isDockDropNoop(SAMPLE, "a", zone("g1", "center"))).toBe(true)
+    expect(isDockDropNoop(SAMPLE, "a", zone("g1", "left"))).toBe(false)
+    expect(isDockDropNoop(SAMPLE, "a", zone("g2", "center"))).toBe(false)
+    expect(isDockDropNoop(SAMPLE, "c", zone("g2", "left"))).toBe(true)
+    expect(isDockDropNoop(SAMPLE, "a", zone("unknown", "left"))).toBe(false)
+  })
+
+  it("applies tab and zone drops", () => {
+    const tabsOf = (layout: DockNode | null) =>
+      listGroups(layout).map((group) => group.tabs)
+
+    expect(
+      tabsOf(
+        applyDockDrop(SAMPLE, "a", {
+          type: "tab",
+          groupId: "g1",
+          beforePanelId: null,
+        })
+      )
+    ).toEqual([["b", "a"], ["c"]])
+    expect(
+      tabsOf(
+        applyDockDrop(SAMPLE, "b", {
+          type: "tab",
+          groupId: "g2",
+          beforePanelId: "c",
+        })
+      )
+    ).toEqual([["a"], ["b", "c"]])
+    expect(
+      tabsOf(
+        applyDockDrop(SAMPLE, "a", {
+          type: "zone",
+          groupId: "g2",
+          zone: "center",
+        })
+      )
+    ).toEqual([["b"], ["c", "a"]])
+    expect(
+      tabsOf(
+        applyDockDrop(SAMPLE, "a", {
+          type: "zone",
+          groupId: "g2",
+          zone: "left",
+        })
+      )
+    ).toEqual([["b"], ["a"], ["c"]])
   })
 })

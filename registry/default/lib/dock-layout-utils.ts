@@ -19,6 +19,10 @@ export interface DockSplitNode {
 
 export type DockNode = DockGroupNode | DockSplitNode
 
+export type DockDropTarget =
+  | { type: "zone"; groupId: string; zone: DockDropZone }
+  | { type: "tab"; groupId: string; beforePanelId: string | null }
+
 let idCounter = 0
 
 export function createDockId(prefix = "dock"): string {
@@ -430,6 +434,49 @@ export function detectDropZone(
   if (minDist === distRight) return "right"
   if (minDist === distTop) return "top"
   return "bottom"
+}
+
+export function resolveTabInsertion(
+  tabs: { panelId: string; center: number }[],
+  clientX: number
+): string | null {
+  return tabs.find((tab) => clientX <= tab.center)?.panelId ?? null
+}
+
+export function isDockDropNoop(
+  root: DockNode | null,
+  panelId: string,
+  target: DockDropTarget
+): boolean {
+  const tabs = findGroupById(root, target.groupId)?.tabs ?? []
+  const index = tabs.indexOf(panelId)
+  if (index === -1) return false
+  if (tabs.length === 1) return true
+  if (target.type === "zone") return target.zone === "center"
+  const nextPanelId = tabs[index + 1] ?? null
+  return (
+    target.beforePanelId === panelId || target.beforePanelId === nextPanelId
+  )
+}
+
+export function applyDockDrop(
+  root: DockNode | null,
+  panelId: string,
+  target: DockDropTarget
+): DockNode | null {
+  if (target.type === "zone") {
+    return target.zone === "center"
+      ? moveTabToGroup(root, panelId, target.groupId)
+      : splitGroupWithTab(root, target.groupId, panelId, target.zone)
+  }
+
+  const { groupId, beforePanelId } = target
+  if (beforePanelId === null) return moveTabToGroup(root, panelId, groupId)
+  const tabs = findGroupById(root, groupId)?.tabs ?? []
+  const insertIndex = tabs
+    .filter((tab) => tab !== panelId)
+    .indexOf(beforePanelId)
+  return moveTabToGroup(root, panelId, groupId, insertIndex)
 }
 
 export function cycleGroupId(

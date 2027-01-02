@@ -3,8 +3,8 @@ import type { ComponentExample } from "@/lib/component-docs"
 export const examples: ComponentExample[] = [
   {
     id: "nested",
-    title: "Serializable JSON layout",
+    title: "Layout as JSON",
     description:
-      "Three-column workspace showing the normalized JSON layout tree updating live on resize, split, move, and close.",
+      "The layout.json panel prints the value from onLayoutChange. Resize, split or move a panel to see what you would save.",
   },
 ]

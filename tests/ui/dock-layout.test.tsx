@@ -1,7 +1,15 @@
-import { createEvent, fireEvent, render, screen } from "@testing-library/react"
+import {
+  createEvent,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import axe from "axe-core"
 import * as React from "react"
+import { renderToString } from "react-dom/server"
 import { describe, expect, it, vi } from "vitest"
 
 import {
@@ -93,551 +101,508 @@ function Harness({
   )
 }
 
+function getGroup(groupId: string) {
+  return document.querySelector<HTMLElement>(
+    `[data-slot="dock-group"][data-group-id="${groupId}"]`
+  )!
+}
+
+function getGroupTabs(groupId: string) {
+  return within(getGroup(groupId))
+    .getAllByRole("tab")
+    .map((tab) => tab.textContent)
+}
+
+function getMaximizedGroup() {
+  return document.querySelector<HTMLElement>(
+    '[data-slot="dock-group"][data-maximized="true"]'
+  )
+}
+
+function getDropZone() {
+  return (
+    document.querySelector<HTMLElement>('[data-slot="dock-drop-indicator"]')
+      ?.dataset.zone ?? null
+  )
+}
+
+function getInsertion() {
+  const marker = document.querySelector<HTMLElement>(
+    '[data-slot="dock-tab-insertion"]'
+  )
+  if (!marker) return null
+  return `${marker.dataset.side} ${marker.parentElement!.textContent}`
+}
+
+function mockRect(
+  element: Element,
+  { left = 0, top = 0, width = 200, height = 200 }
+) {
+  vi.spyOn(element, "getBoundingClientRect").mockReturnValue({
+    left,
+    top,
+    width,
+    height,
+    right: left + width,
+    bottom: top + height,
+    x: left,
+    y: top,
+    toJSON: () => {},
+  })
+}
+
+function fireDrag(
+  type: "dragStart" | "dragOver" | "dragLeave" | "drop",
+  element: Element,
+  init: { clientX?: number; clientY?: number; relatedTarget?: Element } = {}
+) {
+  const event = createEvent[type](element)
+  const values = {
+    clientX: 0,
+    clientY: 0,
+    relatedTarget: null,
+    dataTransfer: { setData: vi.fn(), effectAllowed: "" },
+    ...init,
+  }
+  for (const [key, value] of Object.entries(values)) {
+    Object.defineProperty(event, key, { value })
+  }
+  fireEvent(element, event)
+  return event
+}
+
+async function chooseFromMenu(
+  user: ReturnType<typeof userEvent.setup>,
+  panelTitle: string,
+  itemName: string
+) {
+  await user.click(
+    screen.getByRole("button", { name: `Tab actions for ${panelTitle}` })
+  )
+  await user.click(await screen.findByRole("menuitem", { name: itemName }))
+}
+
 describe("DockLayout", () => {
-  it("preserves panel state and NEVER unmounts when switching, splitting, moving, or maximizing", async () => {
+  it("keeps a panel mounted while it is switched, split, moved and maximized", async () => {
     const user = userEvent.setup()
     const onMount = vi.fn()
     const onUnmount = vi.fn()
-
     render(<Harness onEditorMount={onMount} onEditorUnmount={onUnmount} />)
 
-    expect(onMount).toHaveBeenCalledTimes(1)
-    expect(onUnmount).toHaveBeenCalledTimes(0)
+    const input = screen.getByRole("textbox", { name: "editor input" })
+    await user.clear(input)
+    await user.type(input, "select 1")
 
-    const editorInput = screen.getByRole("textbox", { name: "editor input" })
-    await user.clear(editorInput)
-    await user.type(editorInput, "preserved-sql")
-
-    // Switch to Notes tab (Editor parked hidden, NOT unmounted)
     await user.click(screen.getByRole("tab", { name: "Notes" }))
-    expect(onUnmount).toHaveBeenCalledTimes(0)
-
-    // Switch back to Editor — value is intact
     await user.click(screen.getByRole("tab", { name: "Editor" }))
-    expect(screen.getByRole("textbox", { name: "editor input" })).toHaveValue(
-      "preserved-sql"
-    )
-    expect(onMount).toHaveBeenCalledTimes(1)
-    expect(onUnmount).toHaveBeenCalledTimes(0)
-
-    // Use tab menu to split right
-    await user.click(
-      screen.getByRole("button", { name: "Tab actions for Editor" })
-    )
-    await user.click(screen.getByRole("menuitem", { name: "Split right" }))
-    expect(onUnmount).toHaveBeenCalledTimes(0)
-    expect(screen.getByRole("textbox", { name: "editor input" })).toHaveValue(
-      "preserved-sql"
-    )
-
-    // Move Editor to group 1 via menu — still zero unmounts
-    await user.click(
-      screen.getByRole("button", { name: "Tab actions for Editor" })
-    )
-    await user.click(screen.getByRole("menuitem", { name: "Move to group 1" }))
-    expect(onUnmount).toHaveBeenCalledTimes(0)
-    expect(screen.getByRole("textbox", { name: "editor input" })).toHaveValue(
-      "preserved-sql"
-    )
-
-    // Double-click tab to maximize and again to restore
+    await chooseFromMenu(user, "Editor", "Split right")
+    expect(getGroupTabs("g1")).toEqual(["Notes"])
+    await chooseFromMenu(user, "Editor", "Move to Results group")
+    expect(getGroupTabs("g2")).toEqual(["Results", "Editor"])
     await user.dblClick(screen.getByRole("tab", { name: "Editor" }))
-    expect(
-      document.querySelector('[data-slot="dock-group"][data-maximized="true"]')
-    ).toBeInTheDocument()
     await user.dblClick(screen.getByRole("tab", { name: "Editor" }))
-    expect(
-      document.querySelector('[data-slot="dock-group"][data-maximized="true"]')
-    ).not.toBeInTheDocument()
-    expect(onMount).toHaveBeenCalledTimes(1)
-    expect(onUnmount).toHaveBeenCalledTimes(0)
 
-    // Closing Editor unmounts it and focuses the replacement tab (Notes)
-    await user.click(screen.getByRole("button", { name: "Close Editor" }))
-    expect(onUnmount).toHaveBeenCalledTimes(1)
+    expect(screen.getByRole("textbox", { name: "editor input" })).toBe(input)
+    expect(input).toHaveValue("select 1")
+    expect(onMount).toHaveBeenCalledTimes(1)
+    expect(onUnmount).not.toHaveBeenCalled()
+  })
+
+  it("restores scroll positions after the browser resets them on a move", async () => {
+    const user = userEvent.setup()
+    render(<Harness />)
+    const input = screen.getByRole("textbox", { name: "editor input" })
+    const host = input.closest<HTMLElement>('[data-slot="dock-panel-host"]')!
+    host.scrollTop = 120
+    fireEvent.scroll(host)
+
+    await user.click(screen.getByRole("tab", { name: "Notes" }))
+    host.scrollTop = 0
+    fireEvent.scroll(host)
+    await user.click(screen.getByRole("tab", { name: "Editor" }))
+
+    expect(host.scrollTop).toBe(120)
+  })
+
+  it("drops saved scroll positions for elements that left the panel", async () => {
+    const user = userEvent.setup()
+    render(<Harness />)
+    const input = screen.getByRole("textbox", { name: "editor input" })
+    const host = input.closest<HTMLElement>('[data-slot="dock-panel-host"]')!
+    const scroller = document.createElement("div")
+    host.append(scroller)
+    scroller.scrollTop = 40
+    fireEvent.scroll(scroller)
+    scroller.remove()
+    scroller.scrollTop = 0
+
+    await user.click(screen.getByRole("tab", { name: "Notes" }))
+    await user.click(screen.getByRole("tab", { name: "Editor" }))
+
+    expect(scroller.scrollTop).toBe(0)
+  })
+
+  it("moves focus to the tab after a split, a move and a close", async () => {
+    const user = userEvent.setup()
+    render(<Harness />)
+
+    await chooseFromMenu(user, "Editor", "Split down")
+    await waitFor(() =>
+      expect(screen.getByRole("tab", { name: "Editor" })).toHaveFocus()
+    )
+    await chooseFromMenu(user, "Editor", "Move to Notes group")
+    await waitFor(() =>
+      expect(screen.getByRole("tab", { name: "Editor" })).toHaveFocus()
+    )
+    await chooseFromMenu(user, "Editor", "Close")
+    await waitFor(() =>
+      expect(screen.getByRole("tab", { name: "Notes" })).toHaveFocus()
+    )
+    expect(screen.queryByRole("tab", { name: "Editor" })).toBeNull()
+  })
+
+  it("switches and closes tabs from the keyboard", async () => {
+    const user = userEvent.setup()
+    render(<Harness />)
+    const editor = screen.getByRole("tab", { name: "Editor" })
+    const notes = screen.getByRole("tab", { name: "Notes" })
+    editor.focus()
+
+    await user.keyboard("{ArrowRight}")
+    expect(notes).toHaveFocus()
+    expect(notes).toHaveAttribute("aria-selected", "true")
+    await user.keyboard("{ArrowRight}")
+    expect(editor).toHaveFocus()
+    await user.keyboard("{ArrowLeft}")
+    expect(notes).toHaveFocus()
+    await user.keyboard("{Home}")
+    expect(editor).toHaveFocus()
+    await user.keyboard("{End}")
+    expect(notes).toHaveFocus()
+
+    await user.keyboard("{Delete}")
+    expect(screen.queryByRole("tab", { name: "Notes" })).toBeNull()
+    expect(screen.getByRole("tab", { name: "Editor" })).toHaveFocus()
+  })
+
+  it("ignores Delete on a tab that cannot be closed", async () => {
+    const user = userEvent.setup()
+    const onLayoutChange = vi.fn()
+    render(<Harness onLayoutChange={onLayoutChange} />)
+    const results = screen.getByRole("tab", { name: "Results" })
+    results.focus()
+    await user.keyboard("{Delete}")
+
+    expect(results).toBeInTheDocument()
+    expect(onLayoutChange).not.toHaveBeenCalled()
+    expect(
+      getGroup("g2").querySelector('[data-slot="dock-tab-close"]')
+    ).toBeNull()
+  })
+
+  it("closes an inactive tab from its close button", async () => {
+    const user = userEvent.setup()
+    render(<Harness />)
+    const closeNotes = screen
+      .getByRole("tab", { name: "Notes" })
+      .parentElement!.querySelector('[data-slot="dock-tab-close"]')!
+    await user.click(closeNotes)
+
+    expect(getGroupTabs("g1")).toEqual(["Editor"])
+    expect(screen.getByRole("tab", { name: "Editor" })).toHaveFocus()
+  })
+
+  it("cycles tabs with Ctrl+Tab and groups with F6, starting from the focused panel", () => {
+    render(<Harness />)
+    const input = screen.getByRole("textbox", { name: "editor input" })
+    input.focus()
+
+    fireEvent.keyDown(input, { key: "F6" })
+    expect(screen.getByRole("tab", { name: "Results" })).toHaveFocus()
+    fireEvent.keyDown(document.activeElement!, { key: "F6", shiftKey: true })
+    expect(screen.getByRole("tab", { name: "Editor" })).toHaveFocus()
+    fireEvent.keyDown(document.activeElement!, { key: "Tab", ctrlKey: true })
+    expect(screen.getByRole("tab", { name: "Notes" })).toHaveFocus()
+    fireEvent.keyDown(document.activeElement!, {
+      key: "Tab",
+      ctrlKey: true,
+      shiftKey: true,
+    })
+    expect(screen.getByRole("tab", { name: "Editor" })).toHaveFocus()
+  })
+
+  it("offers only the menu actions that apply", async () => {
+    const user = userEvent.setup()
+    render(<Harness />)
+    const trigger = screen.getByRole("button", {
+      name: "Tab actions for Results",
+    })
+    await user.click(trigger)
+    await screen.findByRole("menu")
+    expect(
+      screen.getAllByRole("menuitem").map((item) => item.textContent)
+    ).toEqual(["Move to Editor group", "Maximize"])
+
+    await user.keyboard("{Escape}")
+    await waitFor(() => expect(trigger).toHaveFocus())
+    expect(screen.queryByRole("menu")).toBeNull()
+  })
+
+  it("maximizes one group over the rest and restores it", async () => {
+    const user = userEvent.setup()
+    render(<Harness />)
+    await chooseFromMenu(user, "Editor", "Maximize")
+
+    expect(getMaximizedGroup()).toBe(getGroup("g1"))
+    expect(getGroup("g2")).toHaveClass("invisible")
+    expect(document.querySelector('[data-slot="dock-resizer"]')).toHaveClass(
+      "invisible"
+    )
+
+    const editor = screen.getByRole("tab", { name: "Editor" })
+    editor.focus()
+    fireEvent.keyDown(editor, { key: "F6" })
+    expect(editor).toHaveFocus()
+
+    await user.click(screen.getByRole("button", { name: "Restore panel" }))
+    expect(getMaximizedGroup()).toBeNull()
+    expect(getGroup("g2")).not.toHaveClass("invisible")
+
+    await user.dblClick(editor)
+    expect(getMaximizedGroup()).toBe(getGroup("g1"))
+    await chooseFromMenu(user, "Editor", "Split right")
+    expect(getMaximizedGroup()).toBeNull()
+  })
+
+  it("splits when a tab is dropped over panel content", () => {
+    const onLayoutChange = vi.fn()
+    render(<Harness onLayoutChange={onLayoutChange} />)
+    const content = screen.getByText("Results body")
+    mockRect(getGroup("g2").querySelector('[data-slot="dock-body"]')!, {})
+
+    expect(fireDrag("dragOver", content).defaultPrevented).toBe(false)
+    expect(getDropZone()).toBeNull()
+
+    fireDrag("dragStart", screen.getByRole("tab", { name: "Notes" }))
+    const points = [
+      { clientX: 100, clientY: 100, zone: "center" },
+      { clientX: 5, clientY: 100, zone: "left" },
+      { clientX: 100, clientY: 5, zone: "top" },
+      { clientX: 100, clientY: 195, zone: "bottom" },
+      { clientX: 195, clientY: 100, zone: "right" },
+    ]
+    for (const { zone, ...point } of points) {
+      expect(fireDrag("dragOver", content, point).defaultPrevented).toBe(true)
+      expect(getDropZone()).toBe(zone)
+    }
+
+    const root = getGroup("g2").closest('[data-slot="dock-layout"]')!
+    fireDrag("dragLeave", root, { relatedTarget: content })
+    expect(getDropZone()).toBe("right")
+    fireDrag("dragLeave", root, { relatedTarget: document.body })
+    expect(getDropZone()).toBeNull()
+
+    fireDrag("drop", content, { clientX: 195, clientY: 100 })
+    expect(onLayoutChange).toHaveBeenCalledTimes(1)
+    expect(onLayoutChange.mock.calls[0]![0]).toMatchObject({
+      type: "split",
+      direction: "row",
+      children: [
+        { id: "g1", tabs: ["editor"] },
+        { id: "g2", tabs: ["results"] },
+        { type: "group", tabs: ["notes"] },
+      ],
+    })
     expect(screen.getByRole("tab", { name: "Notes" })).toHaveFocus()
   })
 
-  it("supports keyboard tab switching, Ctrl+Tab, F6, ARIA menu navigation, Escape, and splitter resize", async () => {
+  it("marks where a dragged tab will land and reorders on drop", () => {
+    render(<Harness />)
+    const editor = screen.getByRole("tab", { name: "Editor" })
+    const notes = screen.getByRole("tab", { name: "Notes" })
+    const results = screen.getByRole("tab", { name: "Results" })
+    mockRect(editor, { left: 0, width: 80 })
+    mockRect(notes, { left: 80, width: 80 })
+    mockRect(results, { left: 200, width: 80 })
+
+    fireDrag("dragStart", notes)
+    fireDrag("dragOver", results, { clientX: 210 })
+    expect(getInsertion()).toBe("before Results")
+    fireDrag("dragOver", results, { clientX: 270 })
+    expect(getInsertion()).toBe("after Results")
+    fireDrag("dragOver", editor, { clientX: 10 })
+    expect(getInsertion()).toBe("before Editor")
+    fireDrag("drop", editor, { clientX: 10 })
+
+    expect(getInsertion()).toBeNull()
+    expect(getGroupTabs("g1")).toEqual(["Notes", "Editor"])
+  })
+
+  it("rejects drops that would change nothing", () => {
+    const onLayoutChange = vi.fn()
+    render(<Harness onLayoutChange={onLayoutChange} />)
+    const editor = screen.getByRole("tab", { name: "Editor" })
+    const results = screen.getByRole("tab", { name: "Results" })
+    const content = screen.getByText("Results body")
+    const root = getGroup("g2").closest('[data-slot="dock-layout"]')!
+
+    fireDrag("dragStart", results)
+    expect(fireDrag("dragOver", content).defaultPrevented).toBe(false)
+    expect(fireDrag("dragOver", results).defaultPrevented).toBe(false)
+    expect(fireDrag("dragOver", root).defaultPrevented).toBe(false)
+    fireDrag("drop", content)
+    fireDrag("drop", content)
+
+    fireDrag("dragStart", editor)
+    fireEvent.dragEnd(editor)
+    fireDrag("drop", content)
+    expect(onLayoutChange).not.toHaveBeenCalled()
+  })
+
+  it("resizes columns with the keyboard and pointer", async () => {
     const user = userEvent.setup()
     const onLayoutChange = vi.fn()
     render(<Harness onLayoutChange={onLayoutChange} />)
+    const resizer = screen.getByRole("separator", { name: "Resize columns" })
+    resizer.focus()
 
-    const editorTab = screen.getByRole("tab", { name: "Editor" })
-    editorTab.focus()
-
-    // ArrowRight / ArrowLeft / Home / End in tablist
     await user.keyboard("{ArrowRight}")
-    expect(screen.getByRole("tab", { name: "Notes" })).toHaveAttribute(
-      "aria-selected",
-      "true"
-    )
-    await user.keyboard("{Home}")
-    expect(screen.getByRole("tab", { name: "Editor" })).toHaveAttribute(
-      "aria-selected",
-      "true"
-    )
-    await user.keyboard("{End}")
-    expect(screen.getByRole("tab", { name: "Notes" })).toHaveAttribute(
-      "aria-selected",
-      "true"
-    )
-    await user.keyboard("{ArrowLeft}")
-    expect(screen.getByRole("tab", { name: "Editor" })).toHaveAttribute(
-      "aria-selected",
-      "true"
-    )
-
-    // Ctrl+Tab cycles tabs in focused group
-    const root = document.querySelector<HTMLElement>(
-      '[data-slot="dock-layout"]'
-    )!
-    fireEvent.keyDown(root, { key: "Tab", ctrlKey: true })
-    expect(screen.getByRole("tab", { name: "Notes" })).toHaveAttribute(
-      "aria-selected",
-      "true"
-    )
-
-    // F6 cycles focus to next group
-    fireEvent.keyDown(root, { key: "F6" })
-    expect(screen.getByRole("tab", { name: "Results" })).toHaveFocus()
-
-    // Menu opens with focus on first menuitem; ArrowDown/Up/Home/End rove; Escape restores trigger
-    const notesMenuTrigger = screen.getByRole("button", {
-      name: "Tab actions for Notes",
-    })
-    await user.click(notesMenuTrigger)
-    const menu = screen.getByRole("menu")
-    const items = screen.getAllByRole("menuitem")
-    expect(items[0]).toHaveFocus()
-    fireEvent.keyDown(menu, { key: "ArrowDown" })
-    expect(items[1]).toHaveFocus()
-    fireEvent.keyDown(menu, { key: "ArrowUp" })
-    expect(items[0]).toHaveFocus()
-    fireEvent.keyDown(menu, { key: "End" })
-    expect(items[items.length - 1]).toHaveFocus()
-    fireEvent.keyDown(menu, { key: "Home" })
-    expect(items[0]).toHaveFocus()
-    fireEvent.keyDown(window, { key: "Escape" })
-    expect(screen.queryByRole("menu")).not.toBeInTheDocument()
-    expect(notesMenuTrigger).toHaveFocus()
-
-    // Clicking trigger while open toggles menu closed; outside pointerdown closes; Tab/blur closes
-    await user.click(notesMenuTrigger)
-    expect(screen.getByRole("menu")).toBeInTheDocument()
-    await user.click(notesMenuTrigger)
-    expect(screen.queryByRole("menu")).not.toBeInTheDocument()
-
-    await user.click(notesMenuTrigger)
-    expect(screen.getByRole("menu")).toBeInTheDocument()
-    fireEvent.pointerDown(document.body)
-    expect(screen.queryByRole("menu")).not.toBeInTheDocument()
-
-    await user.click(notesMenuTrigger)
-    expect(screen.getByRole("menu")).toBeInTheDocument()
-    await user.tab()
-    expect(screen.queryByRole("menu")).not.toBeInTheDocument()
-
-    // Focus leaving menu programmatically closes it
-    await user.click(notesMenuTrigger)
-    const menuEl = screen.getByRole("menu")
-    fireEvent.blur(menuEl, { relatedTarget: editorTab })
-    expect(screen.queryByRole("menu")).not.toBeInTheDocument()
-
-    // Maximize via menu item and close via menu item
-    await user.click(
-      screen.getByRole("button", { name: "Tab actions for Notes" })
-    )
-    await user.click(screen.getByRole("menuitem", { name: "Maximize" }))
-    expect(
-      document.querySelector('[data-slot="dock-group"][data-maximized="true"]')
-    ).toBeInTheDocument()
-    await user.click(
-      screen.getByRole("button", { name: "Tab actions for Notes" })
-    )
-    await user.click(screen.getByRole("menuitem", { name: "Restore" }))
-    expect(
-      document.querySelector('[data-slot="dock-group"][data-maximized="true"]')
-    ).not.toBeInTheDocument()
-    await user.click(
-      screen.getByRole("button", { name: "Tab actions for Notes" })
-    )
-    await user.click(screen.getByRole("menuitem", { name: "Close" }))
-    expect(screen.queryByRole("tab", { name: "Notes" })).not.toBeInTheDocument()
-
-    // Splitter keyboard resize
-    const splitter = screen.getByRole("separator", { name: "Resize columns" })
-    splitter.focus()
-    expect(splitter).toHaveAttribute("aria-valuenow", "50")
-    await user.keyboard("{ArrowRight}")
-    expect(splitter).toHaveAttribute("aria-valuenow", "52")
+    expect(resizer).toHaveAttribute("aria-valuenow", "52")
     await user.keyboard("{Shift>}{ArrowLeft}{/Shift}")
-    expect(splitter).toHaveAttribute("aria-valuenow", "42")
+    expect(resizer).toHaveAttribute("aria-valuenow", "42")
     await user.keyboard("{Home}")
-    expect(splitter).toHaveAttribute("aria-valuenow", "10")
+    expect(resizer).toHaveAttribute("aria-valuenow", "10")
     await user.keyboard("{End}")
-    expect(splitter).toHaveAttribute("aria-valuenow", "90")
-  })
+    expect(resizer).toHaveAttribute("aria-valuenow", "90")
+    await user.keyboard("{Home}")
 
-  it("closes the final closable tab and transitions to emptyContent", async () => {
-    const user = userEvent.setup()
-    const onLayoutChange = vi.fn()
-    function SingleTabHarness() {
-      const [layout, setLayout] = React.useState<DockNode | null>({
-        type: "group",
-        id: "solo",
-        tabs: ["only"],
-        activeTab: "only",
-      })
-      return (
-        <DockLayout
-          layout={layout}
-          onLayoutChange={(next) => {
-            setLayout(next)
-            onLayoutChange(next)
-          }}
-          panels={{
-            only: { title: "Only", render: () => <div>Only panel</div> },
-          }}
-          emptyContent="Workspace empty"
-        />
-      )
-    }
-
-    render(<SingleTabHarness />)
-    expect(screen.getByText("Only panel")).toBeInTheDocument()
-    await user.click(screen.getByRole("button", { name: "Close Only" }))
-    expect(onLayoutChange).toHaveBeenLastCalledWith(null)
-    expect(screen.getByText("Workspace empty")).toBeInTheDocument()
-  })
-
-  it("supports drag-and-drop drop zones, tab reorder drop, and verified splitter pointer resize", () => {
-    const onLayoutChange = vi.fn()
-    render(<Harness onLayoutChange={onLayoutChange} />)
-
-    const notesTab = screen.getByRole("tab", { name: "Notes" })
-    const editorTab = screen.getByRole("tab", { name: "Editor" })
-    const resultsGroup = document.querySelector<HTMLElement>(
-      '[data-slot="dock-group"][data-group-id="g2"]'
-    )!
-    vi.spyOn(resultsGroup, "getBoundingClientRect").mockReturnValue({
-      left: 0,
-      top: 0,
-      width: 200,
-      height: 200,
-      right: 200,
-      bottom: 200,
-      x: 0,
-      y: 0,
-      toJSON: () => {},
-    } as DOMRect)
-
-    const dataTransfer = {
-      data: {} as Record<string, string>,
-      setData(k: string, v: string) {
-        this.data[k] = v
-      },
-      getData(k: string) {
-        return this.data[k] ?? ""
-      },
-      effectAllowed: "",
-    }
-
-    // Drag-and-drop reorder within group: drop Notes onto Editor tab
-    const reorderStart = createEvent.dragStart(notesTab)
-    Object.defineProperty(reorderStart, "dataTransfer", { value: dataTransfer })
-    fireEvent(notesTab, reorderStart)
-
-    const reorderOver = createEvent.dragOver(editorTab)
-    Object.defineProperty(reorderOver, "dataTransfer", { value: dataTransfer })
-    fireEvent(editorTab, reorderOver)
-
-    const reorderDrop = createEvent.drop(editorTab)
-    Object.defineProperty(reorderDrop, "dataTransfer", { value: dataTransfer })
-    fireEvent(editorTab, reorderDrop)
-
-    const afterReorder = onLayoutChange.mock.calls.at(-1)?.[0] as DockNode
-    expect(afterReorder.type).toBe("split")
-    if (afterReorder.type === "split") {
-      const g1 = afterReorder.children[0]!
-      expect(g1.type).toBe("group")
-      if (g1.type === "group") {
-        expect(g1.tabs).toEqual(["notes", "editor"])
-      }
-    }
-
-    // Dropping an unknown panel id on a group is safely ignored
-    const invalidDrop = createEvent.drop(resultsGroup)
-    Object.defineProperty(invalidDrop, "dataTransfer", {
-      value: { getData: () => "unknown-panel" },
-    })
-    const callsBeforeInvalid = onLayoutChange.mock.calls.length
-    fireEvent(resultsGroup, invalidDrop)
-    expect(onLayoutChange.mock.calls.length).toBe(callsBeforeInvalid)
-
-    // Drag over with no active drag is a no-op
-    fireEvent.dragOver(resultsGroup)
-    expect(
-      document.querySelector('[data-slot="dock-drop-indicator"]')
-    ).not.toBeInTheDocument()
-
-    // Drag start + hover all zones (center, left, top, bottom, right) + dragLeave + dragEnd
-    const movedNotesTab = screen.getByRole("tab", { name: "Notes" })
-    const dragStart = createEvent.dragStart(movedNotesTab)
-    Object.defineProperty(dragStart, "dataTransfer", { value: dataTransfer })
-    fireEvent(movedNotesTab, dragStart)
-
-    const hoverZones = [
-      { x: 100, y: 100, expected: "center" },
-      { x: 5, y: 100, expected: "left" },
-      { x: 100, y: 5, expected: "top" },
-      { x: 100, y: 195, expected: "bottom" },
-      { x: 195, y: 100, expected: "right" },
-    ]
-    for (const { x, y, expected } of hoverZones) {
-      const over = createEvent.dragOver(resultsGroup)
-      Object.defineProperty(over, "dataTransfer", { value: dataTransfer })
-      Object.defineProperty(over, "clientX", { value: x })
-      Object.defineProperty(over, "clientY", { value: y })
-      fireEvent(resultsGroup, over)
-      expect(
-        document.querySelector('[data-slot="dock-drop-indicator"]')
-      ).toHaveAttribute("data-zone", expected)
-    }
-
-    fireEvent.dragLeave(resultsGroup, { relatedTarget: document.body })
-    expect(
-      document.querySelector('[data-slot="dock-drop-indicator"]')
-    ).not.toBeInTheDocument()
-
-    // Re-enter right zone and drop to split
-    const dragOver = createEvent.dragOver(resultsGroup)
-    Object.defineProperty(dragOver, "dataTransfer", { value: dataTransfer })
-    Object.defineProperty(dragOver, "clientX", { value: 195 })
-    Object.defineProperty(dragOver, "clientY", { value: 100 })
-    fireEvent(resultsGroup, dragOver)
-
-    const drop = createEvent.drop(resultsGroup)
-    Object.defineProperty(drop, "dataTransfer", { value: dataTransfer })
-    Object.defineProperty(drop, "clientX", { value: 195 })
-    Object.defineProperty(drop, "clientY", { value: 100 })
-    fireEvent(resultsGroup, drop)
-
-    fireEvent.dragEnd(movedNotesTab)
-
-    const lastAfterDrop = onLayoutChange.mock.calls.at(-1)?.[0] as DockNode
-    expect(lastAfterDrop.type).toBe("split")
-    if (lastAfterDrop.type === "split") {
-      expect(lastAfterDrop.children).toHaveLength(3)
-      const rightMost = lastAfterDrop.children[2]!
-      expect(rightMost.type).toBe("group")
-      if (rightMost.type === "group") {
-        expect(rightMost.tabs).toEqual(["notes"])
-      }
-    }
-
-    // Center drop merges Notes into Results group
-    const notesTabAfterSplit = screen.getByRole("tab", { name: "Notes" })
-    const centerStart = createEvent.dragStart(notesTabAfterSplit)
-    Object.defineProperty(centerStart, "dataTransfer", { value: dataTransfer })
-    fireEvent(notesTabAfterSplit, centerStart)
-    const centerDrop = createEvent.drop(resultsGroup)
-    Object.defineProperty(centerDrop, "dataTransfer", { value: dataTransfer })
-    Object.defineProperty(centerDrop, "clientX", { value: 100 })
-    Object.defineProperty(centerDrop, "clientY", { value: 100 })
-    fireEvent(resultsGroup, centerDrop)
-    const mergedAfterCenter = onLayoutChange.mock.calls.at(-1)?.[0] as DockNode
-    expect(mergedAfterCenter.type).toBe("split")
-    expect(mergedAfterCenter).toMatchObject({
-      type: "split",
-      children: expect.arrayContaining([
-        expect.objectContaining({
-          type: "group",
-          id: "g2",
-          tabs: ["results", "notes"],
-        }),
-      ]),
-    })
-    if (mergedAfterCenter.type === "split") {
-      expect(mergedAfterCenter.children).toHaveLength(2)
-    }
-
-    // Pointer resize splitter: verify NEW call with updated split sizes
-    const callsBeforeResize = onLayoutChange.mock.calls.length
-    const splitter = document.querySelector<HTMLElement>(
-      '[data-slot="dock-resizer"]'
-    )!
-    // Zero-size split rect is safely ignored
-    vi.spyOn(splitter.parentElement!, "getBoundingClientRect").mockReturnValue({
-      left: 0,
-      top: 0,
-      width: 0,
-      height: 0,
-      right: 0,
-      bottom: 0,
-      x: 0,
-      y: 0,
-      toJSON: () => {},
-    } as DOMRect)
-    fireEvent.pointerDown(splitter, { clientX: 200 })
-    fireEvent.pointerMove(window, { clientX: 240 })
-    fireEvent.pointerUp(window)
-    expect(onLayoutChange.mock.calls.length).toBe(callsBeforeResize)
-
-    vi.spyOn(splitter.parentElement!, "getBoundingClientRect").mockReturnValue({
-      left: 0,
-      top: 0,
-      width: 400,
-      height: 300,
-      right: 400,
-      bottom: 300,
-      x: 0,
-      y: 0,
-      toJSON: () => {},
-    } as DOMRect)
-    fireEvent.pointerDown(splitter, { clientX: 200 })
-    fireEvent.pointerMove(window, { clientX: 240 })
-    fireEvent.pointerUp(window)
-    expect(onLayoutChange.mock.calls.length).toBeGreaterThan(callsBeforeResize)
-    const resized = onLayoutChange.mock.calls.at(-1)?.[0] as DockNode
-    expect(resized.type).toBe("split")
-    if (resized.type === "split") {
-      expect(resized.sizes[0]).toBeGreaterThan(33)
-    }
-  })
-
-  it("supports vertical column splitter resize, dynamic panel sync, non-string titles, and missing panels", async () => {
-    const user = userEvent.setup()
-    const onLayoutChange = vi.fn()
-
-    function ColumnHarness() {
-      const [layout, setLayout] = React.useState<DockNode | null>({
-        type: "split",
-        id: "col-root",
-        direction: "column",
-        sizes: [50, 50],
-        children: [
-          {
-            type: "group",
-            id: "top",
-            tabs: ["topPanel", "missingPanel"],
-            activeTab: "topPanel",
-          },
-          {
-            type: "group",
-            id: "bottom",
-            tabs: ["bottomPanel"],
-            activeTab: "bottomPanel",
-          },
-        ],
-      })
-      const [extraOpen, setExtraOpen] = React.useState(false)
-      return (
-        <div>
-          <button
-            type="button"
-            onClick={() => {
-              setExtraOpen(true)
-              setLayout({
-                type: "group",
-                id: "top",
-                tabs: ["topPanel", "extraPanel"],
-                activeTab: "extraPanel",
-              })
-            }}
-          >
-            Add extra
-          </button>
-          <DockLayout
-            layout={layout}
-            onLayoutChange={(next) => {
-              setLayout(next)
-              onLayoutChange(next)
-            }}
-            panels={{
-              topPanel: {
-                title: <span>Top JSX</span>,
-                render: () => <div>Top body</div>,
-              },
-              bottomPanel: {
-                title: "Bottom",
-                render: () => <div>Bottom body</div>,
-              },
-              ...(extraOpen
-                ? {
-                    extraPanel: {
-                      title: "Extra",
-                      render: () => <div>Extra body</div>,
-                    },
-                  }
-                : {}),
-            }}
-          />
-        </div>
-      )
-    }
-
-    render(<ColumnHarness />)
-    expect(screen.getByText("Top body")).toBeInTheDocument()
-    expect(screen.getByRole("tab", { name: "Top JSX" })).toBeInTheDocument()
-    expect(
-      screen.queryByRole("tab", { name: "missingPanel" })
-    ).not.toBeInTheDocument()
-    expect(
-      screen.getByRole("button", { name: "Tab actions for topPanel" })
-    ).toBeInTheDocument()
-
-    const splitter = screen.getByRole("separator", { name: "Resize rows" })
-    expect(splitter).toHaveAttribute("aria-orientation", "horizontal")
-    splitter.focus()
+    onLayoutChange.mockClear()
     await user.keyboard("{ArrowDown}")
-    expect(splitter).toHaveAttribute("aria-valuenow", "52")
-    await user.keyboard("{ArrowUp}")
-    expect(splitter).toHaveAttribute("aria-valuenow", "50")
+    mockRect(resizer.parentElement!, { width: 0, height: 0 })
+    fireEvent.pointerDown(resizer, { clientX: 100 })
+    fireEvent.pointerMove(window, { clientX: 140 })
+    mockRect(resizer.parentElement!, { width: 400 })
+    fireEvent.pointerDown(resizer, { clientX: 100, button: 2 })
+    fireEvent.pointerMove(window, { clientX: 140 })
+    expect(onLayoutChange).not.toHaveBeenCalled()
 
-    vi.spyOn(splitter.parentElement!, "getBoundingClientRect").mockReturnValue({
-      left: 0,
-      top: 0,
-      width: 300,
-      height: 400,
-      right: 300,
-      bottom: 400,
-      x: 0,
-      y: 0,
-      toJSON: () => {},
-    } as DOMRect)
-    fireEvent.pointerDown(splitter, { clientY: 200 })
-    fireEvent.pointerMove(window, { clientY: 240 })
+    fireEvent.pointerDown(resizer, { clientX: 100 })
+    fireEvent.pointerMove(window, { clientX: 180 })
+    expect(resizer).toHaveAttribute("aria-valuenow", "30")
     fireEvent.pointerUp(window)
-    const afterDrag = onLayoutChange.mock.calls.at(-1)?.[0] as DockNode
-    expect(afterDrag.type).toBe("split")
-    if (afterDrag.type === "split") {
-      expect(afterDrag.sizes[0]).toBe(60)
-    }
-
-    // Dynamically adding a new panel allocates a host and renders its content
-    await user.click(screen.getByRole("button", { name: "Add extra" }))
-    expect(screen.getByText("Extra body")).toBeInTheDocument()
+    fireEvent.pointerMove(window, { clientX: 300 })
+    expect(resizer).toHaveAttribute("aria-valuenow", "30")
   })
 
-  it("handles prototype-named panel IDs safely via Map hosts", () => {
+  it("resizes rows and skips tabs without a panel", async () => {
+    const user = userEvent.setup()
     render(
       <DockLayout
         defaultLayout={{
-          type: "group",
-          id: "proto-group",
-          tabs: ["constructor"],
-          activeTab: "constructor",
+          type: "split",
+          id: "rows",
+          direction: "column",
+          sizes: [50, 50],
+          children: [
+            { type: "group", id: "top", tabs: ["missing", "log"] },
+            { type: "group", id: "bottom", tabs: ["constructor"] },
+          ],
         }}
         panels={{
-          constructor: {
-            title: "Constructor",
-            render: () => <div>Safe panel body</div>,
+          log: {
+            title: <em>Log</em>,
+            icon: <svg data-testid="log-icon" />,
+            render: () => <div>Log body</div>,
           },
+          constructor: { title: "Builds", render: () => <div>Build body</div> },
         }}
       />
     )
-    expect(screen.getByText("Safe panel body")).toBeInTheDocument()
+    expect(getGroupTabs("top")).toEqual(["Log"])
+    expect(screen.getByText("Log body")).toBeInTheDocument()
+    expect(screen.getByText("Build body")).toBeInTheDocument()
+    expect(screen.getByRole("tab", { name: "Log" })).toContainElement(
+      screen.getByTestId("log-icon")
+    )
+    expect(
+      screen.getByRole("button", { name: "Tab actions for log" })
+    ).toBeInTheDocument()
+
+    const resizer = screen.getByRole("separator", { name: "Resize rows" })
+    resizer.focus()
+    await user.keyboard("{ArrowDown}")
+    expect(resizer).toHaveAttribute("aria-valuenow", "52")
+    await user.keyboard("{ArrowUp}")
+    expect(resizer).toHaveAttribute("aria-valuenow", "50")
+    mockRect(resizer.parentElement!, { height: 400 })
+    fireEvent.pointerDown(resizer, { clientY: 200 })
+    fireEvent.pointerMove(window, { clientY: 240 })
+    expect(resizer).toHaveAttribute("aria-valuenow", "60")
+  })
+
+  it("shows and focuses the empty content after the last tab closes", async () => {
+    const user = userEvent.setup()
+    const onLayoutChange = vi.fn()
+    render(
+      <DockLayout
+        defaultLayout={{ type: "group", id: "solo", tabs: ["only"] }}
+        onLayoutChange={onLayoutChange}
+        panels={{ only: { title: "Only", render: () => <p>Only body</p> } }}
+        emptyContent="Nothing open"
+      />
+    )
+    screen.getByRole("tab", { name: "Only" }).focus()
+    await user.keyboard("{Delete}")
+
+    expect(onLayoutChange).toHaveBeenCalledExactlyOnceWith(null)
+    expect(screen.queryByText("Only body")).toBeNull()
+    expect(screen.getByText("Nothing open")).toHaveFocus()
+  })
+
+  it("forwards the ref and runs consumer handlers alongside its own", () => {
+    const ref = React.createRef<HTMLDivElement>()
+    const handlers = {
+      onDragOver: vi.fn(),
+      onDragLeave: vi.fn(),
+      onDrop: vi.fn(),
+    }
+    render(
+      <DockLayout
+        ref={ref}
+        defaultLayout={INITIAL}
+        panels={{}}
+        onKeyDown={(event) => event.preventDefault()}
+        {...handlers}
+      />
+    )
+    const root = ref.current!
+    expect(root).toHaveAttribute("data-slot", "dock-layout")
+    fireDrag("dragOver", root)
+    fireDrag("dragLeave", root)
+    fireDrag("drop", root)
+    for (const handler of Object.values(handlers)) {
+      expect(handler).toHaveBeenCalledTimes(1)
+    }
+    root.tabIndex = -1
+    root.focus()
+    fireEvent.keyDown(root, { key: "F6" })
+    expect(root).toHaveFocus()
+  })
+
+  it("renders the active panels on the server", () => {
+    const html = renderToString(
+      <DockLayout
+        defaultLayout={INITIAL}
+        panels={{
+          editor: { title: "Editor", render: () => <p>Editor body</p> },
+          notes: { title: "Notes", render: () => <p>Notes body</p> },
+          results: { title: "Results", render: () => <p>Results body</p> },
+        }}
+      />
+    )
+    expect(html).toContain("Editor body")
+    expect(html).toContain("Results body")
+    expect(html).not.toContain("Notes body")
   })
 
   it("passes axe accessibility checks", async () => {

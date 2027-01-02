@@ -51,25 +51,23 @@ export const COMPONENT_KEYBOARD: Record<string, KeyBinding[]> = {
     { keys: ["Delete", "Backspace"], action: "Clear selected cells" },
   ],
   "dock-layout": [
-    { keys: LEFT_RIGHT, action: "Switch between tabs in the focused group" },
-    {
-      keys: HOME_END,
-      action: "Jump to first or last tab (or min/max on splitter)",
-    },
-    { keys: ["Ctrl+Tab"], action: "Cycle tabs in the focused group" },
-    {
-      keys: ["F6"],
-      action: "Move focus to the next or previous group (Shift)",
-    },
+    { keys: LEFT_RIGHT, action: "Switch tabs in the focused group" },
+    { keys: HOME_END, action: "Jump to the first or last tab" },
+    { keys: ["Delete"], action: "Close the focused tab" },
+    { keys: ["F6"], action: "Focus the next group (Shift for the previous)" },
     {
       keys: LEFT_RIGHT,
-      action: "Resize focused vertical splitter (Shift for larger step)",
+      action: "Resize a focused column divider (Shift for larger steps)",
     },
     {
       keys: UP_DOWN,
-      action: "Resize focused horizontal splitter (Shift for larger step)",
+      action: "Resize a focused row divider (Shift for larger steps)",
     },
-    { keys: ["Escape"], action: "Close an open tab actions menu" },
+    { keys: HOME_END, action: "Resize a divider to its minimum or maximum" },
+    {
+      keys: ["Ctrl+Tab"],
+      action: "Cycle tabs in desktop apps (browsers reserve this shortcut)",
+    },
   ],
   "duration-input": [
     { keys: UP_DOWN, action: "Step the focused unit" },
