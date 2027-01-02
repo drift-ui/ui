@@ -83,6 +83,18 @@ describe("DocsSearch", () => {
     expect(screen.getByRole("dialog")).toBeInTheDocument()
   })
 
+  it("opens from a bare icon when iconOnly is set", async () => {
+    const user = userEvent.setup()
+    render(<DocsSearch groups={GROUPS} iconOnly />)
+    const button = screen.getByRole("button", { name: "Search docs" })
+
+    expect(button.textContent).toBe("")
+    await user.hover(button)
+    expect(await screen.findByRole("tooltip")).toHaveTextContent("Search")
+    await user.click(button)
+    expect(screen.getByRole("dialog")).toBeInTheDocument()
+  })
+
   it("matches descriptions and opens the component with Enter", async () => {
     await search("upload{Enter}")
 

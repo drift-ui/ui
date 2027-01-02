@@ -15,6 +15,7 @@ import {
 } from "@/registry/default/ui/command"
 import { ShortcutKeys } from "@/registry/default/ui/shortcut-recorder"
 import { matchesShortcut } from "@/registry/default/lib/shortcut"
+import { NavTooltip } from "@/components/landing/nav-tooltip"
 import { useActiveComponent } from "@/components/docs/component-nav-list"
 import { scoreSearchEntry } from "@/lib/docs-search"
 import { componentPath } from "@/lib/primitive-library"
@@ -150,7 +151,13 @@ function SearchPanel({
   )
 }
 
-export function DocsSearch({ groups }: { groups: SearchGroup[] }) {
+export function DocsSearch({
+  groups,
+  iconOnly = false,
+}: {
+  groups: SearchGroup[]
+  iconOnly?: boolean
+}) {
   const [isOpen, setIsOpen] = useState(false)
   const router = useRouter()
   const { library } = useActiveComponent()
@@ -179,18 +186,47 @@ export function DocsSearch({ groups }: { groups: SearchGroup[] }) {
     navigate(componentPath(slug, library))
   }
 
+  const trigger = (
+    <button
+      type="button"
+      onClick={() => setIsOpen(true)}
+      aria-label="Search docs"
+      className={cn(
+        "flex h-9 items-center gap-2 rounded-md text-sm text-muted-foreground transition-colors outline-none hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50",
+        iconOnly
+          ? "w-9 justify-center hover:bg-accent max-[22rem]:hidden"
+          : "max-lg:w-9 max-lg:justify-center lg:w-44 lg:border lg:bg-card/60 lg:px-2.5"
+      )}
+    >
+      <SearchIcon className="size-4 shrink-0" />
+      {!iconOnly && (
+        <>
+          <span className="hidden flex-1 text-left lg:block">Search</span>
+          <ShortcutKeys shortcut={SEARCH_SHORTCUT} className="hidden lg:flex" />
+        </>
+      )}
+    </button>
+  )
+
   return (
     <>
-      <button
-        type="button"
-        onClick={() => setIsOpen(true)}
-        aria-label="Search docs"
-        className="flex h-9 items-center gap-2 rounded-md text-sm text-muted-foreground transition-colors outline-none hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50 max-lg:w-9 max-lg:justify-center lg:w-44 lg:border lg:bg-card/60 lg:px-2.5"
-      >
-        <SearchIcon className="size-4 shrink-0" />
-        <span className="hidden flex-1 text-left lg:block">Search</span>
-        <ShortcutKeys shortcut={SEARCH_SHORTCUT} className="hidden lg:flex" />
-      </button>
+      {iconOnly ? (
+        <NavTooltip
+          content={
+            <>
+              Search
+              <ShortcutKeys
+                shortcut={SEARCH_SHORTCUT}
+                className="[&_kbd]:border-background/20 [&_kbd]:bg-background/15 [&_kbd]:text-background"
+              />
+            </>
+          }
+        >
+          {trigger}
+        </NavTooltip>
+      ) : (
+        trigger
+      )}
       <CommandDialog
         open={isOpen}
         onOpenChange={setIsOpen}
