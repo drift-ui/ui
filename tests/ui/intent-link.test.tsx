@@ -2,7 +2,7 @@ import type { ComponentProps } from "react"
 import { fireEvent, render, screen } from "@testing-library/react"
 import { describe, expect, it, vi } from "vitest"
 
-import { BlockUses } from "@/components/landing/block-uses"
+import { IntentLink } from "@/components/intent-link"
 
 vi.mock("next/link", () => ({
   default: ({
@@ -13,13 +13,18 @@ vi.mock("next/link", () => ({
   ),
 }))
 
-describe("BlockUses", () => {
+describe("IntentLink", () => {
   it.each([
     ["hover", fireEvent.pointerEnter],
     ["focus", fireEvent.focus],
     ["touch", fireEvent.touchStart],
   ])("prefetches only the link that receives %s", (_intent, trigger) => {
-    render(<BlockUses uses={["stepper", "timeline"]} />)
+    render(
+      <>
+        <IntentLink href="/components/stepper">stepper</IntentLink>
+        <IntentLink href="/components/timeline">timeline</IntentLink>
+      </>
+    )
     const stepper = screen.getByRole("link", { name: "stepper" })
     const timeline = screen.getByRole("link", { name: "timeline" })
 

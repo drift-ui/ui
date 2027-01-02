@@ -14,7 +14,6 @@ import { cn } from "@/registry/default/lib/utils"
 
 const DESKTOP_LINKS = [
   { href: "/docs", label: "Docs" },
-  { href: "/blocks", label: "Blocks" },
   { href: "/themes", label: "Themes" },
   { href: "/resources", label: "Resources" },
 ]
