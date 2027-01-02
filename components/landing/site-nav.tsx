@@ -4,6 +4,7 @@ import { siDiscord, siGithub } from "simple-icons"
 import { LogoMark } from "@/components/landing/logo-mark"
 import { MobileNav } from "@/components/landing/mobile-nav"
 import { NavIconLink } from "@/components/landing/nav-icon-link"
+import { NavTooltipProvider } from "@/components/landing/nav-tooltip"
 import { ScrollAwareHeader } from "@/components/landing/scroll-aware-header"
 import { ThemeScopeBadge } from "@/components/landing/theme-scope-badge"
 import { ThemeToggle } from "@/components/landing/theme-toggle"
@@ -14,15 +15,14 @@ import { cn } from "@/registry/default/lib/utils"
 
 const DESKTOP_LINKS = [
   { href: "/docs", label: "Docs" },
-  { href: "/blocks", label: "Blocks" },
   { href: "/themes", label: "Themes" },
   { href: "/resources", label: "Resources" },
+  { href: "/contributors", label: "Contributors" },
 ]
 
 const MOBILE_LINKS = [
   ...DESKTOP_LINKS,
   { href: "/docs/installation", label: "Install" },
-  { href: "/contributors", label: "Contributors" },
 ]
 
 const FLOATING_PANEL =
@@ -80,24 +80,26 @@ export function SiteNav({
             ))}
           </ul>
           <div className="flex items-center gap-1">
-            {search}
-            <ThemeScopeBadge className="mr-1 hidden sm:flex" />
-            <NavIconLink
-              href={siteConfig.discord}
-              label="Join the drift-ui Discord"
-              iconPath={siDiscord.path}
-            >
-              <UsersIcon className="size-3.5 text-brand" />
-              Come build with us on Discord
-            </NavIconLink>
-            <NavIconLink
-              href={siteConfig.repo}
-              label="Star drift-ui on GitHub"
-              iconPath={siGithub.path}
-            >
-              <StarIcon className="size-3.5 fill-current text-brand" />
-              Like drift-ui? Star it on GitHub
-            </NavIconLink>
+            <NavTooltipProvider>
+              {search}
+              <ThemeScopeBadge className="mr-1 hidden sm:flex" />
+              <NavIconLink
+                href={siteConfig.discord}
+                label="Join the drift-ui Discord"
+                iconPath={siDiscord.path}
+              >
+                <UsersIcon className="size-3.5 text-brand" />
+                Come build with us on Discord
+              </NavIconLink>
+              <NavIconLink
+                href={siteConfig.repo}
+                label="Star drift-ui on GitHub"
+                iconPath={siGithub.path}
+              >
+                <StarIcon className="size-3.5 fill-current text-brand" />
+                Like drift-ui? Star it on GitHub
+              </NavIconLink>
+            </NavTooltipProvider>
             <ThemeToggle />
             <Button asChild className="ml-2 hidden sm:inline-flex">
               <IntentLink href="/docs/installation">

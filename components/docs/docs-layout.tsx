@@ -1,11 +1,12 @@
 import type { NavGroup } from "@/components/docs/component-nav-list"
 import { DocsMobileNav } from "@/components/docs/docs-mobile-nav"
-import { DocsSearch, type SearchGroup } from "@/components/docs/docs-search"
+import { DocsSearch } from "@/components/docs/docs-search"
 import { DocsSidebar } from "@/components/docs/docs-sidebar"
 import { MotionProvider } from "@/components/landing/motion-provider"
 import { SiteFooter } from "@/components/landing/site-footer"
 import { SiteNav } from "@/components/landing/site-nav"
 import { CATALOG, CATEGORIES } from "@/lib/catalog"
+import { SEARCH_GROUPS } from "@/lib/search-groups"
 
 const NAV_GROUPS: NavGroup[] = CATEGORIES.map((category) => ({
   id: category.id,
@@ -17,14 +18,6 @@ const NAV_GROUPS: NavGroup[] = CATEGORIES.map((category) => ({
       isNew,
       isFlagship,
     })
-  ),
-}))
-
-const SEARCH_GROUPS: SearchGroup[] = CATEGORIES.map((category) => ({
-  id: category.id,
-  label: category.label,
-  entries: CATALOG.filter((entry) => entry.category === category.id).map(
-    ({ slug, name, description }) => ({ slug, name, description })
   ),
 }))
 

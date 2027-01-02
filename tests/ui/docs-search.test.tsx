@@ -3,6 +3,7 @@ import userEvent from "@testing-library/user-event"
 import { afterEach, describe, expect, it, vi } from "vitest"
 
 import { DocsSearch, type SearchGroup } from "@/components/docs/docs-search"
+import { NavTooltipProvider } from "@/components/landing/nav-tooltip"
 
 const push = vi.fn()
 const params = vi.fn((): Record<string, string> => ({}))
@@ -80,6 +81,20 @@ describe("DocsSearch", () => {
     render(<DocsSearch groups={GROUPS} />)
 
     await user.click(screen.getByRole("button", { name: "Search docs" }))
+    expect(screen.getByRole("dialog")).toBeInTheDocument()
+  })
+
+  it("opens from a bare icon when iconOnly is set", async () => {
+    const user = userEvent.setup()
+    render(<DocsSearch groups={GROUPS} iconOnly />, {
+      wrapper: NavTooltipProvider,
+    })
+    const button = screen.getByRole("button", { name: "Search docs" })
+
+    expect(button.textContent).toBe("")
+    await user.hover(button)
+    expect(await screen.findByRole("tooltip")).toHaveTextContent("Search")
+    await user.click(button)
     expect(screen.getByRole("dialog")).toBeInTheDocument()
   })
 

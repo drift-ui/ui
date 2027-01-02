@@ -26,7 +26,7 @@ The units column is our arithmetic, not a figure from Vercel’s dashboard.
 
 ## Links that loaded on scroll
 
-In production, `next/link` prefetches a page as soon as its link scrolls into view. On an app with six links in a sidebar, that makes navigation feel instant. Our [blocks page](/blocks) links every component each block is built from, so scrolling it once sent 57 prefetch requests. The home page sent 37.
+In production, `next/link` prefetches a page as soon as its link scrolls into view. On an app with six links in a sidebar, that makes navigation feel instant. Our blocks page, which we have since removed, linked every component each block was built from, so scrolling it once sent 57 prefetch requests. The home page sent 37.
 
 We already had a fix in the repo. `IntentLink` is a small wrapper that turns prefetching off until someone hovers, focuses or touches the link, a pattern from the [Next.js prefetching guide](https://nextjs.org/docs/app/guides/prefetching#hover-triggered-prefetch):
 
