@@ -1,11 +1,13 @@
 "use client"
 
 import * as React from "react"
-import { CheckIcon, CopyIcon } from "lucide-react"
+import { CheckIcon, CopyIcon, XIcon } from "lucide-react"
 
 import { useCopyToClipboard } from "@/registry/default/hooks/use-copy-to-clipboard"
 import { cn } from "@/registry/default/lib/utils"
 import { InlineEdit } from "@/registry/default/ui/inline-edit"
+
+const ERROR_RESET_MS = 1600
 
 function DescriptionList({ className, ...props }: React.ComponentProps<"dl">) {
   return (
@@ -37,8 +39,30 @@ function DescriptionItem({
   placeholder?: string
 }) {
   const { copied, copy } = useCopyToClipboard()
+  const [failed, setFailed] = React.useState(false)
+  const failedTimerRef = React.useRef<ReturnType<typeof setTimeout>>(undefined)
   const valueRef = React.useRef<HTMLDivElement>(null)
   const labelText = typeof label === "string" ? label : undefined
+
+  React.useEffect(() => () => clearTimeout(failedTimerRef.current), [])
+
+  async function handleCopy() {
+    clearTimeout(failedTimerRef.current)
+    setFailed(false)
+    try {
+      await copy(
+        typeof children === "string"
+          ? children
+          : (valueRef.current?.textContent ?? "")
+      )
+    } catch {
+      setFailed(true)
+      failedTimerRef.current = setTimeout(
+        () => setFailed(false),
+        ERROR_RESET_MS
+      )
+    }
+  }
 
   return (
     <div
@@ -67,22 +91,17 @@ function DescriptionItem({
           <button
             type="button"
             data-slot="description-item-copy"
+            data-state={failed ? "error" : copied ? "copied" : "idle"}
             aria-label={labelText ? `Copy ${labelText}` : "Copy"}
-            onClick={() =>
-              copy(
-                typeof children === "string"
-                  ? children
-                  : (valueRef.current?.textContent ?? "")
-              )
-            }
+            onClick={handleCopy}
             className="inline-flex size-7 shrink-0 items-center justify-center rounded-md text-muted-foreground outline-none hover:bg-accent hover:text-accent-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50 [&_svg]:size-3.5"
           >
-            {copied ? <CheckIcon /> : <CopyIcon />}
+            {failed ? <XIcon /> : copied ? <CheckIcon /> : <CopyIcon />}
           </button>
         )}
         {copyable && (
           <span role="status" className="sr-only">
-            {copied ? "Copied" : ""}
+            {failed ? "Copy failed" : copied ? "Copied" : ""}
           </span>
         )}
       </dd>

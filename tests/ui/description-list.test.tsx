@@ -1,7 +1,7 @@
 import * as React from "react"
-import { render, screen, waitFor } from "@testing-library/react"
+import { act, render, screen, waitFor } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
-import { describe, expect, it, vi } from "vitest"
+import { afterEach, describe, expect, it, vi } from "vitest"
 
 import {
   DescriptionItem,
@@ -31,6 +31,11 @@ function UserDetails({ onRename }: { onRename: (value: string) => void }) {
 }
 
 describe("DescriptionList", () => {
+  afterEach(() => {
+    vi.useRealTimers()
+    vi.restoreAllMocks()
+  })
+
   it("renders terms and definitions in a description list", () => {
     render(<UserDetails onRename={() => {}} />)
 
@@ -47,6 +52,48 @@ describe("DescriptionList", () => {
     await user.click(screen.getByRole("button", { name: "Copy ID" }))
 
     expect(await navigator.clipboard.readText()).toBe("usr_8f2a")
+    expect(screen.getByRole("status")).toHaveTextContent("Copied")
+  })
+
+  it("shows and announces a failed copy, resets, then a retry can succeed", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true })
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime })
+    const write = vi
+      .spyOn(navigator.clipboard, "writeText")
+      .mockRejectedValueOnce(new Error("denied"))
+    render(<UserDetails onRename={() => {}} />)
+    const button = screen.getByRole("button", { name: "Copy ID" })
+
+    await user.click(button)
+    await waitFor(() => expect(button).toHaveAttribute("data-state", "error"))
+    expect(screen.getByRole("status")).toHaveTextContent("Copy failed")
+    expect(button.querySelector("svg")).toBeInTheDocument()
+
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(2000)
+    })
+    expect(button).toHaveAttribute("data-state", "idle")
+    expect(screen.getByRole("status")).toHaveTextContent("")
+
+    write.mockResolvedValue(undefined)
+    await user.click(button)
+    await waitFor(() => expect(button).toHaveAttribute("data-state", "copied"))
+    expect(screen.getByRole("status")).toHaveTextContent("Copied")
+  })
+
+  it("copies a plain string value", async () => {
+    const user = userEvent.setup()
+    render(
+      <DescriptionList>
+        <DescriptionItem label="Name" copyable>
+          Ana
+        </DescriptionItem>
+      </DescriptionList>
+    )
+
+    await user.click(screen.getByRole("button", { name: "Copy Name" }))
+
+    expect(await navigator.clipboard.readText()).toBe("Ana")
     expect(screen.getByRole("status")).toHaveTextContent("Copied")
   })
 
