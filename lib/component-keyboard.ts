@@ -50,6 +50,25 @@ export const COMPONENT_KEYBOARD: Record<string, KeyBinding[]> = {
     { keys: ["Mod+Z", "Mod+Y"], action: "Undo or redo grid changes" },
     { keys: ["Delete", "Backspace"], action: "Clear selected cells" },
   ],
+  "dock-layout": [
+    { keys: LEFT_RIGHT, action: "Switch tabs in the focused group" },
+    { keys: HOME_END, action: "Jump to the first or last tab" },
+    { keys: ["Delete"], action: "Close the focused tab" },
+    { keys: ["F6"], action: "Focus the next group (Shift for the previous)" },
+    {
+      keys: LEFT_RIGHT,
+      action: "Resize a focused column divider (Shift for larger steps)",
+    },
+    {
+      keys: UP_DOWN,
+      action: "Resize a focused row divider (Shift for larger steps)",
+    },
+    { keys: HOME_END, action: "Resize a divider to its minimum or maximum" },
+    {
+      keys: ["Ctrl+Tab"],
+      action: "Cycle tabs in desktop apps (browsers reserve this shortcut)",
+    },
+  ],
   "duration-input": [
     { keys: UP_DOWN, action: "Step the focused unit" },
     { keys: PAGE, action: "Step by ten" },

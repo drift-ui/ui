@@ -136,6 +136,13 @@ const ENTRY_LAYOUT: {
     expandedClassName: "**:data-[slot=diff-viewer]:max-h-[65dvh]",
   },
   {
+    slug: "dock-layout",
+    category: "structure",
+    added: "2026-12-30",
+    stageClassName: "flex-col flex-nowrap items-stretch",
+    isExpandable: true,
+  },
+  {
     slug: "event-calendar",
     category: "structure",
     added: "2026-12-12",

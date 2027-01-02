@@ -393,6 +393,40 @@ export function RevisionDiff({ before, after }: { before: string; after: string 
   )
 }`,
   },
+  "dock-layout": {
+    notes:
+      "IDE-style workspace of split panes and tab groups. layout is a plain JSON tree of row and column splits with tab groups as leaves, so it can be saved anywhere; use layout with onLayoutChange, or defaultLayout when uncontrolled. Each entry in panels takes a title, an optional icon, a render function and closable (default true). Moving, splitting or maximizing a panel keeps it mounted and restores its scroll position. Dragging a tab onto an edge of a pane splits it, onto the middle joins it, and onto a tab strip places it between tabs. The tab menu has the same split and move actions for keyboard and touch. Delete closes a focused tab, F6 moves between groups, and Ctrl+Tab cycles tabs in desktop shells such as Electron, because browsers reserve that shortcut. Panes need room, so give the dock a min-width inside a scrolling wrapper on small screens. The pure tree functions are in @/lib/dock-layout-utils.",
+    example: `"use client"
+
+import { useState } from "react"
+import { DockLayout, type DockNode } from "@/components/ui/dock-layout"
+
+const initial: DockNode = {
+  type: "split",
+  id: "root",
+  direction: "row",
+  sizes: [30, 70],
+  children: [
+    { type: "group", id: "left", tabs: ["schema"], activeTab: "schema" },
+    { type: "group", id: "right", tabs: ["editor", "results"], activeTab: "editor" },
+  ],
+}
+
+export function Example() {
+  const [layout, setLayout] = useState<DockNode | null>(initial)
+  return (
+    <DockLayout
+      layout={layout}
+      onLayoutChange={setLayout}
+      panels={{
+        schema: { title: "Schema", closable: false, render: () => <div>Schema</div> },
+        editor: { title: "query.sql", render: () => <textarea /> },
+        results: { title: "Results", render: () => <div>Results</div> },
+      }}
+    />
+  )
+}`,
+  },
   "duration-input": {
     notes:
       "Segmented editor for durations and time intervals stored as milliseconds. value and onValueChange take number | null. units (default ['h', 'm', 's']) configures visible segments from ['w', 'd', 'h', 'm', 's', 'ms']. Accepts typed shorthand (entering 90 in minutes or 90m normalizes to 1h 30m), unit jump keys (h, m, s, d), and pasting duration strings or ISO 8601 durations (PT1H30M). Segments auto-advance after two digits, so values of 100 or more need the unit key (120h). A pasted bare number uses the focused segment's unit, and pasted values round to the smallest visible unit. Arrow keys step values, Home/End set segment boundaries, and Backspace clears.",
