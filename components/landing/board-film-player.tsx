@@ -1,24 +1,36 @@
 "use client"
 
-import { useCallback, useState } from "react"
+import { useCallback, useState, useSyncExternalStore } from "react"
 import { PauseIcon, PlayIcon } from "lucide-react"
-import { useReducedMotion } from "motion/react"
 import { useTheme } from "next-themes"
 
 import { Button } from "@/registry/default/ui/button"
 
 const FILMS = "https://media.drift-ui.dev/board-film/v1"
 const AV1_TYPE = 'video/mp4; codecs="av01.0.09M.08"'
+const REDUCED_MOTION = "(prefers-reduced-motion: reduce)"
+
+function subscribeToReducedMotion(onChange: () => void) {
+  const query = window.matchMedia(REDUCED_MOTION)
+  query.addEventListener("change", onChange)
+  return () => query.removeEventListener("change", onChange)
+}
 
 export function BoardFilmPlayer() {
   const { resolvedTheme } = useTheme()
-  const prefersStill = useReducedMotion()
-  const [isPlaying, setIsPlaying] = useState(!prefersStill)
+  const prefersStill = useSyncExternalStore(
+    subscribeToReducedMotion,
+    () => window.matchMedia(REDUCED_MOTION).matches,
+    () => true
+  )
+  const [choice, setChoice] = useState<"play" | "pause" | null>(null)
+  const isPlaying = choice ? choice === "play" : !prefersStill
   const film = `${FILMS}/${resolvedTheme === "dark" ? "dark" : "light"}`
 
   const playWhileVisible = useCallback(
     (video: HTMLVideoElement | null) => {
       if (!video || !isPlaying) return
+      if (typeof IntersectionObserver === "undefined") return
 
       const observer = new IntersectionObserver(([entry]) => {
         if (!entry?.isIntersecting) {
@@ -26,7 +38,7 @@ export function BoardFilmPlayer() {
           return
         }
         video.play().catch((error: DOMException) => {
-          if (error.name === "NotAllowedError") setIsPlaying(false)
+          if (error.name === "NotAllowedError") setChoice("pause")
         })
       })
       observer.observe(video)
@@ -59,7 +71,7 @@ export function BoardFilmPlayer() {
         variant="outline"
         size="icon"
         aria-label={isPlaying ? "Pause animation" : "Play animation"}
-        onClick={() => setIsPlaying(!isPlaying)}
+        onClick={() => setChoice(isPlaying ? "pause" : "play")}
         className="absolute right-3 bottom-3 rounded-full md:right-5 md:bottom-5"
       >
         {isPlaying ? <PauseIcon /> : <PlayIcon />}

@@ -4,18 +4,20 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
 import { BoardFilm } from "@/components/landing/board-film"
 
-const preferences = vi.hoisted(() => ({
-  theme: "light",
-  reducesMotion: false,
-}))
+const preferences = vi.hoisted(() => ({ theme: "light" }))
 
 vi.mock("next-themes", () => ({
   useTheme: () => ({ resolvedTheme: preferences.theme }),
 }))
 
-vi.mock("motion/react", () => ({
-  useReducedMotion: () => preferences.reducesMotion,
-}))
+const reducedMotion = Object.assign(new EventTarget(), { matches: false })
+
+function setReducedMotion(matches: boolean) {
+  act(() => {
+    reducedMotion.matches = matches
+    reducedMotion.dispatchEvent(new Event("change"))
+  })
+}
 
 const observers = new Set<FakeObserver>()
 
@@ -51,10 +53,11 @@ const pause = vi.fn<() => void>()
 
 beforeEach(() => {
   preferences.theme = "light"
-  preferences.reducesMotion = false
+  reducedMotion.matches = false
   play.mockReset().mockResolvedValue(undefined)
   pause.mockReset()
   vi.stubGlobal("IntersectionObserver", FakeObserver)
+  vi.stubGlobal("matchMedia", () => reducedMotion)
   vi.spyOn(HTMLMediaElement.prototype, "play").mockImplementation(play)
   vi.spyOn(HTMLMediaElement.prototype, "pause").mockImplementation(pause)
 })
@@ -116,7 +119,7 @@ describe("BoardFilm", () => {
   })
 
   it("waits for the play button when motion is reduced", async () => {
-    preferences.reducesMotion = true
+    reducedMotion.matches = true
     const user = userEvent.setup()
     await renderNearby()
     await scrollIntoView()
@@ -127,6 +130,20 @@ describe("BoardFilm", () => {
     expect(play).toHaveBeenCalledTimes(1)
   })
 
+  it("stops when reduced motion is turned on during playback", async () => {
+    await renderNearby()
+    await scrollIntoView()
+    expect(play).toHaveBeenCalledTimes(1)
+
+    setReducedMotion(true)
+    expect(pause).toHaveBeenCalledTimes(1)
+    await scrollIntoView()
+    expect(play).toHaveBeenCalledTimes(1)
+    expect(
+      screen.getByRole("button", { name: "Play animation" })
+    ).toBeInTheDocument()
+  })
+
   it.each([
     ["NotAllowedError", "Play animation"],
     ["AbortError", "Pause animation"],
@@ -135,6 +152,7 @@ describe("BoardFilm", () => {
     await renderNearby()
     await scrollIntoView()
 
+    expect(play).toHaveBeenCalledTimes(1)
     expect(screen.getByRole("button", { name: label })).toBeInTheDocument()
   })
 })

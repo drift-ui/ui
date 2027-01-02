@@ -11,7 +11,7 @@ import { FlagshipSection } from "@/components/landing/flagship-section"
 import { Hero } from "@/components/landing/hero"
 import { InstallSection } from "@/components/landing/install-section"
 import { buildAgentPrompt } from "@/lib/agent-docs/build-docs"
-import { CATALOG, CATEGORIES, findEntry } from "@/lib/catalog"
+import { CATALOG, CATEGORIES } from "@/lib/catalog"
 
 const contributors = vi.hoisted(() => ({
   issues: [] as { number: number; title: string; url: string }[],
@@ -49,16 +49,13 @@ describe("Hero", () => {
     ).toHaveAttribute("href", "/components")
   })
 
-  it("names and links every part of the dashboard", () => {
-    const name = findEntry("trace-waterfall")?.name
-    render(<Hero />)
+  it("keeps the stills when the browser cannot observe the film", () => {
+    const { container } = render(<Hero />)
 
-    expect(name).toBeTruthy()
-    expect(screen.getByRole("link", { name })).toHaveAttribute(
-      "href",
-      "/components/trace-waterfall"
-    )
-    expect(screen.queryByRole("searchbox")).not.toBeInTheDocument()
+    expect(container.querySelector("video")).toBeInTheDocument()
+    expect(
+      screen.getAllByRole("img", { name: /drift-ui component lifted out/ })
+    ).toHaveLength(2)
   })
 })
 
