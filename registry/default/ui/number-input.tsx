@@ -31,6 +31,7 @@ function parseLocalizedNumber(
 ) {
   const { group, decimal } = separatorsFor(locale)
   const normalized = text
+    .replace(/\u2212/g, "-")
     .split(group)
     .join("")
     .replace(decimal, ".")
@@ -181,7 +182,14 @@ function NumberInput({
       >
         <PlusIcon />
       </StepButton>
-      {name && <input type="hidden" name={name} value={currentValue ?? ""} />}
+      {name && (
+        <input
+          type="hidden"
+          name={name}
+          disabled={disabled}
+          value={currentValue ?? ""}
+        />
+      )}
     </div>
   )
 }

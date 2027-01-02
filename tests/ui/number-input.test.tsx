@@ -113,6 +113,38 @@ describe("NumberInput", () => {
     expect(spinbutton()).toHaveValue("")
   })
 
+  it("parses a U+2212 minus sign from locales such as sv-SE", async () => {
+    const user = userEvent.setup()
+    const onValueChange = vi.fn()
+    const { unmount } = render(
+      <NumberInput
+        aria-label="Balance"
+        defaultValue={-5}
+        locale="sv-SE"
+        onValueChange={onValueChange}
+      />
+    )
+
+    await user.click(spinbutton())
+    await user.keyboard("{End}0{Enter}")
+    expect(onValueChange).toHaveBeenLastCalledWith(-50)
+
+    unmount()
+    const hyphen = vi.fn()
+    render(
+      <NumberInput
+        aria-label="Balance"
+        defaultValue={5}
+        locale="sv-SE"
+        onValueChange={hyphen}
+      />
+    )
+
+    await user.tripleClick(spinbutton())
+    await user.keyboard("-50{Enter}")
+    expect(hyphen).toHaveBeenLastCalledWith(-50)
+  })
+
   it("steps with the buttons and submits the raw number through name", async () => {
     const user = userEvent.setup()
     const { container } = render(
@@ -128,5 +160,22 @@ describe("NumberInput", () => {
 
     expect(spinbutton()).toHaveValue("1,001")
     expect(container.querySelector("input[type=hidden]")).toHaveValue("1001")
+  })
+
+  it("excludes the hidden input from FormData while disabled", () => {
+    const { container, rerender } = render(
+      <form>
+        <NumberInput aria-label="Seats" name="qty" defaultValue={3} />
+      </form>
+    )
+    const form = container.querySelector("form")!
+    expect(new FormData(form).get("qty")).toBe("3")
+
+    rerender(
+      <form>
+        <NumberInput aria-label="Seats" name="qty" defaultValue={3} disabled />
+      </form>
+    )
+    expect(new FormData(form).has("qty")).toBe(false)
   })
 })
