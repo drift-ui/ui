@@ -1,4 +1,5 @@
 import { AgentsSection } from "@/components/landing/agents-section"
+import { BoardFilm } from "@/components/landing/board-film"
 import { CatalogBand } from "@/components/landing/catalog-band"
 import { ClosingCta } from "@/components/landing/closing-cta"
 import { CommunitySection } from "@/components/landing/community-section"
@@ -40,6 +41,7 @@ export default function LandingPage() {
         <SiteNav floating="on-scroll" />
         <main>
           <Hero />
+          <BoardFilm />
           <FlagshipSection />
           <FitSection />
           <CatalogBand />
