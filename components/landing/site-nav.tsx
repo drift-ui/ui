@@ -16,12 +16,12 @@ const DESKTOP_LINKS = [
   { href: "/docs", label: "Docs" },
   { href: "/themes", label: "Themes" },
   { href: "/resources", label: "Resources" },
+  { href: "/contributors", label: "Contributors" },
 ]
 
 const MOBILE_LINKS = [
   ...DESKTOP_LINKS,
   { href: "/docs/installation", label: "Install" },
-  { href: "/contributors", label: "Contributors" },
 ]
 
 const FLOATING_PANEL =
