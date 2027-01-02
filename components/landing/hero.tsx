@@ -1,7 +1,7 @@
 import { ArrowRightIcon, StarIcon } from "lucide-react"
 
+import { BoardFilm } from "@/components/landing/board-film"
 import { DriftWord } from "@/components/landing/drift-word"
-import { HeroDashboard } from "@/components/landing/hero-dashboard"
 import { NewPill } from "@/components/landing/new-pill"
 import { SlotPattern } from "@/components/landing/slot-pattern"
 import { IntentLink } from "@/components/intent-link"
@@ -24,8 +24,8 @@ export function Hero() {
             The components shadcn left <DriftWord>out</DriftWord>
           </h1>
           <p className="max-w-xl rise text-lg leading-relaxed text-muted-foreground [--rise-delay:120ms]">
-            {CATALOG.length} components for the shadcn CLI. Every part of the
-            screen below is one of them. Hover or tap one to see which.
+            {CATALOG.length} components for the shadcn CLI, from date ranges to
+            filter builders. Copy the source and make it yours.
           </p>
           <div className="flex rise flex-wrap justify-center gap-3 [--rise-delay:180ms]">
             <Button
@@ -51,9 +51,7 @@ export function Hero() {
             </Button>
           </div>
         </div>
-        <div className="relative mt-14 h-[38rem] rise overflow-hidden [mask-image:linear-gradient(to_bottom,black_62%,transparent)] pt-4 [--rise-delay:240ms] md:mt-20 md:h-[50rem]">
-          <HeroDashboard />
-        </div>
+        <BoardFilm className="mt-14 rise [--rise-delay:240ms] md:mt-20" />
       </div>
     </section>
   )

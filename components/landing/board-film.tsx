@@ -8,35 +8,33 @@ const ALT = "A drift-ui component lifted out of a board of other components"
 const STILL = {
   width: 1920,
   height: 1080,
-  sizes: "(min-width: 1280px) 1200px, 100vw",
-}
+  sizes: "(min-width: 1280px) 1200px, (min-width: 640px) 100vw, 134vw",
+  fetchPriority: "high",
+} as const
 
 export function BoardFilm({ className }: { className?: string }) {
   return (
-    <section
-      aria-label="Components in use"
+    <div
       className={cn(
-        "mx-auto max-w-7xl px-4 pt-16 md:px-10 md:pt-24",
+        "relative aspect-4/3 overflow-hidden rounded-3xl border bg-muted sm:aspect-video",
         className
       )}
     >
-      <div className="relative aspect-video overflow-hidden rounded-3xl border bg-muted">
-        <Image
-          {...STILL}
-          alt={ALT}
-          src="/videos/board-light.jpg"
-          className="size-full object-cover dark:hidden"
-        />
-        <Image
-          {...STILL}
-          alt={ALT}
-          src="/videos/board-dark.jpg"
-          className="hidden size-full object-cover dark:block"
-        />
-        <LazyMount className="absolute inset-0">
-          <BoardFilmPlayer />
-        </LazyMount>
-      </div>
-    </section>
+      <Image
+        {...STILL}
+        alt={ALT}
+        src="/videos/board-light.jpg"
+        className="size-full object-cover dark:hidden"
+      />
+      <Image
+        {...STILL}
+        alt={ALT}
+        src="/videos/board-dark.jpg"
+        className="hidden size-full object-cover dark:block"
+      />
+      <LazyMount className="absolute inset-0">
+        <BoardFilmPlayer />
+      </LazyMount>
+    </div>
   )
 }
